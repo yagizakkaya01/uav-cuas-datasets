@@ -1,0 +1,19 @@
+[
+  {
+    "runway": "03/21",
+    "length_m": 3000,
+    "width_m": 45,
+    "surface": "ASP",
+    "threshold_le": [
+      51.4390983581543,
+      5.362130165100098
+    ],
+    "threshold_he": [
+      51.46120071411133,
+      5.386889934539795
+    ],
+    "threshold_distance_m": 2997,
+    "heading_in_csv_deg": 31.0,
+    "bearing_computed_deg": 34.91
+  }
+]

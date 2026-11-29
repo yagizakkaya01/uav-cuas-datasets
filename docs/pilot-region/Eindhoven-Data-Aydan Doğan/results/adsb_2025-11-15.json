@@ -1,0 +1,129 @@
+{
+ "day": "2025-11-15",
+ "filter": {
+  "radius_km": 15,
+  "max_alt_ft": 5000,
+  "from_hour_utc": 17,
+  "centre": [
+   51.4501,
+   5.3745
+  ]
+ },
+ "traces_scanned": 62531,
+ "aircraft": 13,
+ "bins_utc": {
+  "17:00": 1,
+  "17:15": 2,
+  "17:30": 1,
+  "18:00": 1,
+  "18:15": 2,
+  "18:30": 1,
+  "18:45": 1,
+  "19:00": 3,
+  "19:15": 2,
+  "19:30": 2,
+  "19:45": 1,
+  "20:00": 3,
+  "20:15": 2,
+  "20:30": 2,
+  "20:45": 2,
+  "21:00": 2,
+  "21:15": 4,
+  "21:30": 2,
+  "22:15": 1
+ },
+ "list": [
+  {
+   "icao": "4cac7f",
+   "callsign": "RYR19SQ",
+   "first_utc": "17:09",
+   "last_utc": "17:22",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "4d2260",
+   "callsign": "RYR2YM",
+   "first_utc": "17:21",
+   "last_utc": "18:36",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "4d2383",
+   "callsign": "RYR48FE",
+   "first_utc": "18:02",
+   "last_utc": "19:08",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "4cadf9",
+   "callsign": "RYR51SY",
+   "first_utc": "18:20",
+   "last_utc": "19:21",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "485a86",
+   "callsign": "TFL31B",
+   "first_utc": "19:00",
+   "last_utc": "19:08",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "48c238",
+   "callsign": "RYR75DP",
+   "first_utc": "19:26",
+   "last_utc": "20:20",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "4cae53",
+   "callsign": "RYR45KC",
+   "first_utc": "19:34",
+   "last_utc": "20:30",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "484506",
+   "callsign": "TRA26F",
+   "first_utc": "20:03",
+   "last_utc": "20:07",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "484c5a",
+   "callsign": "TRA8B",
+   "first_utc": "20:36",
+   "last_utc": "20:46",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "4854cf",
+   "callsign": "TRA7E",
+   "first_utc": "20:59",
+   "last_utc": "22:24",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "484b6e",
+   "callsign": "TRA87W",
+   "first_utc": "21:12",
+   "last_utc": "21:21",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "48520c",
+   "callsign": "TRA66H",
+   "first_utc": "21:25",
+   "last_utc": "21:35",
+   "min_alt_ft": 0
+  },
+  {
+   "icao": "484b2a",
+   "callsign": "TRA86Y",
+   "first_utc": "21:28",
+   "last_utc": "21:38",
+   "min_alt_ft": 0
+  }
+ ],
+ "scanned_on": "2026-11-24"
+}

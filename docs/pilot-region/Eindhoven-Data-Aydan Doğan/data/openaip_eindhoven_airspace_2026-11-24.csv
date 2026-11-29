@@ -1,0 +1,23 @@
+# openAIP export (nl_asp.geojson), features near Eindhoven, checked 2026-11-24. Empty cells = not recorded in this snapshot; run 05_openaip.py for the full decoded list. Licence CC BY-NC 4.0, source openAIP.
+name,type,icao_class,lower,upper
+EHAA,FIR,,,
+EHTSA 1A DE PEEL (NOTAM),TSA,,GND,FL195
+RMZ EHEH,RMZ,,GND,3000 ft MSL
+RMZ EHGR,RMZ,,,
+TMZ D-1,TMZ,,1200 ft,FL195
+PARAGLIDER STERKSEL,Aerial sporting/recreational,,GND,1500 ft
+CTR EHEH,CTR,D,GND,3000 ft MSL
+CTR EHVK,CTR,D,,
+ATZ EHBD-A,ATZ,,GND,1200 ft
+EHEH TMA1,TMA,C,1500 ft,FL65
+RMZ EHDP,RMZ,,,
+CTR EHDP,CTR,D,,
+CTR EHGR,CTR,D,,
+RMZ EBBL,RMZ,,,
+RMZ EHVK,RMZ,,,
+NIEUW MILLIGEN TMA D1,TMA,B,FL65,FL195
+CTR EBBL,CTR,D,,
+EHEH TMA2,TMA,C,3500 ft,FL65
+EHEH TMA3,TMA,C,3500 ft,FL65
+EHEH TMA4,TMA,C,FL55,FL65
+EHP29 VUGHT PENITENTIARY,Prohibited,,GND,1500 ft
