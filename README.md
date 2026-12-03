@@ -133,7 +133,7 @@ The system will be demonstrated **physically**, not only in simulation. Current 
 
 - **One fixed PoE IP camera** (4 MP, motorized 2.8–12 mm varifocal) on a tripod at the edge of a ~15 m × 17 m outdoor area next to Academic Hall 1
 - **All processing on a laptop**: visual detection, risk engine and C2 interface; the LLM is called through an API for the demo
-- A **mock drone** carrying an **ESP32 Wi-Fi transmitter**; a second ESP32 on the laptop confirms the drone by detecting a change from the normal Wi-Fi background of the area, while the camera provides its position. MAC addresses are not used anywhere in the system (decision of 12 Nov 2026)
+- A **mock drone** carrying an **ESP32 Wi-Fi transmitter**; a second ESP32 on the laptop confirms the drone by detecting a change from the normal Wi-Fi background of the area, while the camera provides its position.
 - Detections are mapped on the **pilot-region terrain model** and explained on the operator interface in real time
 - **Event-driven processing:** detection runs on every frame; route planning, doctrine retrieval (RAG) and the LLM explanation run only when the threat score exceeds the alert level. The operator accepts or overrides every recommendation, and nothing is executed automatically
 
@@ -143,7 +143,7 @@ Detection models are trained and evaluated on the public datasets in [`/layers`]
 
 **Still open (team decisions, not settled):** how the drone's ground position is estimated from the single camera (the progress report currently assumes a known flight height), and whether and how the Wi-Fi presence result enters the threat score.
 
-> 🇹🇷 **Ekip ve demo:** 4 CNG + 1 EEE öğrencisinden oluşan disiplinlerarası bir ESC 491/492 projesidir (danışmanlar: Meryem Erbilek — CNG, Muhammad Sohail — EEE). Demo fiziksel olarak yapılacak: tek bir IP kamera ve dizüstü bilgisayar, ESP32 verici taşıyan bir maket drone'u görüntüden tespit edecek, Wi-Fi tarafı ise yalnızca ortamdaki normal sinyal düzeninden sapmayı (varlığı) doğrulayacak, kimlik veya MAC kullanılmayacak. Rota, RAG ve LLM yalnızca alarm eşiği aşılınca çalışır. Konum yöntemi ve Wi-Fi'nin tehdit puanına katılıp katılmayacağı henüz ekip kararı bekliyor.
+> 🇹🇷 **Ekip ve demo:** 4 CNG + 1 EEE öğrencisinden oluşan disiplinlerarası bir ESC 491/492 projesidir (danışmanlar: Meryem Erbilek — CNG, Muhammad Sohail — EEE). Demo fiziksel olarak yapılacak: tek bir IP kamera ve dizüstü bilgisayar, ESP32 verici taşıyan bir maket drone'u görüntüden tespit edecek, Wi-Fi tarafı ise yalnızca ortamdaki normal sinyal düzeninden sapmayı (varlığı) doğrulayacak. Rota, RAG ve LLM yalnızca alarm eşiği aşılınca çalışır. Konum yöntemi ve Wi-Fi'nin tehdit puanına katılıp katılmayacağı henüz ekip kararı bekliyor.
 
 ---
 
