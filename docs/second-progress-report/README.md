@@ -1,5 +1,7 @@
 # ESC 491 – Second Progress Report (Design, Second Report)
 
+> **Note for everyone:** If you have any question about the doctrine knowledge base / RAG (corpus, retrieval, citations, LLM explanations) while working on the report, ask **Yağız Akkaya**.
+
 The report is written in parts, in the same way as the first report. Each part
 has its own folder, named `<number>-<Section>-<Owner>`, and only its owners edit
 the files in it, so the pull requests merge without conflicts. When all parts
