@@ -4,7 +4,7 @@
 
 - Course: ESC 491 - Senior Design Project
 - Contributor: Yaren Duyan
-- Current version: V4
+- Current version: V5
 - Status: Working visualization prototype
 
 ## Technology Transition
@@ -75,5 +75,49 @@ included in this source-code submission.
 
 ## Development Status
 
-The current working version is V4.
+V4 is retained as the previous working version.
 Further visualization improvements are in progress.
+
+## V5 Update - Extended Terrain Visualization
+
+V5 introduces an updated terrain visualization
+while preserving the original V4 implementation.
+
+### Implemented Improvements
+
+- Separate HTML entry point for V5.
+- Separate JavaScript module for V5.
+- Existing camera and lighting settings preserved.
+- Original building model preserved.
+- Successful OBJLoader compatibility test.
+- Successful browser visualization test.
+
+### Available Versions
+
+- V4: http://localhost:5173/
+- V5: http://localhost:5173/index_extended.html
+
+### Validation Results
+
+Both terrain and building models were successfully
+loaded in the browser.
+
+The V5 visualization was visually inspected.
+Full geospatial accuracy has not been independently
+validated.
+
+### Data Limitations
+
+The terrain preparation report indicates that
+4.68% of the newly added region required interpolation.
+
+Raw datasets and OBJ model files are excluded
+from this repository.
+
+### Current Status
+
+V5 is the latest working visualization prototype.
+V4 remains available for comparison and rollback.
+
+Physics simulation, PX4 integration, and ROS 2
+integration are not implemented.
