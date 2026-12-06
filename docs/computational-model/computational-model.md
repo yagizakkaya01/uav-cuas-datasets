@@ -38,7 +38,7 @@ This table answers the standard question "what are the components of the computa
 
 | Component | Content for this system |
 |---|---|
-| **Inputs** | Camera frames (2560 × 1440, 20 fps); ESP32 Wi-Fi/RF packets with RSSI and timing (no MAC addresses are used); static geodata (AHN 0.5 m DSM/DTM, 3DBAG buildings, WorldCover trees, OSM runway/apron/hangars, runway-buffer restricted zone); ADS-B traffic baseline (OpenSky, adsb.lol); weather (KNMI wind, visibility); doctrine corpus for RAG |
+| **Inputs** | Camera frames (2560 × 1440, 20 fps); ESP32 Wi-Fi/RF packets with RSSI and timing; static geodata (AHN 0.5 m DSM/DTM, 3DBAG buildings, WorldCover trees, OSM runway/apron/hangars, runway-buffer restricted zone); ADS-B traffic baseline (OpenSky, adsb.lol); weather (KNMI wind, visibility); doctrine corpus for RAG |
 | **Outputs** | Track list (ID, position, velocity, uncertainty); threat score 0–1 and level (low / medium / high / critical); risk grid (10 m cells); recommended route or sector; recommended action with a cited doctrine reason; logs for evaluation |
 | **Parameters** (fixed per run, tuned) | Grid cell size (10 m); camera focal length, pixel pitch and pixels-on-target thresholds; RF path-loss exponent and receiver sensitivity; Kalman process and measurement noise; threat weights and thresholds; risk kernel growth rate; route cost weight λ; observer and target heights |
 | **Variables** (change during a run) | Drone state x = (x, y, z, vₓ, v_y, v_z); track covariance P; detection probability per cell; threat features (distance, time-to-reach, in-zone flag, in-corridor flag, altitude, speed, heading); risk value per cell; route; recommended action |
@@ -127,7 +127,7 @@ Features, each normalised to 0–1:
 
 Score: T = Σ wᵢ fᵢ (weights sum to 1), then levels by thresholds (**assumption:** < 0.3 low, < 0.6 medium, < 0.8 high, otherwise critical), with hard overrides: f_zone = 1 or f_corr = 1 → at least "high".
 
-The score has no RF feature yet, although the system is meant to fuse camera and Wi-Fi evidence; section 9.3 proposes one.
+The score has no Wi-Fi feature yet, although the system is meant to fuse camera and Wi-Fi evidence; section 9.3 proposes f_wifi (open).
 
 A fuzzy-logic version (triangular membership functions, rule base) is the main alternative. Arapoglou et al. (2025) used a three-stage fuzzy hierarchy for counter-UAV sensor selection in MATLAB. They also noted it was validated only in simulation, which would be true for us as well. **Recommendation:** start with the weighted score because it is transparent and easy to explain to examiners, and keep fuzzy logic as an extension.
 
@@ -245,13 +245,13 @@ Risk(c) = Σ_τ T · 𝒩(c; μ_τ, Σ_τ) · (1 + β · (1 − C(c, h))) + zone
 
 so predicted positions in uncovered cells weigh more (**assumption:** β to be tuned). Sensor placements are hypothetical and site-specific coverage maps stay out of the public repository.
 
-### 9.3 RF evidence in the threat score
+### 9.3 Wi-Fi evidence in the threat score
 
-**Decision (12 Nov 2026): MAC addresses are not used anywhere in the system**, neither to recognise the mock drone nor to filter other devices.
+The ESP32 receiver reads the 2.4 GHz Wi-Fi signal of the ESP32 transmitter on the mock drone (frames per second and signal strength on the drone's channel) and compares it with a baseline of the normal Wi-Fi background of the demo area, recorded beforehand at the hours of the demo. It reports *Wi-Fi signal detected* when the drone's signal is present for a sustained time.
 
-The receiver works on aggregate signal statistics only. It records a baseline of the normal Wi-Fi background of the demo area (frames per second and the distribution of signal strength, per channel, at the hours of the demo on several days) and reports an *emitter anomaly* when the measured statistics leave the baseline for a sustained time, for example a clear rise in strong-signal frames. A feature f_rf ∈ [0, 1] is set when an anomaly coincides in time with a camera track, and enters T with its own weight.
+Proposal: a feature f_wifi ∈ [0, 1] is set when the Wi-Fi detection coincides in time with a camera track, and enters T with its own weight (**assumption:** w_wifi = 0.10, the other weights scaled down so they still sum to 1). Wi-Fi evidence supports a camera track; on its own it does not raise an alert.
 
-Limits to state: without addresses the receiver cannot tell which device caused the change, so an RF anomaly alone never identifies a drone; it only supports a camera track. A phone hotspot next to the receiver is used as a distractor in testing: it may raise the RF statistics, but without a camera track it must not produce a confirmation. The ESP32 listens on one channel at a time, so the mock drone's channel may be fixed as a stated assumption.
+Open points: the value of w_wifi, and how long the signal must be present before f_wifi is set. Test: a phone hotspot switched on near the receiver, without a camera track, must not produce an alert. The ESP32 listens on one channel at a time, so the mock drone's channel is fixed as a stated assumption.
 
 ### 9.4 One range method
 

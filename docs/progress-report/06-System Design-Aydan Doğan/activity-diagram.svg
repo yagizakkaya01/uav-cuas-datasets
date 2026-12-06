@@ -1,0 +1,153 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2080" height="3038" viewBox="0 0 2080 3038">
+<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1b1f27"/></marker></defs>
+<rect width="2080" height="3038" fill="#ffffff"/>
+<rect x="20" y="20" width="2040" height="2998" fill="#fcfcfd" stroke="#d5d9e0" stroke-width="2"/>
+<rect x="20" y="20" width="2040" height="100" fill="#f3f5f8" stroke="#d5d9e0" stroke-width="2"/>
+<text x="360.0" y="68" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="33" font-weight="600" fill="#1b1f27">Sensors</text>
+<text x="360.0" y="104" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#555b66">camera (Aydan) · ESP32 receiver (Adil Mert)</text>
+<line x1="700" y1="20" x2="700" y2="3018" stroke="#d5d9e0" stroke-width="2"/>
+<text x="870.0" y="68" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="33" font-weight="600" fill="#1b1f27">Visual detection</text>
+<text x="870.0" y="104" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#555b66">Aydan</text>
+<line x1="1040" y1="20" x2="1040" y2="3018" stroke="#d5d9e0" stroke-width="2"/>
+<text x="1210.0" y="68" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="33" font-weight="600" fill="#1b1f27">Fusion and risk</text>
+<text x="1210.0" y="104" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#555b66">Mert · Yaren</text>
+<line x1="1380" y1="20" x2="1380" y2="3018" stroke="#d5d9e0" stroke-width="2"/>
+<text x="1550.0" y="68" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="33" font-weight="600" fill="#1b1f27">Knowledge base</text>
+<text x="1550.0" y="104" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#555b66">Yağız</text>
+<line x1="1720" y1="20" x2="1720" y2="3018" stroke="#d5d9e0" stroke-width="2"/>
+<text x="1890.0" y="68" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="33" font-weight="600" fill="#1b1f27">Operator and C2</text>
+<text x="1890.0" y="104" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-size="22" fill="#555b66">operator · Mert</text>
+<circle cx="357.5" cy="175" r="22" fill="#1b1f27"/>
+<path d="M357.5,197 L357.5,242" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<rect x="60" y="244" width="620" height="12" fill="#1b1f27"/>
+<rect x="40.0" y="300.0" width="300" height="143" rx="20" fill="#dce9f5" stroke="#2f6aa3" stroke-width="3"/>
+<text x="190" y="343.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Receive 2.4 GHz</text>
+<text x="190" y="382.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Wi-Fi frames</text>
+<text x="190" y="421.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">(ESP32)</text>
+<rect x="375.0" y="319.5" width="300" height="104" rx="20" fill="#dce9f5" stroke="#2f6aa3" stroke-width="3"/>
+<text x="525" y="363.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Capture video</text>
+<text x="525" y="402.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">frame</text>
+<rect x="720.0" y="300.0" width="300" height="143" rx="20" fill="#dce9f5" stroke="#2f6aa3" stroke-width="3"/>
+<text x="870" y="343.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Run YOLO</text>
+<text x="870" y="382.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">detection on the</text>
+<text x="870" y="421.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">frame</text>
+<path d="M190,256 L190,300.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M525,256 L525,319.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M675.0,371.5 L720.0,371.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M870,443.0 L870,505.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<polygon points="870,505.0 904,539.0 870,573.0 836,539.0" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<text x="916" y="525.0" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">UAV detected?</text>
+<path d="M836,539.0 L640,539.0 L640,423.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="660" y="527.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[no]</text>
+<path d="M870,573.0 L870,635.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="884" y="613.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[yes]</text>
+<rect x="720.0" y="635.0" width="300" height="182" rx="20" fill="#dce9f5" stroke="#2f6aa3" stroke-width="3"/>
+<text x="870" y="678.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Update track and</text>
+<text x="870" y="717.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">estimate ground</text>
+<text x="870" y="756.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">position (known</text>
+<text x="870" y="795.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">height)</text>
+<path d="M870,817.0 L870,879.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<polygon points="870,879.0 904,913.0 870,947.0 836,913.0" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<text x="916" y="899.0" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">Inside geofenced</text>
+<text x="916" y="932.0" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">zone?</text>
+<path d="M836,913.0 L590,913.0 L590,423.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="660" y="901.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[no]</text>
+<path d="M870,947.0 L870,1009.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="884" y="987.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[yes]</text>
+<rect x="720.0" y="1028.5" width="300" height="143" rx="20" fill="#dce9f5" stroke="#2f6aa3" stroke-width="3"/>
+<text x="870" y="1072.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Mark drone</text>
+<text x="870" y="1111.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">position as</text>
+<text x="870" y="1150.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">detected</text>
+<rect x="1060.0" y="1009.0" width="300" height="182" rx="20" fill="#f9e6d6" stroke="#b5651d" stroke-width="3"/>
+<text x="1210" y="1052.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Map position onto</text>
+<text x="1210" y="1091.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">pilot region</text>
+<text x="1210" y="1130.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">(scaled</text>
+<text x="1210" y="1169.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">transformation)</text>
+<path d="M1020.0,1100.0 L1060.0,1100.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M190,443.0 L190,505.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<polygon points="190,505.0 224,539.0 190,573.0 156,539.0" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<text x="236" y="525.0" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">Drone's Wi-Fi</text>
+<text x="236" y="558.0" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">signal present?</text>
+<path d="M190,573.0 L190,1097.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="204" y="835.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[confirmed]</text>
+<path d="M156,539.0 L52,539.0 L52,1131.0 L156,1131.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="44" y="945.0" transform="rotate(-90 44 945.0)" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[not confirmed]</text>
+<polygon points="190,1097.0 224,1131.0 190,1165.0 156,1131.0" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<path d="M190,1165.0 L190,1273.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="206" y="1217.0" font-family="Inter, DejaVu Sans, sans-serif" font-size="27" font-style="italic" fill="#555b66">Wi-Fi status</text>
+<rect x="60" y="1275.0" width="1320.0" height="12" fill="#1b1f27"/>
+<path d="M1210,1191.0 L1210,1273.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M1210,1289.0 L1210,1339.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<rect x="1060.0" y="1339.0" width="300" height="182" rx="20" fill="#f9e6d6" stroke="#b5651d" stroke-width="3"/>
+<text x="1210" y="1382.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Fuse camera +</text>
+<text x="1210" y="1421.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Wi-Fi and</text>
+<text x="1210" y="1460.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">compute threat</text>
+<text x="1210" y="1499.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">score</text>
+<path d="M1210,1521.0 L1210,1583.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<rect x="1060.0" y="1583.0" width="300" height="143" rx="20" fill="#e3f1e4" stroke="#3d7d46" stroke-width="3"/>
+<text x="1210" y="1626.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Propagate risk</text>
+<text x="1210" y="1665.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">and line of sight</text>
+<text x="1210" y="1704.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">on the grid</text>
+<path d="M1210,1726.0 L1210,1788.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<polygon points="1210,1788.0 1244,1822.0 1210,1856.0 1176,1822.0" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<text x="1164" y="1808.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">Above alert</text>
+<text x="1164" y="1841.0" text-anchor="end" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">level?</text>
+<rect x="1740.0" y="1750.5" width="300" height="143" rx="20" fill="#f6dfe1" stroke="#b0404a" stroke-width="3"/>
+<text x="1890" y="1794.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Update track</text>
+<text x="1890" y="1833.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">symbol on the</text>
+<text x="1890" y="1872.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">map</text>
+<path d="M1244,1822.0 L1740.0,1822.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="1266" y="1810.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[no]</text>
+<path d="M1890,1893.5 L1890,1941.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<circle cx="1890" cy="1963.5" r="22" fill="#ffffff" stroke="#1b1f27" stroke-width="2.8"/>
+<path d="M1875,1948.5 L1905,1978.5 M1875,1978.5 L1905,1948.5" stroke="#1b1f27" stroke-width="2.8"/>
+<path d="M1210,1856.0 L1210,2005.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="1224" y="1896.0" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[yes]</text>
+<rect x="1060.0" y="2005.5" width="300" height="143" rx="20" fill="#e3f1e4" stroke="#3d7d46" stroke-width="3"/>
+<text x="1210" y="2049.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Plan safe route</text>
+<text x="1210" y="2088.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">for response</text>
+<text x="1210" y="2127.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">team (A*)</text>
+<rect x="1400.0" y="2025.0" width="300" height="104" rx="20" fill="#efe1f3" stroke="#8a4ea0" stroke-width="3"/>
+<text x="1550" y="2068.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Retrieve doctrine</text>
+<text x="1550" y="2107.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">passages (RAG)</text>
+<path d="M1360.0,2077.0 L1400.0,2077.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M1550,2129.0 L1550,2230.0" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<rect x="1400.0" y="2230.0" width="300" height="143" rx="20" fill="#efe1f3" stroke="#8a4ea0" stroke-width="3"/>
+<text x="1550" y="2273.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Generate cited</text>
+<text x="1550" y="2312.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">recommendation</text>
+<text x="1550" y="2351.5" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">(LLM)</text>
+<rect x="1740.0" y="2210.5" width="300" height="182" rx="20" fill="#f6dfe1" stroke="#b0404a" stroke-width="3"/>
+<text x="1890" y="2254.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Show alert,</text>
+<text x="1890" y="2293.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">MIL-STD-2525</text>
+<text x="1890" y="2332.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">symbol and</text>
+<text x="1890" y="2371.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">recommendation</text>
+<path d="M1700.0,2301.5 L1740.0,2301.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M1890,2392.5 L1890,2454.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<rect x="1740.0" y="2454.5" width="300" height="143" rx="20" fill="#f9e6d6" stroke="#b5651d" stroke-width="3"/>
+<text x="1890" y="2498.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Operator reviews</text>
+<text x="1890" y="2537.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">the</text>
+<text x="1890" y="2576.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">recommendation</text>
+<path d="M1890,2597.5 L1890,2659.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<polygon points="1890,2659.5 1924,2693.5 1890,2727.5 1856,2693.5" fill="#ffffff" stroke="#1b1f27" stroke-width="2.6"/>
+<text x="1936" y="2679.5" text-anchor="start" font-family="Inter, DejaVu Sans, sans-serif" font-size="29" fill="#1b1f27">Accept?</text>
+<path d="M1856,2693.5 L1550,2693.5 L1550,2789.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="1770" y="2681.5" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[no]</text>
+<path d="M1890,2727.5 L1890,2789.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<text x="1904" y="2767.5" font-family="DejaVu Sans Mono, monospace" font-size="26" fill="#555b66">[yes]</text>
+<rect x="1400.0" y="2789.5" width="300" height="104" rx="20" fill="#f9e6d6" stroke="#b5651d" stroke-width="3"/>
+<text x="1550" y="2833.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Record operator</text>
+<text x="1550" y="2872.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">override</text>
+<rect x="1740.0" y="2789.5" width="300" height="104" rx="20" fill="#f9e6d6" stroke="#b5651d" stroke-width="3"/>
+<text x="1890" y="2833.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">Log decision and</text>
+<text x="1890" y="2872.0" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif" font-size="32" fill="#1b1f27">response</text>
+<path d="M1700.0,2841.5 L1740.0,2841.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<path d="M1890,2893.5 L1890,2943.5" fill="none" stroke="#1b1f27" stroke-width="2.8" marker-end="url(#a)"/>
+<circle cx="1890" cy="2968.5" r="25" fill="#ffffff" stroke="#1b1f27" stroke-width="3"/>
+<circle cx="1890" cy="2968.5" r="15" fill="#1b1f27"/>
+<path d="M50,2793.5 L654,2793.5 L680,2819.5 L680,2993.5 L50,2993.5 z" fill="#f3f5f8" stroke="#555b66" stroke-width="1.8"/>
+<text x="70" y="2835.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="26" fill="#3b414c">Detection runs on every frame (~20 fps); route,</text>
+<text x="70" y="2869.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="26" fill="#3b414c">doctrine retrieval and LLM run only when the</text>
+<text x="70" y="2903.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="26" fill="#3b414c">alert level is crossed.</text>
+<text x="70" y="2937.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="26" fill="#3b414c">ESC 491 scope: one mock drone, daytime, one</text>
+<text x="70" y="2971.5" font-family="Inter, DejaVu Sans, sans-serif" font-size="26" fill="#3b414c">camera, one ESP32 receiver.</text>
+</svg>

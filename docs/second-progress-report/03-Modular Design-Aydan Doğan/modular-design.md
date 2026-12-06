@@ -1,0 +1,3 @@
+# 3 Modular Design
+
+> Guidance (delete when writing): Show the plan and justification for the modular design of at least one component. Suggested component: visual detection and tracking (`docs/research/Detection-Tracking-Aydan Doğan/ByteTrack-TensorRT-DeepStream.pdf`): YOLO detector → TensorRT engine → ByteTrack tracker → output to fusion (M2). For each sub-module give input, output and interface; explain why the split helps (e.g. the detector model or the tracker can be replaced without changing the others; DeepStream only if needed). A short system-level view (five layers, first report Tables 6.1 and 6.2) can introduce it. Add a module diagram in this folder.
