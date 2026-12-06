@@ -4,7 +4,7 @@ The project is in its design phase, so this section states which engineering sta
 
 ## 2.1 IEEE 802.11 (Wireless LAN)
 
-**What it is.** IEEE 802.11 is the IEEE standard that specifies the medium access control (MAC) and physical layer (PHY) of wireless local area networks, commonly known as Wi-Fi [1]. The current consolidated edition is IEEE Std 802.11-2024, which incorporates the amendments published between 2021 and 2024 [1].
+**What it is.** IEEE 802.11 is the IEEE standard that specifies the medium access control (MAC) and physical layer (PHY) of wireless local area networks, commonly known as Wi-Fi [1]. The current consolidated edition is IEEE Std 802.11-2024, which incorporates the amendments published between 2021 and 2024 [1]. The standard is already used in drone-related systems close to ours: the broadcast Remote ID standards for unmanned aircraft let a drone send its identification and position over Bluetooth or IEEE 802.11 Wi-Fi (Wi-Fi Neighbor Awareness Networking under ASTM F3411, and Wi-Fi Beacon frames under the European ASD-STAN standard), so that receivers on the ground can read these frames [7]. Our ESP32 receiver works on the same principle of reading Wi-Fi frames sent from a drone, although it measures the mock drone's signal rather than decoding Remote ID messages.
 
 **Where it is used in the project.** The wireless part of the system consists of two ESP32 boards. One is mounted on the 3D-printed mock drone and transmits in the 2.4 GHz band; the other is connected to the team laptop over USB and reads that Wi-Fi signal. The ESP32 supports IEEE 802.11b/g/n in the 2.4 GHz band and provides a promiscuous (sniffer) mode in which received frames are passed to the application [2], [3]. The receiver compares the signal it hears with a recording of the normal Wi-Fi background of the demo area, and the result is fused with the camera track (computational model, section 9.3).
 
@@ -51,3 +51,5 @@ The project is in its design phase, so this section states which engineering sta
 [5] North Atlantic Treaty Organization, *NATO Joint Military Symbology*, APP-6(D), Ed. D, Ver. 1 (STANAG 2019, Ed. 7), NATO Standardization Office, 2017.
 
 [6] Spatial Illusions, "milsymbol: Military symbols in JavaScript," GitHub repository. [Online]. Available: https://github.com/spatialillusions/milsymbol
+
+[7] S. Card, Ed., A. Wiethuechter, R. Moskowitz and A. Gurtov, "Drone Remote Identification Protocol (DRIP) Requirements and Terminology," RFC 9153, Internet Engineering Task Force, Feb. 2022. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9153.html
