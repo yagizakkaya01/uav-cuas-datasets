@@ -52,7 +52,7 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 
 [3] Espressif Systems, "Wi-Fi Driver," *ESP-IDF Programming Guide*. [Online]. Available: https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-guides/wifi-driver/index.html
 
-[4] U.S. Department of Defense, *Joint Military Symbology*, MIL-STD-2525D, Jun. 10, 2014. [Online]. Available: https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525d.pdf
+[4] U.S. Department of Defense, *Department of Defense Interface Standard: Joint Military Symbology*, MIL-STD-2525D, Jun. 10, 2014. Distribution A: approved for public release. [Online]. Available: https://everyspec.com/MIL-STD/MIL-STD-2000-2999/MIL-STD-2525D_50933/
 
 [5] North Atlantic Treaty Organization, *NATO Joint Military Symbology*, APP-6(D), Ed. D, Ver. 1 (STANAG 2019, Ed. 7), NATO Standardization Office, 2017. Catalogue entry (STANAG 2019:2017, published Oct. 16, 2017). [Online]. Available: https://shop.standards.ie/en-ie/standards/stanag-2019-2017-736655_saig_nato_nato_1789401
 
