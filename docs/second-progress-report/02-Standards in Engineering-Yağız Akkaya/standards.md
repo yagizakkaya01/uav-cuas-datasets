@@ -33,7 +33,7 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 - The standard separates identity from symbol type, so a drone's symbol can change from *unknown* to *hostile* as its threat level rises, which matches the threat-assessment layer of the design.
 - An open, well-documented library already implements the standard, so following it adds little development effort.
 
-**How the project will follow it.** Drone tracks, alerts and protected assets on the C2 map will use symbols defined by MIL-STD-2525D / APP-6D, generated through milsymbol.js. The mapping from threat level to symbol identity, and the list of symbols used, will be defined when the interface is implemented. Newer editions exist (MIL-STD-2525E, 2022, and APP-6(E)), and milsymbol.js also supports them [5], so the design can move to a newer edition without changes to the rest of the system.
+**How the project will follow it.** Drone tracks, alerts and protected assets on the C2 map will use symbols defined by MIL-STD-2525D / APP-6D, generated through milsymbol.js. The mapping from threat level to symbol identity, and the list of symbols used, will be defined when the interface is implemented.
 
 ## 2.3 Summary
 
