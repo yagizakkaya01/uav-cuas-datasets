@@ -21,6 +21,12 @@ The project is in its design phase, so this section states which engineering sta
 
 **Where it is used in the project.** The command-and-control (C2) web map, owned by Mert Gökalp, will show every detected drone as a standard symbol instead of a custom icon. The symbols will be drawn with milsymbol.js, an open-source (MIT-licensed) JavaScript library that renders MIL-STD-2525 and APP-6 symbols [6].
 
+Figure 2.1 shows how a drone would appear on the map with the four basic identities. The inner glyph marks an unmanned aircraft, and only the frame shape and colour change with the identity.
+
+![Figure 2.1 – Example unmanned aircraft symbols](uav-symbols.png)
+
+**Figure 2.1.** Example MIL-STD-2525D unmanned aircraft symbols for the identities friend, unknown, suspect and hostile, generated with milsymbol.js [6]. Illustrative only; the symbols used in the C2 map will be fixed during implementation.
+
 **Why it was chosen.**
 
 - The system is meant to support an operator at an airfield or a military site. A symbol language that operators already know makes the map readable at a glance, without a project-specific legend.
