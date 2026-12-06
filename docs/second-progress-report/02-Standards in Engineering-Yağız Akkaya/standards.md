@@ -54,7 +54,7 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 
 [4] U.S. Department of Defense, *Joint Military Symbology*, MIL-STD-2525D, Jun. 10, 2014. [Online]. Available: https://www.jcs.mil/Portals/36/Documents/Doctrine/Other_Pubs/ms_2525d.pdf
 
-[5] North Atlantic Treaty Organization, *NATO Joint Military Symbology*, APP-6(D), Ed. D, Ver. 1 (STANAG 2019, Ed. 7), NATO Standardization Office, 2017.
+[5] North Atlantic Treaty Organization, *NATO Joint Military Symbology*, APP-6(D), Ed. D, Ver. 1 (STANAG 2019, Ed. 7), NATO Standardization Office, 2017. Listed in the NATO Interoperability Standards and Profiles (NISP), Vol. 3. [Online]. Available: https://nhqc3s.hq.nato.int/apps/architecture/nisp/volume3/ch01s03.html
 
 [6] Spatial Illusions, "milsymbol: Military symbols in JavaScript," GitHub repository. [Online]. Available: https://github.com/spatialillusions/milsymbol
 
