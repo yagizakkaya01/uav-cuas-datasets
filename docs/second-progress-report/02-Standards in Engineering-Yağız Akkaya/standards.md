@@ -4,7 +4,7 @@ The project is in its design phase, so this section states which engineering sta
 
 ## 2.1 IEEE 802.11 (Wireless LAN)
 
-**What it is.** IEEE 802.11 is the IEEE standard that specifies the medium access control (MAC) and physical layer (PHY) of wireless local area networks, commonly known as Wi-Fi [1]. The current consolidated edition is IEEE Std 802.11-2024, which incorporates the amendments published between 2021 and 2024 [1]. The standard is already used in drone-related systems close to ours: the broadcast Remote ID standards for unmanned aircraft let a drone send its identification and position over Bluetooth or IEEE 802.11 Wi-Fi (Wi-Fi Neighbor Awareness Networking under ASTM F3411, and Wi-Fi Beacon frames under the European ASD-STAN standard), so that receivers on the ground can read these frames [7]. Our ESP32 receiver works on the same principle of reading Wi-Fi frames sent from a drone, although it measures the mock drone's signal rather than decoding Remote ID messages.
+**What it is.** IEEE 802.11 is the IEEE standard that specifies the medium access control (MAC) and physical layer (PHY) of wireless local area networks, commonly known as Wi-Fi [1]. The current consolidated edition is IEEE Std 802.11-2024, which incorporates the amendments published between 2021 and 2024 [1]. The standard is already used in drone-related systems close to ours: the broadcast Remote ID standards for unmanned aircraft let a drone send its identification and position over Bluetooth or IEEE 802.11 Wi-Fi (Wi-Fi Neighbor Awareness Networking under ASTM F3411, and Wi-Fi Beacon frames under the European ASD-STAN standard), so that receivers on the ground can read these frames [6]. Our ESP32 receiver works on the same principle of reading Wi-Fi frames sent from a drone, although it measures the mock drone's signal rather than decoding Remote ID messages.
 
 **Where it is used in the project.** The wireless part of the system consists of two ESP32 boards. One is mounted on the 3D-printed mock drone and transmits in the 2.4 GHz band; the other is connected to the team laptop over USB and reads that Wi-Fi signal. The ESP32 supports IEEE 802.11b/g/n in the 2.4 GHz band and provides a promiscuous (sniffer) mode in which received frames are passed to the application [2], [3]. The receiver compares the signal it hears with a recording of the normal Wi-Fi background of the demo area, and the result is fused with the camera track (computational model, section 9.3).
 
@@ -17,15 +17,15 @@ The project is in its design phase, so this section states which engineering sta
 
 ## 2.2 MIL-STD-2525D / NATO APP-6D (Military Symbology)
 
-**What it is.** MIL-STD-2525D, *Joint Military Symbology*, issued by the U.S. Department of Defense in June 2014, establishes the rules and requirements for developing and displaying joint military symbols [4]. Its NATO counterpart is APP-6(D), *NATO Joint Military Symbology* (STANAG 2019, Edition 7, 2017) [5]. In both, the frame shape and colour of a symbol show its identity, for example friend, hostile, neutral or unknown, and the symbol sets include unmanned aircraft [4].
+**What it is.** MIL-STD-2525D, *Joint Military Symbology*, issued by the U.S. Department of Defense in June 2014, establishes the rules and requirements for developing and displaying joint military symbols [4]. Its NATO counterpart is APP-6, *NATO Joint Military Symbology*, ratified by NATO members through STANAG 2019; MIL-STD-2525D states that it implements STANAG 2019/APP-6 [4, Sec. 6.3]. In both, the frame shape and colour of a symbol show its identity, for example friend, hostile, neutral or unknown, and the symbol sets include unmanned aircraft [4].
 
-**Where it is used in the project.** The command-and-control (C2) web map, owned by Mert Gökalp, will show every detected drone as a standard symbol instead of a custom icon. The symbols will be drawn with milsymbol.js, an open-source (MIT-licensed) JavaScript library that renders MIL-STD-2525 and APP-6 symbols [6].
+**Where it is used in the project.** The command-and-control (C2) web map, owned by Mert Gökalp, will show every detected drone as a standard symbol instead of a custom icon. The symbols will be drawn with milsymbol.js, an open-source (MIT-licensed) JavaScript library that renders MIL-STD-2525 and APP-6 symbols [5].
 
 Figure 2.1 shows how a drone would appear on the map with the four basic identities. The inner glyph marks an unmanned aircraft, and only the frame shape and colour change with the identity.
 
 ![Figure 2.1 – Example unmanned aircraft symbols](uav-symbols.png)
 
-**Figure 2.1.** Example MIL-STD-2525D unmanned aircraft symbols for the identities friend, unknown, suspect and hostile, generated with milsymbol.js [6]. Illustrative only; the symbols used in the C2 map will be fixed during implementation.
+**Figure 2.1.** Example MIL-STD-2525D unmanned aircraft symbols for the identities friend, unknown, suspect and hostile, generated with milsymbol.js [5]. Illustrative only; the symbols used in the C2 map will be fixed during implementation.
 
 **Why it was chosen.**
 
@@ -33,7 +33,7 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 - The standard separates identity from symbol type, so a drone's symbol can change from *unknown* to *hostile* as its threat level rises, which matches the threat-assessment layer of the design.
 - An open, well-documented library already implements the standard, so following it adds little development effort.
 
-**How the project will follow it.** Drone tracks, alerts and protected assets on the C2 map will use symbols defined by MIL-STD-2525D / APP-6D, generated through milsymbol.js. The mapping from threat level to symbol identity, and the list of symbols used, will be defined when the interface is implemented. Newer editions exist (MIL-STD-2525E, 2022, and APP-6(E)), and milsymbol.js also supports them [6], so the design can move to a newer edition without changes to the rest of the system.
+**How the project will follow it.** Drone tracks, alerts and protected assets on the C2 map will use symbols defined by MIL-STD-2525D / APP-6D, generated through milsymbol.js. The mapping from threat level to symbol identity, and the list of symbols used, will be defined when the interface is implemented. Newer editions exist (MIL-STD-2525E, 2022, and APP-6(E)), and milsymbol.js also supports them [5], so the design can move to a newer edition without changes to the rest of the system.
 
 ## 2.3 Summary
 
@@ -42,7 +42,7 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 | Standard | Area | Module | Responsible | Status |
 |---|---|---|---|---|
 | IEEE 802.11 [1] | Wireless LAN (2.4 GHz Wi-Fi) | Wi-Fi sensing (ESP32 transmitter and receiver) | Adil Mert İş | Selected in design; applied in ESC 492 |
-| MIL-STD-2525D / NATO APP-6D [4], [5] | Military symbology | C2 map and alerts | Mert Gökalp | Selected in design; applied in ESC 492 |
+| MIL-STD-2525D / NATO APP-6D [4] | Military symbology | C2 map and alerts | Mert Gökalp | Selected in design; applied in ESC 492 |
 
 ## References
 
@@ -54,8 +54,6 @@ Figure 2.1 shows how a drone would appear on the map with the four basic identit
 
 [4] U.S. Department of Defense, *Department of Defense Interface Standard: Joint Military Symbology*, MIL-STD-2525D, Jun. 10, 2014. Distribution A: approved for public release. [Online]. Available: https://everyspec.com/MIL-STD/MIL-STD-2000-2999/MIL-STD-2525D_50933/
 
-[5] North Atlantic Treaty Organization, *NATO Joint Military Symbology*, APP-6(D), Ed. D, Ver. 1 (STANAG 2019, Ed. 7), NATO Standardization Office, 2017.
+[5] Spatial Illusions, "milsymbol: Military symbols in JavaScript," GitHub repository. [Online]. Available: https://github.com/spatialillusions/milsymbol
 
-[6] Spatial Illusions, "milsymbol: Military symbols in JavaScript," GitHub repository. [Online]. Available: https://github.com/spatialillusions/milsymbol
-
-[7] S. Card, Ed., A. Wiethuechter, R. Moskowitz and A. Gurtov, "Drone Remote Identification Protocol (DRIP) Requirements and Terminology," RFC 9153, Internet Engineering Task Force, Feb. 2022. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9153.html
+[6] S. Card, Ed., A. Wiethuechter, R. Moskowitz and A. Gurtov, "Drone Remote Identification Protocol (DRIP) Requirements and Terminology," RFC 9153, Internet Engineering Task Force, Feb. 2022. [Online]. Available: https://www.rfc-editor.org/rfc/rfc9153.html
