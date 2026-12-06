@@ -10,8 +10,7 @@ The project is in its design phase, so this section states which engineering sta
 
 **Why it was chosen.**
 
-- The mock drone's link and the receiver both use standard, low-cost hardware that implements IEEE 802.11, which fits the accepted budget of ₺10,088.
-- Many small commercial drones use 2.4 GHz Wi-Fi for control or video, so a design built on the standard can later be applied to such drones rather than only to the mock drone.
+- The mock drone's link and the receiver both use standard, low-cost hardware that implements IEEE 802.11, which fits the accepted budget.
 - Following the standard means the receiver works with documented frame formats and channel definitions instead of a custom radio protocol, which keeps the design testable and repeatable.
 
 **How the project will follow it.** The transmitter and receiver will operate only within the 2.4 GHz IEEE 802.11 band and modes supported by the ESP32 [2], and the receiver will rely on the standard frame structure when it measures the signal. The exact settings (channel, which frame types are counted, measurement window) will be fixed during implementation and documented with the test results.
