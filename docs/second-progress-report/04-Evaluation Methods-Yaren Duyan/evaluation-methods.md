@@ -16,6 +16,48 @@ System performance will be assessed using the evaluation metrics and acceptance 
 
 ## 4.2 Physical Test Bed
 
+A physical test bed will be established in an approximately 15 m × 17 m campus demonstration area to evaluate the performance of the hardware components and the integrated system under controlled conditions.
+
+The test bed will consist of a fixed Hikvision PoE IP camera mounted on a tripod, an ESP32-based 2.4 GHz Wi-Fi receiver, a mock drone equipped with an ESP32 transmitter, and a laptop for data processing and system operation.
+
+### 4.2.1 Test Bed Configuration
+
+| Component | Specification / Purpose |
+|---|---|
+| IP camera | Hikvision DS-2CD1643G2-LIZSU |
+| Video stream | 2560 × 1440 resolution at 20 FPS |
+| Camera mounting | Fixed tripod |
+| Wi-Fi receiver | ESP32, 2.4 GHz |
+| Wi-Fi transmitter | ESP32 mounted on the mock drone |
+| Processing unit | Laptop |
+| Test area | Approximately 15 m × 17 m |
+
+### 4.2.2 Evaluation Procedure
+
+The physical evaluation will include the following tests:
+
+- **Visual detection:** Evaluate detection accuracy, processing frame rate, and detection range.
+- **Tracking accuracy:** Compare estimated positions with known reference positions and measure tracking errors and track continuity.
+- **Wireless confirmation:** Evaluate correct and false confirmations in the presence of other Wi-Fi devices.
+- **Background interference:** Assess whether unrelated Wi-Fi signals cause incorrect confirmations or system alerts.
+- **System integration:** Measure end-to-end processing latency and verify communication between the system modules.
+- **False alarm testing:** Evaluate system behaviour when no target drone is present.
+
+### 4.2.3 Ground Truth and Data Collection
+
+Reference positions and measured distances within the campus test area are proposed as ground truth for evaluating localisation and tracking accuracy. The final reference measurement procedure will be agreed upon before formal testing.
+
+Camera recordings, Wi-Fi observations, detection outputs, estimated positions, timestamps, and system alerts will be collected for subsequent performance analysis.
+
+Physical measurements will be reported at the original campus scale. Any transformation of campus observations into the Eindhoven geospatial model will be identified separately and will not be presented as a physical measurement collected at Eindhoven.
+
+### 4.2.4 Acceptance Criteria
+
+Visual detection performance will be evaluated against the previously established acceptance criteria of mAP@0.5 ≥ 0.70 and a processing rate of at least 10 FPS.
+
+Tracking error, wireless confirmation performance, and false alarm rates will be measured and compared against numerical acceptance thresholds to be agreed upon by the project team and supervisors.
+
+
 ## 4.3 Computer Simulation
 
 ## 4.4 Analytical Models
