@@ -121,3 +121,37 @@ V4 remains available for comparison and rollback.
 
 Physics simulation, PX4 integration, and ROS 2
 integration are not implemented.
+
+## Version 6 - System Status Dashboard
+
+Date: 7 December 2026
+
+### Completed Work
+
+- Added a separate V6 visualization interface.
+- Added a system status dashboard.
+- Preserved previous visualization versions.
+- Validated ROS 2 publisher/subscriber communication.
+- Validated Rosbridge WebSocket communication.
+- Successfully displayed live ROS 2 test messages in a browser.
+- Verified the PX4 installation and dependencies.
+- Verified PX4 and px4_msgs version compatibility.
+- Validated basic Gazebo physics, gravity and ground collision.
+- Created and verified a local V6 source code backup.
+
+### Technical Test Reports
+
+- [ROS 2 Test Report](test-reports/ROS2_Test_Report.md)
+- [PX4 Environment Report](test-reports/PX4_Environment_Report.md)
+- [Gazebo Physics Report](test-reports/Gazebo_Physics_Report.md)
+
+### Current Limitations and Pending Work
+
+- Runway and taxiway visualization is incomplete.
+- PX4 runtime communication with ROS 2 is not validated.
+- PX4 and Gazebo runtime integration is not validated.
+- Full system integration is not completed.
+- Complex terrain collision is not validated.
+- The V6 dashboard currently displays static system status information.
+- Large geographic datasets and OBJ models are excluded from this repository update.
+
