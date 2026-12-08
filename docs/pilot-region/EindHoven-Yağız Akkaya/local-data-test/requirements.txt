@@ -5,3 +5,5 @@ shapely>=2.0
 pyproj>=3.6
 geopandas>=0.14
 matplotlib>=3.8
+trimesh>=4.0          # only for 10_gazebo_world.py
+mapbox_earcut>=1.0    # only for 10_gazebo_world.py

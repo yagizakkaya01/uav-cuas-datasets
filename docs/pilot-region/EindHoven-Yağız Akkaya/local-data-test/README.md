@@ -23,6 +23,8 @@ A small, reproducible Python project that downloads every open dataset the decis
 | `09_extra_layers.py` | ESA WorldCover 10 m, Copernicus DEM GLO-30, KNMI hourly weather | `extra/*` |
 | `06_summary.py` | all of the above | `results/eindhoven-data-map.png`, `results/data-test-report.md` |
 
+| `10_gazebo_world.py` | AHN DTM + 3DBAG + OSM (optional, see [`gazebo-world.md`](./gazebo-world.md)) | `gazebo_world/eindhoven.sdf` + meshes for Gazebo Harmonic |
+
 Every script appends a row to `results/access-log.json` (source, success, detail, time).
 
 ## How to run
