@@ -1,6 +1,6 @@
 # Computational Model of the UAV Threat Map and Decision Support System
 
-*Prepared by Yağız Akkaya, 10 November 2026. Covers the whole system and its application to the Eindhoven pilot region. Every cited paper was opened and checked on this date; values marked **assumption** must be confirmed by the team.*
+*Prepared by Yağız Akkaya, 10 November 2026. Covers the whole system and its application to the Eindhoven pilot region. Every cited paper was opened and checked on this date; values marked **assumption** must be confirmed by the team. Positioning method (M2) revised on 8 December 2026: range from ESP32 RSSI and bearing from the camera, with no assumed drone size or flight height.*
 
 ## 1. What the model does
 
@@ -10,7 +10,7 @@ The system takes sensor observations of a drone and turns them into a threat sco
  Sensors (camera, ESP32 RF)
    │  M1 Detection model ── needs M0 world model (terrain, buildings, trees, zones)
    ▼
- Detections (bearing, size, RSSI, time)
+ Detections (bearing, RSSI, time)
    │  M2 Tracking & fusion (Kalman filter)
    ▼
  Tracks (position, velocity, covariance)
@@ -40,11 +40,11 @@ This table answers the standard question "what are the components of the computa
 |---|---|
 | **Inputs** | Camera frames (2560 × 1440, 20 fps); ESP32 Wi-Fi/RF packets with RSSI and timing; static geodata (AHN 0.5 m DSM/DTM, 3DBAG buildings, WorldCover trees, OSM runway/apron/hangars, runway-buffer restricted zone); ADS-B traffic baseline (OpenSky, adsb.lol); weather (KNMI wind, visibility); doctrine corpus for RAG |
 | **Outputs** | Track list (ID, position, velocity, uncertainty); threat score 0–1 and level (low / medium / high / critical); risk grid (10 m cells); recommended route or sector; recommended action with a cited doctrine reason; logs for evaluation |
-| **Parameters** (fixed per run, tuned) | Grid cell size (10 m); camera focal length, pixel pitch and pixels-on-target thresholds; RF path-loss exponent and receiver sensitivity; Kalman process and measurement noise; threat weights and thresholds; risk kernel growth rate; route cost weight λ; observer and target heights |
+| **Parameters** (fixed per run, tuned) | Grid cell size (10 m); camera focal length and measured detection range; RF path-loss exponent and receiver sensitivity; RSSI reference value RSSI₀ at 1 m and exponent n (calibrated in the demo area); camera intrinsics (OpenCV calibration), camera position, height and heading; Kalman process and measurement noise; threat weights and thresholds; risk kernel growth rate; route cost weight λ |
 | **Variables** (change during a run) | Drone state x = (x, y, z, vₓ, v_y, v_z); track covariance P; detection probability per cell; threat features (distance, time-to-reach, in-zone flag, in-corridor flag, altitude, speed, heading); risk value per cell; route; recommended action |
 | **Rules** | Detection only if line of sight exists; track confirmed after M of N detections; track dropped after K missed updates; threat level from score thresholds; hard overrides (inside restricted zone or approach corridor → at least "high"); action table mapped from threat level and doctrine (e.g. "suspend runway operations" if a high-threat track is in the approach corridor); no kinetic or jamming action is ever recommended automatically |
-| **Algorithms** | Radial-sweep viewshed (line of sight); pixels-on-target camera range model; log-distance RF path-loss model; constant-velocity Kalman filter (IMM optional); χ² gating for data association; weighted / fuzzy threat scoring; Gaussian risk propagation on the grid; A* and D* Lite route planning; retrieval-augmented generation for the explanation; Monte Carlo simulation for evaluation |
-| **Assumptions** | One drone at a time (swarm is future work); drone size ~0.35 m (DJI Phantom class); flat-earth local coordinates (RD New, EPSG:28992); static terrain and buildings; constant velocity over 15–30 s; weather constant during an event; restricted zone = 3 km runway buffer (no open official zone data); demo measurements are never presented as taken at Eindhoven |
+| **Algorithms** | Radial-sweep viewshed (line of sight); pixels-on-target camera detection model; log-distance RF path-loss model; RSSI range + camera bearing positioning; constant-velocity Kalman filter (IMM optional); χ² gating for data association; weighted / fuzzy threat scoring; Gaussian risk propagation on the grid; A* and D* Lite route planning; retrieval-augmented generation for the explanation; Monte Carlo simulation for evaluation |
+| **Assumptions** | One drone at a time (swarm is future work); in the demo the mock drone carries a cooperative ESP32 transmitter, which is what makes RSSI ranging possible; flat-earth local coordinates (RD New, EPSG:28992); static terrain and buildings; constant velocity over 15–30 s; weather constant during an event; restricted zone = 3 km runway buffer (no open official zone data); demo measurements are never presented as taken at Eindhoven |
 
 ---
 
@@ -70,42 +70,61 @@ visible(c) ⇔ tan θ(c) ≥ max over cells k between sensor and c of tan θ(k),
 
 where z is the DSM height (plus target height for c) and d is horizontal distance. The I/O-efficient radial-sweep version of this test runs in O(n log n) (Haverkort, Toma & Zhuang). At 151,000 cells a simple per-ray version is enough.
 
-**Camera.** The number of pixels a drone covers is N = f · S / (p · R), so the detection range is
-
-R_det = f · S / (p · N_det)
-
-with focal length f, drone size S, pixel pitch p and the pixels needed for detection N_det. Sandia field tests of small UAS imaging found about **7 pixels for detection and 15 for assessment** (Birch & Woo 2017). With S = 0.35 m and an **assumed** pixel pitch of 2.0 µm for our Hikvision camera (check the datasheet):
-
-| Focal length | Detection range (7 px) | Assessment range (15 px) |
-|---|---|---|
-| 2.8 mm (wide) | ~70 m | ~33 m |
-| 12 mm (tele) | ~300 m | ~140 m |
+**Camera.** The number of pixels a drone covers falls with range as N ∝ f / R, so the detection range grows in proportion to the focal length. Sandia field tests of small UAS imaging found about **7 pixels for detection and 15 for assessment** (Birch & Woo 2017). The model does not assume a drone size to turn this into metres. Instead, the detection range R_det of our camera with our YOLO model is **measured** in the demo area: the mock drone is held at increasing known distances at the 2.8 mm setting, and R_det is the largest distance at which it is still detected in most frames (and the 15-pixel assessment range in the same way). For other zoom settings R_det is scaled by the focal-length ratio, R_det(f) = R_det(2.8 mm) · f / 2.8 mm, and checked with one more measurement at 12 mm.
 
 Detection probability is modelled as a logistic curve around R_det, set to zero where there is no line of sight and reduced at night or in low visibility (KNMI visibility code as a factor).
 
-**RF (ESP32 receiver).** Log-distance path loss: PL(d) = PL(d₀) + 10 n log₁₀(d / d₀). A packet is detected if P_t + G_t + G_r − PL(d) ≥ sensitivity. The exponent n is about 2 with line of sight and higher (**assumption:** 2.7–3.5) when M1's viewshed says the path is blocked. RSSI gives a rough range, and only if the drone transmits; autonomous drones are invisible to RF (Lykou et al. 2020).
+**RF (ESP32 receiver).** Log-distance path loss: PL(d) = PL(d₀) + 10 n log₁₀(d / d₀). A packet is detected if P_t + G_t + G_r − PL(d) ≥ sensitivity. The exponent n is about 2 with line of sight and higher (**assumption:** 2.7–3.5) when M1's viewshed says the path is blocked. RSSI gives a rough range, and only if the drone transmits; autonomous drones are invisible to RF (Lykou et al. 2020). The calibrated RSSI-to-range model used for positioning is in M2.
 
 | | |
 |---|---|
 | **Inputs** | Sensor position and height, DSM, drone position (simulation) or detections (live) |
-| **Outputs** | P_d per cell and altitude (coverage map); per-frame detections with bearing, box size, RSSI |
-| **Parameters** | f, p, N_det, S, P_t, sensitivity, n, observer height (**assumption:** 3 m mast) |
+| **Outputs** | P_d per cell and altitude (coverage map); per-frame detections with box pixel position (→ azimuth, elevation) and RSSI |
+| **Parameters** | f, measured R_det, P_t, sensitivity, n, RSSI₀, camera height (measured on site in the demo; **assumption:** 3 m mast for the Eindhoven simulation) |
 | **Assumptions** | Clear air unless KNMI says otherwise; no bird/drone confusion modelled (a known limitation of cameras, Lykou et al. 2020) |
 
 ### M2. Tracking and fusion
 
-A single fixed camera gives a **bearing** (azimuth, elevation), not a range. Range is estimated from the apparent box size (R ≈ f · S / (p · N)) and, when available, from RF RSSI. These pseudo-measurements are fused in a constant-velocity Kalman filter:
+A single fixed camera gives a **bearing** (azimuth, elevation), not a range. The ESP32 receiver gives a **range** from the signal strength (RSSI) of the ESP32 transmitter on the mock drone. Together they give a 3D position, without assuming the drone's size or flight height.
+
+**Step 1: range from RSSI.** Log-distance model:
+
+R = 10^((RSSI₀ − RSSI) / (10 · n))
+
+RSSI₀ is the RSSI measured at 1 m and n is the environment exponent (about 2 in open air). Both are **calibrated**, not assumed: the mock drone is placed at known distances in the demo area (1, 5, 10 and 15 m), several readings are averaged at each distance, and RSSI₀ and n are fitted to RSSI = RSSI₀ − 10 · n · log₁₀(R) by least squares.
+
+**Step 2: azimuth and elevation from the camera.** The centre (u, v) of the YOLO box gives the direction of the drone relative to the camera's optical axis:
+
+azimuth = atan((u − c_x) / f_x), elevation = atan((c_y − v) / f_y)
+
+where f_x, f_y (focal length in pixels) and the principal point (c_x, c_y) come from an OpenCV chessboard calibration of the camera, which also gives the lens distortion so that (u, v) can be undistorted first. If the camera is tilted, its tilt angle is added to the elevation. (For points far from the image centre the exact form is el = atan2(y_n, √(1 + x_n²)) with normalised coordinates x_n = (u − c_x) / f_x, y_n = (c_y − v) / f_y.)
+
+**Step 3: coordinates.** With the camera at the origin and at height h above the ground:
+
+- x = R · cos(el) · sin(az)
+- y = R · cos(el) · cos(az)
+- z = h + R · sin(el)
+
+This local position is then converted to map coordinates (RD New) with the known camera position (E_cam, N_cam) and heading ψ (azimuth of the optical axis, clockwise from north): with bearing β = ψ + az, E = E_cam + R · cos(el) · sin(β) and N = N_cam + R · cos(el) · cos(β).
+
+**Step 4: noise.** RSSI fluctuates by about ±3–5 dB (multipath, antenna orientation, people in the way). With n = 2, ±3 dB means about −30 % / +40 % in range, and ±5 dB about −45 % / +80 %. Several readings are averaged, and the result goes into the Kalman filter below with a large range variance and a small angle variance. The camera angle is accurate and the range is rough, so the position error lies mostly **along the line of sight**, not across it.
+
+**Receiver placement.** The ESP32 receiver is connected to the laptop by USB. It should be placed next to the camera so that both measure from the same point; otherwise the offset between the receiver and the camera has to be included in the calculation.
+
+**Limitation.** RSSI ranging works here only because the demo mock drone carries a cooperative ESP32 transmitter. A real hostile drone does not carry our transmitter, may not transmit at all, and its transmit power is unknown, so this range method does not carry over to a real threat. A real system would need a second camera (triangulation) or a ranging sensor such as radar; this is stated in the report.
+
+The measurements are fused in a constant-velocity Kalman filter:
 
 - state x = (x, y, z, vₓ, v_y, v_z), prediction x̂ₖ = F x̂ₖ₋₁, Pₖ = F Pₖ₋₁ Fᵀ + Q
-- update with measurement z and noise R (camera noise small in angle, large in range; RF noise large)
+- update with measurement z = (azimuth, elevation, range) and measurement noise covariance R_meas (small in angle, large in range); because z is in spherical coordinates, an extended Kalman filter (or converting z and its covariance to x, y, z first) is used
 - gating: accept a measurement if its Mahalanobis distance is below the χ² threshold (3 dof, 99 %)
 - optional: an Interacting Multiple Model filter (Blom & Bar-Shalom 1988) mixing a constant-velocity and a coordinated-turn model when the drone manoeuvres
 
 | | |
 |---|---|
-| **Inputs** | Detections from M1 with timestamps |
+| **Inputs** | Detections from M1 with timestamps (box pixel position, averaged RSSI); calibrated RSSI₀, n and camera intrinsics |
 | **Outputs** | Tracks: ID, state, covariance P, status (tentative / confirmed / lost) |
-| **Parameters** | Q (process noise), R per sensor, gate probability, M-of-N confirmation (**assumption:** 3 of 5), K missed updates to drop (**assumption:** 10) |
+| **Parameters** | Q (process noise), R_meas per sensor (from the calibration spread), gate probability, M-of-N confirmation (**assumption:** 3 of 5), K missed updates to drop (**assumption:** 10) |
 | **Rules** | Confirm after M of N hits; drop after K misses; one track per drone (single-target assumption) |
 
 ### M3. Trajectory prediction
@@ -186,7 +205,8 @@ The 30 m Copernicus DEM differs from AHN by 3.3 m RMSE, more than 7.6 m in 5 % o
 
 | Test | Method | Metrics |
 |---|---|---|
-| Detection model | Campus demo: fly the mock drone at known distances, compare with R_det | detection range error, P_d vs distance |
+| Detection model | Campus demo: hold the mock drone at known distances to measure R_det | P_d vs distance |
+| RSSI calibration and positioning | Campus demo: fit RSSI₀ and n at 1, 5, 10, 15 m; then place the mock drone at surveyed points not used in the fit and compare the computed position | range error, position error along and across the line of sight |
 | Tracking | Recorded campus flights with known path | position RMSE, track breaks |
 | Whole chain | Monte Carlo: 1,000 synthetic drone tracks over the Eindhoven grid with random entry direction, speed (5–20 m/s) and altitude (30–120 m) | warning time before the asset, % of tracks reaching "high" before the corridor, false alarms, latency |
 | Scenario replay | Rebuild the 22 Nov 2025 evening: drones near the runway, compare recommended action with the real closure | qualitative agreement, time to recommendation |
@@ -216,7 +236,7 @@ The campus demo area is about 15 × 17 m and has one fixed camera. A demo track 
 
 Following the supervisors' advice to keep it simple, the minimum working chain is:
 1. 10 m grid with AHN line of sight
-2. Pixels-on-target camera model
+2. Camera bearing + calibrated RSSI range for positioning (measured camera detection range)
 3. Constant-velocity Kalman filter
 4. Weighted threat score
 5. Gaussian risk field
@@ -253,9 +273,9 @@ Proposal: a feature f_wifi ∈ [0, 1] is set when the Wi-Fi detection coincides 
 
 Open points: the value of w_wifi, and how long the signal must be present before f_wifi is set. Test: a phone hotspot switched on near the receiver, without a camera track, must not produce an alert. The ESP32 listens on one channel at a time, so the mock drone's channel is fixed as a stated assumption.
 
-### 9.4 One range method
+### 9.4 One range method (decided, 8 December 2026)
 
-M2 estimates range from the apparent box size, while the progress report projects onto a plane at a known flight height. With the camera at about 1.75 m and the target at about 3 m, the elevation angle at 15 m is about 5°, and the plane projection turns a 1° angle error or a 0.3 m height error into roughly 20–25 % range error. Range from box size is better conditioned (about 33 pixels at 15 m with the 2.8 mm setting and the assumed 2.0 µm pitch). Proposal: keep box-size range as the primary method, or mount the camera higher.
+The earlier options both needed a value we would have to assume: range from apparent box size needs the drone's real size, and projecting onto a plane needs the drone's flight height. Both are dropped. The model now uses range from the calibrated ESP32 RSSI and bearing from the camera, as described in M2.
 
 ### 9.5 Grid aggregation
 
