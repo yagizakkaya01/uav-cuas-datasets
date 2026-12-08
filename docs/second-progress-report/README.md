@@ -31,7 +31,10 @@ combined.
 - **Wi-Fi:** the ESP32 receiver reads the Wi-Fi signal of the ESP32 transmitter
   on the mock drone; see `docs/computational-model/computational-model.md`,
   section 9.3.
-- **Still open:** position method (known flight height or box size), routing
+- **Position method (8 Dec 2026):** range from the calibrated ESP32 RSSI and
+  azimuth / elevation from the camera, with no assumed drone size or flight
+  height; see `docs/computational-model/computational-model.md`, M2.
+- **Still open:** routing
   algorithm (A\*, Dijkstra or D\* Lite), weight of the Wi-Fi feature in the
   threat score, thresholds for tracking error / Wi-Fi detection / false alarm
   rate, 3D view with Gazebo or three.js.
