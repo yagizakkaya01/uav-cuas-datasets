@@ -8,13 +8,22 @@
 <body>
     <div id="app"></div>
 
-    <div id="info">
-        <h2>ESC491 - 3D Environment</h2>
-        <p>Real-world AHN &amp; 3DBAG Data</p>
-        <p>Left click: Rotate</p>
-        <p>Right click: Pan</p>
-        <p>Scroll: Zoom</p>
-    </div>
+    <!-- V7: top bar (replaces the V6 #info box; same content) -->
+    <header id="topbar">
+        <div class="brand">
+            <span class="title">ESC491 &middot; 3D Environment</span>
+            <span class="subtitle">Eindhoven Airport (EHEH) &middot; real-world AHN, 3DBAG &amp; OpenStreetMap data</span>
+        </div>
+        <div class="controls-hint">
+            <span><kbd>Left drag</kbd> rotate</span>
+            <span><kbd>Right drag</kbd> pan</span>
+            <span><kbd>Scroll</kbd> zoom</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>N</kbd> views</span>
+            <span><kbd>L</kbd> layers</span>
+            <span><kbd>D</kbd> dashboard</span>
+        </div>
+        <span class="version">V7</span>
+    </header>
 
     <!-- V7: model loading status (filled by src/main_v7.js) -->
     <div id="loading-panel" role="status" aria-live="polite">

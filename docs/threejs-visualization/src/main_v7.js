@@ -135,7 +135,8 @@ function fitCamera() {
     const verticalFov = THREE.MathUtils.degToRad(camera.fov);
     const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * camera.aspect);
     const fov = Math.min(verticalFov, horizontalFov);
-    const distance = radius / Math.sin(fov / 2) * 1.35;
+    // V7: 1.05 instead of 1.35 (V6) so the map fills more of the view between the side panels
+    const distance = radius / Math.sin(fov / 2) * 1.05;
 
     const direction = new THREE.Vector3(1, 1.15, 1).normalize();
     camera.position.copy(center).addScaledVector(direction, distance);
@@ -319,11 +320,13 @@ function animate(time) {
 // ---------------------------------------------------------------
 const statusPanel = document.createElement('aside');
 statusPanel.id = 'system-status';
+statusPanel.className = 'panel';
 statusPanel.innerHTML = `
-    <header>
-        <h2>ESC491 - System Dashboard</h2>
-        <p class="subtitle">Version 7</p>
-    </header>
+    <div class="panel-head">
+        <h2>System Dashboard <span class="subtitle">V7</span></h2>
+        <button class="collapse" data-target="system-status" title="Hide / show (D)" aria-label="Hide or show dashboard">&minus;</button>
+    </div>
+    <div class="panel-body">
 
     <section>
         <h3>Runtime (this page)</h3>
@@ -367,6 +370,7 @@ statusPanel.innerHTML = `
         <span><i class="dot pending"></i>not validated</span>
         <span><i class="dot inactive"></i>not connected</span>
     </footer>
+    </div>
 `;
 document.body.appendChild(statusPanel);
 
@@ -399,15 +403,26 @@ function updateModelStatus() {
 const layers = {};   // name -> { object, materials }
 const layerPanel = document.createElement('aside');
 layerPanel.id = 'layer-panel';
+layerPanel.className = 'panel';
 layerPanel.innerHTML = `
-    <h3>Layers</h3>
-    <div id="layer-list"><p class="empty">No layer loaded yet</p></div>
-    <h3>Camera</h3>
-    <div class="view-buttons">
-        <button data-view="home" title="Key: 1">Overview</button>
-        <button data-view="top" title="Key: 2">Top (north up)</button>
-        <button data-view="oblique" title="Key: 3">Low oblique</button>
-        <button data-view="north" title="Key: N">Face north</button>
+    <div class="panel-head">
+        <h2>Map</h2>
+        <button class="collapse" data-target="layer-panel" title="Hide / show (L)" aria-label="Hide or show map panel">&minus;</button>
+    </div>
+    <div class="panel-body">
+        <details open>
+            <summary>Layers</summary>
+            <div id="layer-list"><p class="empty">No layer loaded yet</p></div>
+        </details>
+        <details open>
+            <summary>Camera</summary>
+            <div class="view-buttons">
+                <button data-view="home" title="Key: 1">Overview</button>
+                <button data-view="top" title="Key: 2">Top (north up)</button>
+                <button data-view="oblique" title="Key: 3">Low oblique</button>
+                <button data-view="north" title="Key: N">Face north</button>
+            </div>
+        </details>
     </div>
 `;
 document.body.appendChild(layerPanel);
@@ -735,14 +750,15 @@ function registerTextureLayer(layer, featureCount) {
     if (after && after.nextSibling) list.insertBefore(row, after.nextSibling); else list.appendChild(row);
 }
 
-const legend = document.createElement('section');
+const legend = document.createElement('details');
+legend.open = true;
 legend.id = 'legend';
 legend.hidden = true;
-legend.innerHTML = '<h3>Legend</h3><ul id="legend-list"></ul>' +
+legend.innerHTML = '<summary>Legend</summary><ul id="legend-list"></ul>' +
     '<p class="source">Surface layers: &copy; OpenStreetMap contributors (ODbL). ' +
     'Taxiway and untagged road widths are symbol widths.</p>';
 // legend lives inside the layer panel (scrolls with it) to avoid overlapping panels
-layerPanel.appendChild(legend);
+layerPanel.querySelector('.panel-body').appendChild(legend);
 
 // ---------------------------------------------------------------
 // V7: building roof / wall colours (geometry unchanged).
@@ -773,17 +789,18 @@ const sunState = {
     shadows: true
 };
 
-const sunSection = document.createElement('section');
+const sunSection = document.createElement('details');
 sunSection.id = 'sun-panel';
+sunSection.open = true;
 sunSection.innerHTML = `
-    <h3>Sun &amp; shadows</h3>
+    <summary>Sun &amp; shadows</summary>
     <label class="field">Date <input type="date" id="sun-date"></label>
     <label class="field">Local time (NL) <span id="sun-time-label"></span>
         <input type="range" id="sun-hour" min="0" max="24" step="0.25"></label>
     <label><input type="checkbox" id="sun-shadows" checked> Shadows</label>
     <p class="layer-note" id="sun-info"></p>
 `;
-layerPanel.insertBefore(sunSection, layerPanel.querySelector('#legend'));
+layerPanel.querySelector('.panel-body').insertBefore(sunSection, layerPanel.querySelector('#legend'));
 
 const skyDay = new THREE.Color(0xdce9f5);
 const skyDusk = new THREE.Color(0xf2c9a0);
@@ -836,6 +853,25 @@ sunDate.addEventListener('change', function () { if (sunDate.value) { sunState.d
 sunHour.addEventListener('input', function () { sunState.hour = parseFloat(sunHour.value); updateSun(); });
 sunShadows.addEventListener('change', function () { sunState.shadows = sunShadows.checked; updateSun(); });
 updateSun();
+
+// ---------------------------------------------------------------
+// V7: collapsible panels (buttons and keys L / D)
+// ---------------------------------------------------------------
+function togglePanel(id) {
+    const panel = document.getElementById(id);
+    const collapsed = panel.classList.toggle('collapsed');
+    const btn = panel.querySelector('.collapse');
+    btn.innerHTML = collapsed ? '+' : '&minus;';
+    btn.setAttribute('aria-expanded', String(!collapsed));
+}
+document.querySelectorAll('.panel .collapse').forEach(function (btn) {
+    btn.addEventListener('click', function () { togglePanel(btn.dataset.target); });
+});
+window.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
+    if (e.key === 'l' || e.key === 'L') togglePanel('layer-panel');
+    if (e.key === 'd' || e.key === 'D') togglePanel('system-status');
+});
 
 animate();
 loadAllModels();

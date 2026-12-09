@@ -278,3 +278,25 @@ New file `src/v7/sun.js`; changes in `src/main_v7.js` and `src/style_v7.css`.
 | 21 Jun 13:00 / 9 Dec 15:30 / 9 Dec 20:00 | elevation 60.9 / 6.0 / -31.4 degrees shown; night view dark, shadows off |
 | Shadows on vs off (9 Dec 14:00, close top view) | 11.8 % of pixels change; shadows fall north-east of buildings (sun at south-west), as expected |
 | Console errors | none |
+
+## Step 9 - Dashboard design (9 Dec 2026)
+
+Changes in `index_v7.html`, `src/main_v7.js`, `src/style_v7.css` (rewritten with CSS variables).
+
+- **Top bar** replaces the V6 `#info` box. Same content (title, data sources, mouse controls)
+  plus the keyboard shortcuts and a version badge. Shortcut hints hide below 1100 px width.
+- **Map panel (left)** and **System dashboard (right)** use one panel style: header with a
+  collapse button, scrollable body. Keys: `L` map panel, `D` dashboard.
+- Map panel sections (Layers, Camera, Sun & shadows, Legend) are collapsible `<details>` blocks.
+- Dashboard content and status logic are unchanged from step 1 (runtime / offline validation /
+  live connection, colour legend). Nothing is shown as connected.
+- Overview camera distance factor 1.35 -> 1.05 so the map is larger in the default view.
+
+### Tests (headless Chromium)
+
+| Test | Result |
+|---|---|
+| 1400 x 900 and 1920 x 1080 layouts | panels do not overlap; screenshots checked |
+| `L` / `D` keys and collapse buttons | PASS: both panels collapse and expand |
+| Section collapse (Layers) | PASS |
+| Console errors | none |
