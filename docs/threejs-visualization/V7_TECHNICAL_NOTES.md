@@ -9,8 +9,90 @@ V7 is developed in separate files. V4, V5 and V6 files are not modified.
 | V6 | `index_v6.html` | `src/main_v6.js` | `src/style_v6.css` |
 | V7 | `index_v7.html` | `src/main_v7.js` | `src/style_v7.css` |
 
-Run: `npx vite --host 127.0.0.1`, open `http://localhost:5173/index_v7.html`.
-Models are read from `public/models/` (not in the repository).
+## Overview
+
+V7 improves the V6 map of Eindhoven Airport (EHEH) using only real geographic data:
+AHN 0.5 m DTM, 3DBAG LoD1.2 buildings and OpenStreetMap. No synthetic terrain or buildings are
+created. The step sections below are in the order the work was done; this overview summarises them.
+
+| # | Requested improvement | Status in V7 | Section |
+|---|---|---|---|
+| 1 | Inspect the existing code | Done | Input data, Step 1 |
+| 2 | Terrain mesh quality | Done: 0.5 m DTM, 0.25 m max error, RMSE 0.347 -> 0.076 m | Steps 2, 2b |
+| 3 | Keep the real building geometry | Done: `buildings.obj` loaded unchanged (87,736 triangles) | Step 1 |
+| 4 | Building / roof detail | Partly: roof and wall colours only. Real roof shapes need 3DBAG LoD2.2 (not provided) | Step 6 |
+| 5 | Surfaces from real land cover | Done with OSM; taxiway and untagged road widths are symbol widths | Step 5 |
+| 6 | Lighting, shadows, materials | Done: real sun position, shadow map | Step 6 |
+| 7 | Layer control panel | Done | Steps 7-8, 5 |
+| 8 | Camera controls | Done | Steps 7-8, 9 |
+| 9 | Professional dashboard | Done | Step 9 |
+| 10 | Performance | Done; frame rate not measured (no GPU in test environment) | Step 10 |
+| 11 | Keep status indicators, no unverified "active" connections | Done | Step 1 |
+| 12 | Technical documentation | This file | - |
+
+User check on a real GPU (Yaren, 9 Dec 2026): V7 runs smoothly in the browser. No frame rate
+number was recorded.
+
+## How to build and run
+
+Data folders as produced by `docs/pilot-region/.../local-data-test` and `build_extended_terrain.py`:
+`data/osm/osm.geojson`, `extension/dtm_05m_extended.tif`, `extension/reference.json`.
+
+```
+cd docs/threejs-visualization
+pip install numpy rasterio pydelatin pillow matplotlib shapely pyproj
+mkdir -p public/models/landcover
+python scripts/v7/build_terrain_v7.py --dtm <extension>/dtm_05m_extended.tif \
+    --ref <extension>/reference.json --out public/models --max-error 0.25
+python scripts/v7/build_landcover_v7.py --osm <data>/osm/osm.geojson \
+    --ref <extension>/reference.json --out public/models/landcover
+# buildings.obj (and terrain_extended.obj for ?terrain=v6) must also be in public/models/
+npm ci
+npx vite --host 127.0.0.1
+```
+
+Open `http://localhost:5173/index_v7.html`. URL options: `?terrain=v6` loads the V6 terrain for
+comparison, `?debug=1` exposes `window.__V7` for measurements.
+
+Optional check of the terrain against AHN and 3DBAG:
+`python scripts/v7/compare_terrain_v7.py --dtm <extension>/dtm_05m_extended.tif --ref <extension>/reference.json --v6 public/models/terrain_extended.obj --v7 public/models/terrain_v7.glb --bag <data>/3dbag/buildings.geojson --out compare.json`
+
+### V7 files
+
+| File | Purpose |
+|---|---|
+| `index_v7.html` | entry page, top bar, loading panel |
+| `src/main_v7.js` | scene, loading, layers, camera, sun, dashboard, performance logic |
+| `src/style_v7.css` | V7 styles |
+| `src/v7/geo.js` | local frame <-> RD New <-> WGS84 |
+| `src/v7/sun.js` | solar position, Europe/Amsterdam time conversion |
+| `src/v7/pickgrid.js` | grid-accelerated cursor picking |
+| `scripts/v7/build_terrain_v7.py` | terrain GLB from the AHN DTM |
+| `scripts/v7/build_landcover_v7.py` | OSM surface layer PNGs + manifest |
+| `scripts/v7/compare_terrain_v7.py` | V6 vs V7 terrain accuracy |
+| `test-reports/v7/` | terrain report, comparison, fill mask, land cover manifest |
+
+### Data sources and licences
+
+- AHN (Actueel Hoogtebestand Nederland) 0.5 m DTM via PDOK, CC0.
+- 3DBAG buildings (TU Delft 3D geoinformation), CC BY 4.0.
+- OpenStreetMap via Overpass, (c) OpenStreetMap contributors, ODbL 1.0 (attribution shown in the legend).
+
+## Limitations and remaining work
+
+- **Roof shapes (item 4):** buildings are LoD1.2 prisms with flat roofs. 1,706 of 3,472 buildings
+  have `b3_dak_type = slanted`, but their slopes cannot be shown without 3DBAG LoD2.2 geometry.
+- **Taxiway and road widths:** no OSM taxiway has a width tag; a 23 m symbol width is used.
+  BGT (PDOK, 1:1000 surface polygons) would give the real paved areas.
+- **Interpolated terrain:** 10.13 % of the 1 m cells have no AHN value (mostly under buildings
+  and water) and are interpolated; see `test-reports/v7/terrain_v7_fillmask.png`.
+- **Heights:** shown relative to z0 = 14.0 m NAP ("model z") in the cursor readout.
+- **Live connection:** V7 has no WebSocket / rosbridge client; the dashboard shows "Not connected".
+  PX4 - ROS 2 communication remains "Not validated".
+- **Testing:** automated tests ran in headless Chromium with software WebGL. Frame rate on GPU
+  hardware was only checked visually by the user.
+- Generated model files (`terrain_v7.glb`, `landcover/`) are not in git (`public/models/` is ignored)
+  and must be built with the scripts above.
 
 ## Input data (as used by V6 and V7 step 1)
 

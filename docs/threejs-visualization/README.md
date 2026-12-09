@@ -155,3 +155,39 @@ Date: 7 December 2026
 - The V6 dashboard currently displays static system status information.
 - Large geographic datasets and OBJ models are excluded from this repository update.
 
+
+## Version 7 - Improved 3D Environment
+
+Date: 9 December 2026
+
+V7 is a separate version (`index_v7.html`, `src/main_v7.js`, `src/style_v7.css`, `src/v7/`,
+`scripts/v7/`). V4, V5 and V6 files are unchanged.
+
+### Completed Work
+
+- Terrain rebuilt from the AHN 0.5 m DTM with a 0.25 m maximum vertical error
+  (RMSE against AHN: 0.347 m in V6, 0.076 m in V7).
+- Real OpenStreetMap surface layers draped on the terrain: land use and vegetation,
+  water, roads, runway, taxiways and aprons.
+- Sun position from date and local time, building shadows, roof and wall colours.
+- Layer panel with visibility and opacity, camera views, north arrow, RD and WGS84 cursor readout.
+- Redesigned dashboard with collapsible panels.
+- Status dashboard separates runtime values, offline test results and live connection state;
+  no connection is shown as active.
+- Rendering only on change, cached shadow map and faster cursor picking.
+
+### Available Versions
+
+- V6: http://localhost:5173/index_v6.html
+- V7: http://localhost:5173/index_v7.html
+
+### Documentation
+
+- [V7 Technical Notes](V7_TECHNICAL_NOTES.md): build steps, methods, measurements and limitations.
+
+### Current Limitations
+
+- Roof shapes require 3DBAG LoD2.2 data; V7 shows LoD1.2 buildings.
+- Taxiway widths are not in OpenStreetMap; a symbol width is used.
+- V7 has no live ROS 2 / WebSocket client.
+- Model files are generated locally and are not in the repository.
