@@ -13,7 +13,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style_v7.css';
-import { AOI_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
+import { AOI_RD, ORIGIN_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
+import { sunPosition, zonedToUtc } from './v7/sun.js';
 
 // ---------------------------------------------------------------
 // Model list (same files and colours as V6)
@@ -27,11 +28,14 @@ const TERRAIN_V6 = new URLSearchParams(window.location.search).get('terrain') ==
 const MODELS = TERRAIN_V6 ? [
     { name: 'Terrain', path: '/models/terrain_extended.obj', color: 0x627d48,
       note: 'V6 mesh, 10 m grid', drape: true },
-    { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
+    { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8,
+      castShadow: true, roofWall: { roof: 0xd9d4c8, wall: 0xc2b9a9 } }
 ] : [
     { name: 'Terrain', path: '/models/terrain_v7.glb', color: 0x627d48,
       note: 'AHN DTM (extended window), 1 m cells, max error 0.25 m', drape: true },
-    { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
+    { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8,
+      castShadow: true, roofWall: { roof: 0xd9d4c8, wall: 0xc2b9a9 },
+      note: '3DBAG LoD1.2, geometry unchanged' }
 ];
 
 // ---------------------------------------------------------------
@@ -54,6 +58,9 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
+// V7: shadows from the sun
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -66,11 +73,22 @@ controls.minDistance = 30;
 controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
 controls.update();
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x777766, 1.5));
+// V7: same light types as V6; colour, intensity and direction are set by
+// updateSun() from the real solar position for the chosen date and time.
+const hemisphereLight = new THREE.HemisphereLight(0xffffff, 0x777766, 1.5);
+scene.add(hemisphereLight);
 
 const sunlight = new THREE.DirectionalLight(0xfff4e5, 2.5);
 sunlight.position.set(-3000, 4000, 2000);
+sunlight.castShadow = true;
+sunlight.shadow.mapSize.set(4096, 4096);
+sunlight.shadow.bias = -0.0004;
+sunlight.shadow.normalBias = 0.6;
+// orthographic shadow box large enough for the whole terrain (about 4.9 x 3.5 km)
+Object.assign(sunlight.shadow.camera, { left: -3100, right: 3100, top: 3100, bottom: -3100, near: 10, far: 14000 });
 scene.add(sunlight);
+scene.add(sunlight.target);
+scene.fog = new THREE.FogExp2(0xdce9f5, 0.00004);
 
 const modelGroup = new THREE.Group();
 scene.add(modelGroup);
@@ -166,8 +184,14 @@ function loadModel(model) {
                 object.traverse(function (child) {
                     if (child.isMesh) {
                         child.geometry.computeVertexNormals();
+                        if (model.roofWall) {
+                            colourRoofsAndWalls(child.geometry, model.roofWall);
+                        }
+                        child.castShadow = !!model.castShadow;
+                        child.receiveShadow = true;
                         child.material = new THREE.MeshStandardMaterial({
-                            color: model.color,
+                            color: model.roofWall ? 0xffffff : model.color,
+                            vertexColors: !!model.roofWall,
                             roughness: 0.85,
                             metalness: 0,
                             side: THREE.DoubleSide,
@@ -254,6 +278,7 @@ async function loadAllModels() {
     const loaded = results.filter(Boolean).length;
     fitCamera();
     saveHomeView();
+    updateSun();
     buildAoiOutline();
     loadLandcover();
 
@@ -718,6 +743,99 @@ legend.innerHTML = '<h3>Legend</h3><ul id="legend-list"></ul>' +
     'Taxiway and untagged road widths are symbol widths.</p>';
 // legend lives inside the layer panel (scrolls with it) to avoid overlapping panels
 layerPanel.appendChild(legend);
+
+// ---------------------------------------------------------------
+// V7: building roof / wall colours (geometry unchanged).
+// buildings.obj is LoD1.2: every face is horizontal (roof or base) or
+// vertical (wall), so the face normal tells which one it is.
+// ---------------------------------------------------------------
+function colourRoofsAndWalls(geometry, colours) {
+    const n = geometry.attributes.normal;
+    const roof = new THREE.Color(colours.roof);
+    const wall = new THREE.Color(colours.wall);
+    const col = new Float32Array(n.count * 3);
+    for (let i = 0; i < n.count; i++) {
+        const c = Math.abs(n.getZ(i)) > 0.9 ? roof : wall;   // local z = up (before rotation)
+        col[3 * i] = c.r; col[3 * i + 1] = c.g; col[3 * i + 2] = c.b;
+    }
+    geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+}
+
+// ---------------------------------------------------------------
+// V7: sun from the real solar position at the AOI centre
+// ---------------------------------------------------------------
+const SITE = rdToWgs84(ORIGIN_RD[0], ORIGIN_RD[1]);
+const TIME_ZONE = 'Europe/Amsterdam';
+const today = new Date();
+const sunState = {
+    date: new Intl.DateTimeFormat('en-CA', { timeZone: TIME_ZONE }).format(today),  // YYYY-MM-DD
+    hour: 13,
+    shadows: true
+};
+
+const sunSection = document.createElement('section');
+sunSection.id = 'sun-panel';
+sunSection.innerHTML = `
+    <h3>Sun &amp; shadows</h3>
+    <label class="field">Date <input type="date" id="sun-date"></label>
+    <label class="field">Local time (NL) <span id="sun-time-label"></span>
+        <input type="range" id="sun-hour" min="0" max="24" step="0.25"></label>
+    <label><input type="checkbox" id="sun-shadows" checked> Shadows</label>
+    <p class="layer-note" id="sun-info"></p>
+`;
+layerPanel.insertBefore(sunSection, layerPanel.querySelector('#legend'));
+
+const skyDay = new THREE.Color(0xdce9f5);
+const skyDusk = new THREE.Color(0xf2c9a0);
+const skyNight = new THREE.Color(0x1b2433);
+const sunWarm = new THREE.Color(0xffb46b);
+const sunNoon = new THREE.Color(0xfff4e5);
+
+function smooth(e0, e1, x) {
+    const t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+}
+
+function updateSun() {
+    const [y, m, d] = sunState.date.split('-').map(Number);
+    const utc = zonedToUtc(y, m, d, sunState.hour, TIME_ZONE);
+    const { elevation, azimuth } = sunPosition(utc, SITE.lat, SITE.lon);
+    const el = THREE.MathUtils.degToRad(elevation);
+    const az = THREE.MathUtils.degToRad(azimuth);
+    // east = +X, north = -Z, up = +Y
+    const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+    const target = home.target.clone();
+    sunlight.target.position.copy(target);
+    sunlight.position.copy(target).addScaledVector(dir, 6000);
+    sunlight.target.updateMatrixWorld();
+
+    const day = smooth(-4, 8, elevation);        // 0 night .. 1 day
+    const low = 1 - smooth(5, 25, elevation);    // warm light near the horizon
+    sunlight.intensity = 2.5 * smooth(-1, 6, elevation);
+    sunlight.color.copy(sunNoon).lerp(sunWarm, low * 0.7);
+    sunlight.castShadow = sunState.shadows && elevation > 0;
+    hemisphereLight.intensity = 0.25 + 1.25 * day;
+    const sky = skyNight.clone().lerp(skyDusk, smooth(-6, 2, elevation)).lerp(skyDay, smooth(2, 15, elevation));
+    scene.background = sky;
+    scene.fog.color.copy(sky);
+
+    const hh = Math.floor(sunState.hour) % 24;
+    const mm = Math.round((sunState.hour % 1) * 60);
+    document.getElementById('sun-time-label').textContent = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    document.getElementById('sun-info').textContent =
+        'Sun elevation ' + elevation.toFixed(1) + '°, azimuth ' + azimuth.toFixed(1) + '° ' +
+        '(UTC ' + utc.toISOString().slice(11, 16) + ')' + (elevation <= 0 ? ' - sun below horizon' : '');
+}
+
+const sunDate = document.getElementById('sun-date');
+const sunHour = document.getElementById('sun-hour');
+const sunShadows = document.getElementById('sun-shadows');
+sunDate.value = sunState.date;
+sunHour.value = sunState.hour;
+sunDate.addEventListener('change', function () { if (sunDate.value) { sunState.date = sunDate.value; updateSun(); } });
+sunHour.addEventListener('input', function () { sunState.hour = parseFloat(sunHour.value); updateSun(); });
+sunShadows.addEventListener('change', function () { sunState.shadows = sunShadows.checked; updateSun(); });
+updateSun();
 
 animate();
 loadAllModels();

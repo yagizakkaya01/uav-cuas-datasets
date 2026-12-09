@@ -243,3 +243,38 @@ step 2 is no longer used (`terrain_v7_ring.glb` removed from V7; the ring code i
 
 Files in `test-reports/v7/` (`terrain_v7_report.json`, `terrain_v7_compare.json`, `terrain_v7_fillmask.png`)
 are replaced with the results for the extended window. The step 2 table above describes the AOI-only run.
+
+## Step 6 - Lighting, shadows and materials (9 Dec 2026)
+
+New file `src/v7/sun.js`; changes in `src/main_v7.js` and `src/style_v7.css`.
+
+- **Sun position from real date and time.** Low-precision solar almanac algorithm at the AOI
+  centre (51.455 N, 5.387 E), local time Europe/Amsterdam (DST handled with `Intl`).
+  Checked against the `astral` Python package: elevation within 0.18 degrees (largest near the
+  horizon, where astral includes refraction), azimuth within 0.01 degrees.
+
+  | UTC | V7 elevation / azimuth | astral |
+  |---|---|---|
+  | 2026-06-21 12:00 | 61.72 / 189.59 | 61.74 / 189.59 |
+  | 2026-12-21 11:30 | 15.10 / 178.46 | 15.15 / 178.45 |
+  | 2026-03-20 07:00 | 11.31 / 104.75 | 11.39 / 104.75 |
+  | 2025-11-22 15:00 | 4.25 / 229.42 | 4.43 / 229.41 |
+
+- Panel "Sun & shadows": date, local time slider (15 min steps), shadows on/off, and a readout of
+  sun elevation, azimuth and UTC time. Default: today, 13:00 local.
+- Directional light follows the sun; intensity fades between -1 and 6 degrees elevation, colour
+  warms near the horizon; hemisphere light dims at night; background and haze follow the sky colour.
+  These colour curves are visual choices, not a physical sky model.
+- **Shadows:** 4096 x 4096 PCF soft shadow map covering the whole terrain (about 1.5 m per texel).
+  Buildings cast and receive; terrain receives. Disabled automatically when the sun is below the horizon.
+- **Materials:** buildings coloured per face type (roof vs wall) from the face normal; LoD1.2 has
+  only horizontal and vertical faces, so this is exact. Building geometry is not changed.
+- Light exponential haze (`FogExp2`, density 0.00004, about 10 % at 8 km).
+
+### Tests (headless Chromium, SwiftShader)
+
+| Test | Result |
+|---|---|
+| 21 Jun 13:00 / 9 Dec 15:30 / 9 Dec 20:00 | elevation 60.9 / 6.0 / -31.4 degrees shown; night view dark, shadows off |
+| Shadows on vs off (9 Dec 14:00, close top view) | 11.8 % of pixels change; shadows fall north-east of buildings (sun at south-west), as expected |
+| Console errors | none |

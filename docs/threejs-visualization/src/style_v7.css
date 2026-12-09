@@ -321,3 +321,21 @@ canvas {
     flex: none;
 }
 #legend .source { margin: 8px 0 0; font-size: 10px; color: #64748b; }
+
+/* ---------- V7: sun panel ---------- */
+
+#sun-panel { margin-top: 12px; }
+#sun-panel .field { display: block; margin: 6px 0; color: #cbd5e1; }
+#sun-panel input[type="date"] {
+    margin-left: 6px;
+    font: inherit;
+    font-size: 12px;
+    color: #e2e8f0;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 4px;
+    padding: 2px 4px;
+    color-scheme: dark;
+}
+#sun-panel input[type="range"] { width: 100%; accent-color: #fbbf24; }
+#sun-time-label { float: right; font-family: Consolas, monospace; }
