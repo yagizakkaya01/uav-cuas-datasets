@@ -1,8 +1,8 @@
 {
   "inputs": {
-    "dtm": "dtm_05m.tif",
+    "dtm": "dtm_05m_extended.tif",
     "ref": "reference.json",
-    "ring_obj": "c66df41f-terrain_extended.obj"
+    "ring_obj": null
   },
   "origin_rd": [
     155020.0,
@@ -11,41 +11,36 @@
   "z0_nap_m": 14.0,
   "res_m": 1.0,
   "max_error_m": 0.25,
-  "cells": 15081084,
-  "cells_interpolated": 1506036,
-  "cells_interpolated_pct": 9.99,
+  "cells": 17191100,
+  "cells_interpolated": 1741375,
+  "cells_interpolated_pct": 10.13,
   "dtm_bounds_rd": [
-    152761.0,
-    383434.0,
-    157279.0,
-    386772.0
+    152721.0,
+    383362.0,
+    157591.0,
+    386892.0
   ],
   "z_range_nap_m": [
     14.398324966430664,
     38.20165252685547
   ],
   "fine_mesh": {
-    "vertices": 244270,
-    "triangles": 487707,
+    "vertices": 294928,
+    "triangles": 588906,
     "faces_up": true,
     "finite": true,
     "local_extent": [
-      -2258.5,
-      -1668.5,
-      2258.5,
-      1668.5
+      -2298.5,
+      -1740.5,
+      2570.5,
+      1788.5
     ],
-    "seconds": 5.9,
+    "seconds": 8.4,
     "check_vs_grid": {
-      "max_abs_err_m": 0.2500009689739038,
-      "p99_abs_err_m": 0.19902960416720197,
-      "rmse_m": 0.07596196462511558,
+      "max_abs_err_m": 0.2500009536743164,
+      "p99_abs_err_m": 0.20001923572681676,
+      "rmse_m": 0.07626361475951324,
       "cells_outside_mesh": 0
     }
-  },
-  "ring_mesh": {
-    "source": "terrain_extended.obj (unchanged vertices)",
-    "vertices": 22511,
-    "triangles": 41778
   }
 }

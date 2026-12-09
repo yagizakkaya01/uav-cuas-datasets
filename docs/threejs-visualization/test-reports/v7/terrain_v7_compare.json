@@ -1,37 +1,37 @@
 {
-  "cells_real_ahn": 13575048,
-  "buildings_compared": 3431,
+  "cells_real_ahn": 15449725,
+  "buildings_compared": 3472,
   "V6 terrain (10 m grid)": {
-    "triangles": 298800,
+    "triangles": 342144,
     "vs_ahn_1m_real_cells": {
-      "n": 13449638,
+      "n": 15376263,
       "mean_m": -0.001,
-      "rmse_m": 0.359,
-      "p95_abs_m": 0.643,
+      "rmse_m": 0.347,
+      "p95_abs_m": 0.615,
       "max_abs_m": 7.496
     },
     "vs_3dbag_ground_level": {
-      "n": 3355,
-      "mean_m": 0.154,
-      "rmse_m": 0.442,
-      "p95_abs_m": 0.846,
+      "n": 3472,
+      "mean_m": 0.155,
+      "rmse_m": 0.441,
+      "p95_abs_m": 0.847,
       "max_abs_m": 3.693
     }
   },
   "V7 terrain (0.25 m error bound)": {
-    "triangles": 487707,
+    "triangles": 588906,
     "vs_ahn_1m_real_cells": {
-      "n": 13575048,
+      "n": 15449725,
       "mean_m": 0.002,
       "rmse_m": 0.076,
-      "p95_abs_m": 0.154,
+      "p95_abs_m": 0.155,
       "max_abs_m": 0.25
     },
     "vs_3dbag_ground_level": {
-      "n": 3426,
-      "mean_m": 0.187,
-      "rmse_m": 0.423,
-      "p95_abs_m": 0.89,
+      "n": 3472,
+      "mean_m": 0.189,
+      "rmse_m": 0.424,
+      "p95_abs_m": 0.927,
       "max_abs_m": 3.868
     }
   }

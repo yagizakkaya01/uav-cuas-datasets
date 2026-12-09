@@ -18,10 +18,10 @@ import { AOI_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
 // ---------------------------------------------------------------
 // Model list (same files and colours as V6)
 // ---------------------------------------------------------------
-// Terrain V7 (default): error-bounded mesh from the AHN 0.5 m DTM
-// (scripts/v7/build_terrain_v7.py, max vertical error 0.25 m at 1 m cells).
-// The DTM covers only the AOI, so outside it the unchanged V6 10 m mesh is
-// used as a ring. Open index_v7.html?terrain=v6 to load the V6 terrain instead.
+// Terrain V7 (default): error-bounded mesh from the AHN 0.5 m DTM of the
+// extended window (dtm_05m_extended.tif, scripts/v7/build_terrain_v7.py,
+// max vertical error 0.25 m at 1 m cells). It covers all 3DBAG buildings.
+// Open index_v7.html?terrain=v6 to load the V6 terrain instead.
 const TERRAIN_V6 = new URLSearchParams(window.location.search).get('terrain') === 'v6';
 
 const MODELS = TERRAIN_V6 ? [
@@ -30,9 +30,7 @@ const MODELS = TERRAIN_V6 ? [
     { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
 ] : [
     { name: 'Terrain', path: '/models/terrain_v7.glb', color: 0x627d48,
-      note: 'AHN DTM, 1 m cells, max error 0.25 m', drape: true },
-    { name: 'Terrain outside DTM', path: '/models/terrain_v7_ring.glb', color: 0x627d48,
-      note: 'V6 10 m mesh, only outside the DTM extent', behind: true, drape: true },
+      note: 'AHN DTM (extended window), 1 m cells, max error 0.25 m', drape: true },
     { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
 ];
 

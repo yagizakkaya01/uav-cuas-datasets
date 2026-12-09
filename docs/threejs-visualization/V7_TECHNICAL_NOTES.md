@@ -221,3 +221,25 @@ python scripts/v7/build_landcover_v7.py --osm osm.geojson --ref reference.json -
 
 - BGT (Basisregistratie Grootschalige Topografie, PDOK): official 1:1000 surface polygons, including
   the real paved area of taxiways and roads. It would replace the symbol widths.
+
+## Step 2b - Terrain from the extended 0.5 m DTM (9 Dec 2026)
+
+`dtm_05m_extended.tif` received: EPSG:28992, 0.5 m, 9740 x 7060 px, bounds 152721, 383362 - 157591, 386892
+(= `required_raster_window_rd` in reference.json). Inside the AOI it is identical to `dtm_05m.tif`
+(max difference 0.0 m on all pixels valid in both).
+
+The terrain is rebuilt with the same script and parameters from this file only; the 10 m ring from
+step 2 is no longer used (`terrain_v7_ring.glb` removed from V7; the ring code in
+`build_terrain_v7.py` stays available but is not called).
+
+| Mesh (extended window) | Triangles | RMSE vs AHN 1 m (real cells) | 95 % abs | Max abs |
+|---|---|---|---|---|
+| V6 `terrain_extended.obj` | 342,144 | 0.347 m | 0.615 m | 7.496 m |
+| V7 `terrain_v7.glb` | 588,906 | 0.076 m | 0.155 m | 0.250 m |
+
+- Interpolated 1 m cells: 10.13 % (mask: `test-reports/v7/terrain_v7_fillmask.png`).
+- All 3,472 3DBAG buildings now lie on the 0.5 m based terrain (3DBAG ground level RMSE 0.424 m, V6 0.441 m).
+- Browser test: terrain, buildings and the four OSM layers load, no console errors.
+
+Files in `test-reports/v7/` (`terrain_v7_report.json`, `terrain_v7_compare.json`, `terrain_v7_fillmask.png`)
+are replaced with the results for the extended window. The step 2 table above describes the AOI-only run.
