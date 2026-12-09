@@ -167,3 +167,57 @@ Visual difference is small under the current flat lighting; it becomes visible w
 - 0.5 m DTM for the extended window (`required_raster_window_rd` in reference.json:
   152721, 383362 - 157591, 386892; the `dtm_05m_extended.tif` used by
   `build_extended_terrain.py`). With it the ring can also be built at full resolution.
+
+## Step 5 - Surface layers from OpenStreetMap (9 Dec 2026)
+
+New script `scripts/v7/build_landcover_v7.py`:
+
+```
+python scripts/v7/build_landcover_v7.py --osm osm.geojson --ref reference.json --out public/models/landcover
+```
+
+### Input
+
+`osm.geojson` (04_osm.py, Overpass, WGS84): 8,297 features (5,120 polygons, 2,011 lines, 1,166 points).
+
+### Method
+
+- Features transformed WGS84 -> RD New (pyproj) and rasterised at 1.25 m/px on one grid covering
+  the whole V7 terrain (`required_raster_window_rd`: 152721, 383362 - 157591, 386892; 3896 x 2824 px).
+- Four RGBA layers, transparent where OSM has no feature:
+
+| Layer | OSM source | Features | Coverage | Width rule |
+|---|---|---|---|---|
+| Land use & vegetation | landuse/natural = grass, grassland, meadow, greenery, forest, wood, farmland, orchard, plant_nursery, scrub, shrubbery, wetland, sand, beach | 1,000 | 54.6 % | polygons |
+| Water | natural=water | 81 | 1.7 % | polygons |
+| Roads & paths | highway lines (proposed excluded: 7) | 1,866 | 6.3 % | width tag (if present), else lanes x 3.5 m, else per-class **symbol width** |
+| Runway, taxiways, aprons | aeroway = runway, taxiway, apron | 120 | 3.4 % | runway: OSM width tag (45 m); taxiway: **symbol width 23 m** (no width tag in OSM); apron: polygons |
+
+- Symbol widths are cartographic choices, not measurements; they are named as such in the legend
+  and in `test-reports/v7/landcover_v7_manifest.json`. The 23 m taxiway symbol is the ICAO Annex 14
+  minimum taxiway width for code E aircraft.
+- Not used: urban landuse polygons (industrial, residential, military, education...), because they
+  would cover the whole base; OSM buildings, hangars and terminal (3DBAG buildings are used);
+  point features (masts, navigation aids).
+
+### Browser
+
+- The four PNGs are composited into one canvas texture draped on both terrain meshes with UVs
+  computed from local x/y. Each layer has its own visibility and opacity in the layer panel.
+- Where no OSM land use exists, a neutral colour is shown and labelled "No OSM land use mapped".
+  When the land use layer is off, the V6 terrain colour is restored.
+- Legend lists only visible layers; OSM attribution (ODbL) shown.
+
+### Verification
+
+| Test | Result |
+|---|---|
+| All layers load, no console errors | PASS |
+| Alignment: share of 3DBAG building pixels covered by OSM land use/water/roads | 2.61 % at 0 shift; 3.35 - 3.70 % when shifted by 5 m in any direction (minimum at 0 = layers aligned with 3DBAG) |
+| 3DBAG building pixels on OSM water | 0.00 % |
+| Toggle land use off | PASS: base returns to V6 colour, legend updated |
+
+### Data that would improve this step
+
+- BGT (Basisregistratie Grootschalige Topografie, PDOK): official 1:1000 surface polygons, including
+  the real paved area of taxiways and roads. It would replace the symbol widths.

@@ -26,13 +26,13 @@ const TERRAIN_V6 = new URLSearchParams(window.location.search).get('terrain') ==
 
 const MODELS = TERRAIN_V6 ? [
     { name: 'Terrain', path: '/models/terrain_extended.obj', color: 0x627d48,
-      note: 'V6 mesh, 10 m grid' },
+      note: 'V6 mesh, 10 m grid', drape: true },
     { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
 ] : [
     { name: 'Terrain', path: '/models/terrain_v7.glb', color: 0x627d48,
-      note: 'AHN DTM, 1 m cells, max error 0.25 m' },
+      note: 'AHN DTM, 1 m cells, max error 0.25 m', drape: true },
     { name: 'Terrain outside DTM', path: '/models/terrain_v7_ring.glb', color: 0x627d48,
-      note: 'V6 10 m mesh, only outside the DTM extent', behind: true },
+      note: 'V6 10 m mesh, only outside the DTM extent', behind: true, drape: true },
     { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
 ];
 
@@ -133,6 +133,7 @@ function fitCamera() {
 // ---------------------------------------------------------------
 // Model loading
 // ---------------------------------------------------------------
+const drapeMeshes = [];   // terrain meshes that receive the land cover texture
 const objLoader = new OBJLoader();
 const gltfLoader = new GLTFLoader();
 
@@ -178,6 +179,9 @@ function loadModel(model) {
                             polygonOffsetFactor: model.behind ? 4 : 0,
                             polygonOffsetUnits: model.behind ? 4 : 0
                         });
+                        if (model.drape) {
+                            drapeMeshes.push(child);
+                        }
                     }
                 });
 
@@ -253,6 +257,7 @@ async function loadAllModels() {
     fitCamera();
     saveHomeView();
     buildAoiOutline();
+    loadLandcover();
 
     if (loaded === MODELS.length) {
         // hide the panel shortly after everything loaded
@@ -563,6 +568,158 @@ renderer.domElement.addEventListener('pointermove', function (e) {
         requestAnimationFrame(pick);
     }
 });
+
+// ---------------------------------------------------------------
+// V7: surface layers from OpenStreetMap (scripts/v7/build_landcover_v7.py)
+// Each layer is a transparent PNG on one grid that covers the terrain.
+// The layers are composited into one canvas texture draped on the
+// terrain; pixels without an OSM feature stay transparent and show the
+// base colour, which is labelled in the legend.
+// ---------------------------------------------------------------
+const LANDCOVER_DIR = '/models/landcover/';
+const BASE_V6 = '#627d48';          // V6 terrain colour (no land cover shown)
+const BASE_NO_DATA = '#bdb8a8';     // shown when the land use layer is on: "no OSM land use"
+const landcover = { manifest: null, images: {}, state: {}, canvas: null, texture: null };
+
+function addTerrainUVs(extent) {
+    const [ex0, ey0, ex1, ey1] = extent;
+    drapeMeshes.forEach(function (mesh) {
+        const pos = mesh.geometry.attributes.position;
+        const uv = new Float32Array(pos.count * 2);
+        for (let i = 0; i < pos.count; i++) {
+            uv[2 * i] = (pos.getX(i) - ex0) / (ex1 - ex0);       // local x (east), before Z-up rotation
+            uv[2 * i + 1] = (pos.getY(i) - ey0) / (ey1 - ey0);   // local y (north)
+        }
+        mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    });
+}
+
+function composeLandcover() {
+    const { manifest, images, state, canvas } = landcover;
+    const ctx = canvas.getContext('2d');
+    const landuseOn = state.landuse && state.landuse.visible;
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = landuseOn ? BASE_NO_DATA : BASE_V6;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    manifest.layers.forEach(function (layer) {
+        const st = state[layer.id];
+        if (st.visible && st.opacity > 0) {
+            ctx.globalAlpha = st.opacity;
+            ctx.drawImage(images[layer.id], 0, 0);
+        }
+    });
+    ctx.globalAlpha = 1;
+    landcover.texture.needsUpdate = true;
+    updateLegend();
+}
+
+function updateLegend() {
+    const box = document.getElementById('legend-list');
+    const { manifest, state } = landcover;
+    const rows = [];
+    const landuseOn = state.landuse && state.landuse.visible;
+    rows.push(`<li><i style="background:${landuseOn ? BASE_NO_DATA : BASE_V6}"></i>` +
+        (landuseOn ? 'No OSM land use mapped' : 'Terrain (no land cover shown)') + '</li>');
+    manifest.layers.forEach(function (layer) {
+        if (!state[layer.id].visible) return;
+        layer.legend.forEach(function (item) {
+            rows.push(`<li><i style="background:${item.color}"></i>${item.label}</li>`);
+        });
+    });
+    box.innerHTML = rows.join('');
+}
+
+function loadImage(url) {
+    return new Promise(function (resolve, reject) {
+        const img = new Image();
+        img.onload = function () { resolve(img); };
+        img.onerror = function () { reject(new Error('cannot load ' + url)); };
+        img.src = url;
+    });
+}
+
+async function loadLandcover() {
+    if (drapeMeshes.length === 0) return;
+    setLoadState('Surface layers', 'loading', 'reading manifest...');
+    try {
+        const response = await fetch(LANDCOVER_DIR + 'landcover_v7.json');
+        const type = response.headers.get('content-type') || '';
+        if (!response.ok || type.includes('text/html')) {
+            throw new Error('landcover_v7.json not found in public/models/landcover');
+        }
+        const manifest = await response.json();
+        const imgs = await Promise.all(manifest.layers.map(function (l) {
+            return loadImage(LANDCOVER_DIR + l.file);
+        }));
+        manifest.layers.forEach(function (l, i) { landcover.images[l.id] = imgs[i]; });
+        landcover.manifest = manifest;
+
+        const canvas = document.createElement('canvas');
+        [canvas.width, canvas.height] = manifest.size_px;
+        landcover.canvas = canvas;
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        landcover.texture = texture;
+
+        addTerrainUVs(manifest.extent_local);
+        drapeMeshes.forEach(function (mesh) {
+            mesh.material.map = texture;
+            mesh.material.color.set(0xffffff);
+            mesh.material.needsUpdate = true;
+        });
+
+        manifest.layers.forEach(function (layer) {
+            landcover.state[layer.id] = { visible: true, opacity: 1 };
+            const n = Object.values(layer.features).reduce(function (a, b) { return a + b; }, 0);
+            registerTextureLayer(layer, n);
+        });
+        document.getElementById('legend').hidden = false;
+        composeLandcover();
+        setLoadState('Surface layers', 'loaded',
+            'loaded (' + manifest.layers.length + ' OSM layers, ' + manifest.pixel_m + ' m/px)');
+    } catch (error) {
+        setLoadState('Surface layers', 'failed', 'FAILED: ' + error.message);
+        loadingPanel.classList.remove('hidden');
+        loadingPanel.classList.add('has-error');
+    }
+}
+
+function registerTextureLayer(layer, featureCount) {
+    const list = document.getElementById('layer-list');
+    const row = document.createElement('div');
+    row.className = 'layer-row';
+    row.dataset.layer = layer.name;
+    row.innerHTML = `
+        <label><input type="checkbox" checked> ${layer.name}</label>
+        <input type="range" min="0" max="1" step="0.05" value="1" aria-label="${layer.name} opacity">
+        <p class="layer-note">${featureCount.toLocaleString('en-US')} features, draped on terrain</p>
+    `;
+    const [check, slider] = row.querySelectorAll('input');
+    check.addEventListener('change', function () {
+        landcover.state[layer.id].visible = check.checked;
+        composeLandcover();
+    });
+    slider.addEventListener('input', function () {
+        landcover.state[layer.id].opacity = parseFloat(slider.value);
+        composeLandcover();
+    });
+    // insert surface layers right after the terrain rows
+    const after = Array.from(list.children).filter(function (el) {
+        return el.dataset.layer && el.dataset.layer.startsWith('Terrain');
+    }).concat(Array.from(list.querySelectorAll('.layer-row.texture'))).pop();
+    row.classList.add('texture');
+    if (after && after.nextSibling) list.insertBefore(row, after.nextSibling); else list.appendChild(row);
+}
+
+const legend = document.createElement('section');
+legend.id = 'legend';
+legend.hidden = true;
+legend.innerHTML = '<h3>Legend</h3><ul id="legend-list"></ul>' +
+    '<p class="source">Surface layers: &copy; OpenStreetMap contributors (ODbL). ' +
+    'Taxiway and untagged road widths are symbol widths.</p>';
+// legend lives inside the layer panel (scrolls with it) to avoid overlapping panels
+layerPanel.appendChild(legend);
 
 animate();
 loadAllModels();
