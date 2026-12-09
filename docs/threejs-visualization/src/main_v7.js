@@ -15,6 +15,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style_v7.css';
 import { AOI_RD, ORIGIN_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
 import { sunPosition, zonedToUtc } from './v7/sun.js';
+import { PickGrid } from './v7/pickgrid.js';
 
 // ---------------------------------------------------------------
 // Model list (same files and colours as V6)
@@ -60,7 +61,11 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 // V7: shadows from the sun
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;   // PCFSoftShadowMap is removed in three r187
+// V7 performance: the scene is static, so the shadow map is only re-rendered
+// when the sun, a layer or a model changes (requestRender(true))
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -84,6 +89,7 @@ sunlight.castShadow = true;
 sunlight.shadow.mapSize.set(4096, 4096);
 sunlight.shadow.bias = -0.0004;
 sunlight.shadow.normalBias = 0.6;
+sunlight.shadow.radius = 2;
 // orthographic shadow box large enough for the whole terrain (about 4.9 x 3.5 km)
 Object.assign(sunlight.shadow.camera, { left: -3100, right: 3100, top: 3100, bottom: -3100, near: 10, far: 14000 });
 scene.add(sunlight);
@@ -212,6 +218,7 @@ function loadModel(model) {
                 object.rotation.x = -Math.PI / 2;
                 modelGroup.add(object);
                 registerLayer(model.name, object, model.note);
+                requestRender(true);
 
                 const { triangles } = countGeometry(object);
                 const seconds = ((performance.now() - t0) / 1000).toFixed(1);
@@ -265,6 +272,9 @@ async function checkModelFile(model) {
     }
 }
 
+// V7: timing marks for the performance measurements (step 10)
+const perfMarks = { start: performance.now() };
+
 async function loadAllModels() {
     const results = await Promise.all(MODELS.map(async function (model) {
         const problem = await checkModelFile(model);
@@ -277,6 +287,7 @@ async function loadAllModels() {
     }));
 
     const loaded = results.filter(Boolean).length;
+    perfMarks.modelsLoaded = performance.now() - perfMarks.start;
     fitCamera();
     saveHomeView();
     updateSun();
@@ -298,14 +309,37 @@ window.addEventListener('resize', function () {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    requestRender(false);
+});
+
+// V7 performance: render only when something changed (camera, UI, data).
+// V6 re-rendered the full scene on every animation frame, also when idle.
+let needsRender = true;
+const renderStats = { frames: 0 };
+
+function requestRender(updateShadows) {
+    needsRender = true;
+    if (updateShadows) renderer.shadowMap.needsUpdate = true;
+}
+
+controls.addEventListener('change', function () { requestRender(false); });
+// any control in the panels (checkbox, slider, date, button) may change the scene
+['input', 'change', 'click'].forEach(function (type) {
+    document.addEventListener(type, function () { requestRender(true); }, true);
 });
 
 function animate(time) {
     requestAnimationFrame(animate);
-    updateCameraTween(time);
-    controls.update();
+    if (tween) {
+        updateCameraTween(time);
+        needsRender = true;
+    }
+    controls.update();   // emits 'change' while damping is active
+    if (!needsRender) return;
+    needsRender = false;
     updateCompass();
     renderer.render(scene, camera);
+    renderStats.frames++;
 }
 
 // ---------------------------------------------------------------
@@ -576,11 +610,21 @@ let pickQueued = false;
 
 function pick() {
     pickQueued = false;
+    const t0 = performance.now();
     const targets = Object.keys(layers)
         .filter(function (n) { return layers[n].object.visible && n !== 'Study area (AOI)'; })
         .map(function (n) { return layers[n].object; });
     raycaster.setFromCamera(pointer, camera);
-    const hit = raycaster.intersectObjects(targets, true)[0];
+    let hit = null;
+    targets.forEach(function (obj) {
+        obj.traverse(function (child) {
+            if (!child.isMesh) return;
+            if (!child.userData.pickGrid) child.userData.pickGrid = new PickGrid(child);
+            const h = child.userData.pickGrid.intersect(raycaster.ray);
+            if (h && (!hit || h.distance < hit.distance)) hit = h;
+        });
+    });
+    perfMarks.lastPickMs = performance.now() - t0;
     if (!hit) {
         readout.textContent = 'Cursor outside the model';
         return;
@@ -632,7 +676,20 @@ function addTerrainUVs(extent) {
     });
 }
 
+let composeQueued = false;
 function composeLandcover() {
+    // V7 performance: compositing the 3896 x 2824 canvas is expensive, so
+    // slider events are merged to at most one composite per frame
+    if (composeQueued) return;
+    composeQueued = true;
+    requestAnimationFrame(function () {
+        composeQueued = false;
+        composeLandcoverNow();
+        requestRender(false);
+    });
+}
+
+function composeLandcoverNow() {
     const { manifest, images, state, canvas } = landcover;
     const ctx = canvas.getContext('2d');
     const landuseOn = state.landuse && state.landuse.visible;
@@ -714,6 +771,7 @@ async function loadLandcover() {
         });
         document.getElementById('legend').hidden = false;
         composeLandcover();
+        perfMarks.landcoverLoaded = performance.now() - perfMarks.start;
         setLoadState('Surface layers', 'loaded',
             'loaded (' + manifest.layers.length + ' OSM layers, ' + manifest.pixel_m + ' m/px)');
     } catch (error) {
@@ -842,6 +900,7 @@ function updateSun() {
     document.getElementById('sun-info').textContent =
         'Sun elevation ' + elevation.toFixed(1) + '°, azimuth ' + azimuth.toFixed(1) + '° ' +
         '(UTC ' + utc.toISOString().slice(11, 16) + ')' + (elevation <= 0 ? ' - sun below horizon' : '');
+    requestRender(true);
 }
 
 const sunDate = document.getElementById('sun-date');
@@ -872,6 +931,13 @@ window.addEventListener('keydown', function (e) {
     if (e.key === 'l' || e.key === 'L') togglePanel('layer-panel');
     if (e.key === 'd' || e.key === 'D') togglePanel('system-status');
 });
+
+// ---------------------------------------------------------------
+// V7: debug hook for measurements, only with ?debug=1
+// ---------------------------------------------------------------
+if (new URLSearchParams(window.location.search).get('debug') === '1') {
+    window.__V7 = { THREE, renderer, scene, camera, controls, perfMarks, layers, renderStats, raycaster, PickGrid };
+}
 
 animate();
 loadAllModels();

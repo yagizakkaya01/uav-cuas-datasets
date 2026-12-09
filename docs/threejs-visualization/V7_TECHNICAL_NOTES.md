@@ -265,7 +265,7 @@ New file `src/v7/sun.js`; changes in `src/main_v7.js` and `src/style_v7.css`.
 - Directional light follows the sun; intensity fades between -1 and 6 degrees elevation, colour
   warms near the horizon; hemisphere light dims at night; background and haze follow the sky colour.
   These colour curves are visual choices, not a physical sky model.
-- **Shadows:** 4096 x 4096 PCF soft shadow map covering the whole terrain (about 1.5 m per texel).
+- **Shadows:** 4096 x 4096 PCF shadow map (radius 2; `PCFSoftShadowMap` is removed in three r187) covering the whole terrain (about 1.5 m per texel).
   Buildings cast and receive; terrain receives. Disabled automatically when the sun is below the horizon.
 - **Materials:** buildings coloured per face type (roof vs wall) from the face normal; LoD1.2 has
   only horizontal and vertical faces, so this is exact. Building geometry is not changed.
@@ -300,3 +300,47 @@ Changes in `index_v7.html`, `src/main_v7.js`, `src/style_v7.css` (rewritten with
 | `L` / `D` keys and collapse buttons | PASS: both panels collapse and expand |
 | Section collapse (Layers) | PASS |
 | Console errors | none |
+
+## Step 10 - Performance (9 Dec 2026)
+
+New file `src/v7/pickgrid.js`; changes in `src/main_v7.js`. No new npm dependency.
+
+### Changes
+
+1. **Render on demand.** V6 rendered the full scene on every animation frame, also when nothing
+   moved. V7 renders only after a camera change (OrbitControls `change`, including damping),
+   a camera transition, a window resize, a model load, or any input in the panels.
+2. **Shadow map only on change.** `renderer.shadowMap.autoUpdate = false`; the shadow pass runs
+   again only when the sun, a layer or a model changes. The scene is static, so moving the camera
+   does not need a new shadow map.
+3. **Fast cursor picking.** `PickGrid` bins the triangles of each mesh into a 25 m grid (local x/y)
+   once, then walks the ray through the grid cells (2D DDA) and tests only those triangles.
+   It returns the same nearest hit as `THREE.Raycaster`.
+4. **Land cover compositing throttled** to at most one composite of the 3896 x 2824 canvas per
+   frame while an opacity slider is dragged.
+5. Shadow type `PCFShadowMap` (three r187 replaced `PCFSoftShadowMap`, which printed a warning).
+6. A measurement hook is available with `index_v7.html?debug=1` (`window.__V7`). It does nothing
+   without that parameter.
+
+### Measurements (headless Chromium with SwiftShader = software WebGL, 1400 x 900, 2 runs)
+
+| Metric | Before (step 9) | After (step 10) |
+|---|---|---|
+| Renders per second while idle | 1.7 - 2 (as fast as the CPU renderer allows) | 0 |
+| Cursor pick, median of 5 | 66.5 / 85.1 ms | 1.8 / 2.1 ms |
+| Pick correctness, 600 random rays (2 views) vs `THREE.Raycaster` | - | 0 mismatches, max point difference 0.0000 m |
+| Pick grid build (once, first pick) | - | 129 ms |
+| Triangles / draw calls per frame | 676,642 / 3 | 676,642 / 3 (unchanged) |
+
+Frame times in this environment (about 450 - 700 ms per frame) come from software rasterisation
+on the CPU, vary by more than the effect being measured, and are **not** reported as results.
+A test on a real GPU browser is still needed for frame rate numbers.
+
+### Regression tests after the change
+
+| Test | Result |
+|---|---|
+| Shadows on vs off (9 Dec 14:00) | 11.2 % of pixels change (11.8 % before; same shadows) |
+| Top view orientation / readout values | unchanged within 5 m of the previous run (different cursor hit due to new overview distance) |
+| Layer toggles, sun changes, camera views, collapse panels | render updates correctly |
+| Console errors / warnings | none |
