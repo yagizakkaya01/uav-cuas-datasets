@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
 import './style_v7.css';
+import { AOI_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
 
 // ---------------------------------------------------------------
 // Model list (same files and colours as V6)
@@ -48,6 +49,9 @@ controls.enableDamping = true;
 controls.dampingFactor = 0.05;
 controls.target.set(0, 0, 0);
 controls.maxDistance = 15000;
+// V7: keep the camera above the horizon so it cannot look up from below the terrain
+controls.minDistance = 30;
+controls.maxPolarAngle = THREE.MathUtils.degToRad(88);
 controls.update();
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x777766, 1.5));
@@ -158,6 +162,7 @@ function loadModel(model) {
                 // convert Z-up to Y-up (as in V6)
                 object.rotation.x = -Math.PI / 2;
                 modelGroup.add(object);
+                registerLayer(model.name, object);
 
                 const { triangles } = countGeometry(object);
                 const seconds = ((performance.now() - t0) / 1000).toFixed(1);
@@ -224,6 +229,8 @@ async function loadAllModels() {
 
     const loaded = results.filter(Boolean).length;
     fitCamera();
+    saveHomeView();
+    buildAoiOutline();
 
     if (loaded === MODELS.length) {
         // hide the panel shortly after everything loaded
@@ -242,9 +249,11 @@ window.addEventListener('resize', function () {
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 
-function animate() {
+function animate(time) {
     requestAnimationFrame(animate);
+    updateCameraTween(time);
     controls.update();
+    updateCompass();
     renderer.render(scene, camera);
 }
 
@@ -331,6 +340,207 @@ function updateModelStatus() {
         el.textContent = 'Loading ' + loaded + '/' + MODELS.length;
     }
 }
+
+// ---------------------------------------------------------------
+// V7: layer panel
+// Only layers backed by real loaded data are listed. A layer whose
+// model failed to load is not added.
+// ---------------------------------------------------------------
+const layers = {};   // name -> { object, materials }
+const layerPanel = document.createElement('aside');
+layerPanel.id = 'layer-panel';
+layerPanel.innerHTML = `
+    <h3>Layers</h3>
+    <div id="layer-list"><p class="empty">No layer loaded yet</p></div>
+    <h3>Camera</h3>
+    <div class="view-buttons">
+        <button data-view="home" title="Key: 1">Overview</button>
+        <button data-view="top" title="Key: 2">Top (north up)</button>
+        <button data-view="oblique" title="Key: 3">Low oblique</button>
+        <button data-view="north" title="Key: N">Face north</button>
+    </div>
+`;
+document.body.appendChild(layerPanel);
+
+function setLayerOpacity(layer, value) {
+    layer.materials.forEach(function (m) {
+        m.opacity = value;
+        m.transparent = value < 1;
+        m.depthWrite = value >= 1;
+        m.needsUpdate = true;
+    });
+}
+
+function registerLayer(name, object, note) {
+    const materials = [];
+    object.traverse(function (c) { if (c.isMesh || c.isLine) materials.push(c.material); });
+    layers[name] = { object, materials };
+
+    const list = document.getElementById('layer-list');
+    const empty = list.querySelector('.empty');
+    if (empty) empty.remove();
+
+    const row = document.createElement('div');
+    row.className = 'layer-row';
+    row.dataset.layer = name;
+    row.innerHTML = `
+        <label><input type="checkbox" checked> ${name}</label>
+        <input type="range" min="0" max="1" step="0.05" value="1" aria-label="${name} opacity">
+        ${note ? `<p class="layer-note">${note}</p>` : ''}
+    `;
+    const [check, slider] = row.querySelectorAll('input');
+    check.addEventListener('change', function () { object.visible = check.checked; });
+    slider.addEventListener('input', function () { setLayerOpacity(layers[name], parseFloat(slider.value)); });
+    list.appendChild(row);
+
+    // keep a fixed order (MODELS order, then extra layers) regardless of load order
+    const order = MODELS.map(function (m) { return m.name; });
+    const rank = function (el) { const i = order.indexOf(el.dataset.layer); return i < 0 ? 99 : i; };
+    Array.from(list.children).sort(function (a, b) { return rank(a) - rank(b); })
+        .forEach(function (el) { list.appendChild(el); });
+}
+
+// Study area boundary: AOI_RD from config.py (EPSG:28992), drawn as a line
+// at terrain level. It is a configuration rectangle, not a geographic feature.
+function buildAoiOutline() {
+    if (!layers.Terrain) return;
+    const box = new THREE.Box3().setFromObject(layers.Terrain.object);
+    const y = box.max.y + 2;
+    const corners = [[AOI_RD[0], AOI_RD[1]], [AOI_RD[2], AOI_RD[1]], [AOI_RD[2], AOI_RD[3]], [AOI_RD[0], AOI_RD[3]]]
+        .map(function ([x, yRd]) { const w = rdToWorldXZ(x, yRd); return new THREE.Vector3(w.x, y, w.z); });
+    const line = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(corners),
+        new THREE.LineBasicMaterial({ color: 0xdc2626 })
+    );
+    line.name = 'Study area (AOI)';
+    scene.add(line);
+    registerLayer('Study area (AOI)', line, 'config.py AOI_RD, EPSG:28992');
+}
+
+// ---------------------------------------------------------------
+// V7: camera views with smooth transitions
+// ---------------------------------------------------------------
+const home = { position: new THREE.Vector3(), target: new THREE.Vector3(), radius: 3000 };
+let tween = null;
+
+function saveHomeView() {
+    home.position.copy(camera.position);
+    home.target.copy(controls.target);
+    const box = new THREE.Box3().setFromObject(modelGroup);
+    if (!box.isEmpty()) home.radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+}
+
+function flyTo(position, target, duration = 1200) {
+    tween = {
+        start: null, duration,
+        fromPos: camera.position.clone(), toPos: position.clone(),
+        fromTarget: controls.target.clone(), toTarget: target.clone()
+    };
+}
+
+function updateCameraTween(time) {
+    if (!tween) return;
+    if (tween.start === null) tween.start = time;
+    const t = Math.min(1, (time - tween.start) / tween.duration);
+    const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;   // easeInOutCubic
+    camera.position.lerpVectors(tween.fromPos, tween.toPos, e);
+    controls.target.lerpVectors(tween.fromTarget, tween.toTarget, e);
+    if (t >= 1) tween = null;
+}
+
+function setView(name) {
+    const target = home.target.clone();
+    const r = home.radius;
+    if (name === 'home') {
+        flyTo(home.position, home.target);
+    } else if (name === 'top') {
+        // straight down is blocked by maxPolarAngle = 0 limit, so offset slightly to the south
+        flyTo(new THREE.Vector3(target.x, target.y + r * 2.2, target.z + 1), target);
+    } else if (name === 'oblique') {
+        flyTo(new THREE.Vector3(target.x + r * 0.95, target.y + r * 0.32, target.z + r * 0.95), target);
+    } else if (name === 'north') {
+        // camera south of the target looking north (north = -Z)
+        const d = camera.position.distanceTo(controls.target);
+        const h = Math.max(camera.position.y - controls.target.y, d * 0.4);
+        const flat = Math.sqrt(Math.max(d * d - h * h, 1));
+        flyTo(new THREE.Vector3(controls.target.x, controls.target.y + h, controls.target.z + flat), controls.target);
+    }
+}
+
+layerPanel.querySelectorAll('button[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () { setView(b.dataset.view); });
+});
+
+window.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+    const map = { '1': 'home', '2': 'top', '3': 'oblique', 'n': 'north', 'N': 'north' };
+    if (map[e.key]) setView(map[e.key]);
+});
+
+// ---------------------------------------------------------------
+// V7: compass (north arrow). North = -Z in world coordinates.
+// ---------------------------------------------------------------
+const compass = document.createElement('button');
+compass.id = 'compass';
+compass.title = 'North arrow - click to face north';
+compass.innerHTML = '<svg viewBox="0 0 40 40"><polygon points="20,4 26,22 20,19 14,22" fill="#dc2626"/>' +
+    '<polygon points="20,36 26,22 20,25 14,22" fill="#cbd5e1"/></svg><span>N</span>';
+compass.addEventListener('click', function () { setView('north'); });
+document.body.appendChild(compass);
+const compassSvg = compass.querySelector('svg');
+
+function updateCompass() {
+    const dir = new THREE.Vector3().subVectors(controls.target, camera.position);
+    // heading of the view direction, 0 = looking north (-Z), positive = clockwise
+    const heading = Math.atan2(dir.x, -dir.z);
+    compassSvg.style.transform = `rotate(${-THREE.MathUtils.radToDeg(heading)}deg)`;
+}
+
+// ---------------------------------------------------------------
+// V7: cursor coordinate readout (raycast on loaded models)
+// ---------------------------------------------------------------
+const readout = document.createElement('div');
+readout.id = 'coord-readout';
+readout.textContent = 'Move the cursor over the map';
+document.body.appendChild(readout);
+
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let lastPick = 0;
+let pickQueued = false;
+
+function pick() {
+    pickQueued = false;
+    const targets = Object.keys(layers)
+        .filter(function (n) { return layers[n].object.visible && n !== 'Study area (AOI)'; })
+        .map(function (n) { return layers[n].object; });
+    raycaster.setFromCamera(pointer, camera);
+    const hit = raycaster.intersectObjects(targets, true)[0];
+    if (!hit) {
+        readout.textContent = 'Cursor outside the model';
+        return;
+    }
+    let layerName = hit.object.name;
+    hit.object.traverseAncestors(function (a) { if (layers[a.name]) layerName = a.name; });
+    const rd = worldToRD(hit.point);
+    const wgs = rdToWgs84(rd.x, rd.y);
+    readout.innerHTML =
+        `<b>${layerName}</b> &nbsp; RD ${rd.x.toFixed(1)}, ${rd.y.toFixed(1)} m` +
+        ` &nbsp; WGS84 ${wgs.lat.toFixed(6)}, ${wgs.lon.toFixed(6)}` +
+        ` &nbsp; z (model) ${rd.zLocal.toFixed(1)} m`;
+}
+
+renderer.domElement.addEventListener('pointermove', function (e) {
+    if (e.buttons !== 0) return;   // do not raycast while rotating / panning
+    pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+    pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    const now = performance.now();
+    if (!pickQueued && now - lastPick > 120) {
+        lastPick = now;
+        pickQueued = true;
+        requestAnimationFrame(pick);
+    }
+});
 
 animate();
 loadAllModels();

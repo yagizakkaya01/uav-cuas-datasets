@@ -52,3 +52,46 @@ Headless Chromium (Playwright, SwiftShader WebGL), 1400 x 850 viewport, Vite dev
 | Console errors | none |
 
 Not tested: real GPU browsers, mobile devices, live ROS 2 connection (not implemented).
+
+## Steps 7-8 - Layer panel and camera controls (9 Dec 2026)
+
+New file: `src/v7/geo.js` (coordinate helpers). Changes in `src/main_v7.js` and `src/style_v7.css`.
+
+### Coordinate frame
+
+Derived from `build_gazebo_world_original.py` and `build_extended_terrain.py`:
+
+- OBJ x = RD x - 155020, OBJ y = RD y - 385103 (centre of `AOI_RD` in `config.py`), OBJ z = NAP height - z0.
+- z0 = floor(minimum DTM height). Its absolute value is not stored in the OBJ files, so V7 shows
+  heights as "z (model)" and does not claim NAP heights.
+- After the Z-up to Y-up rotation: world X = east, world Y = up, world Z = -north.
+- RD to WGS84 uses the Schreutelkamp & Strang van Hees polynomial approximation. Checked against
+  pyproj (EPSG:28992 -> EPSG:4326) at the AOI corners and centre: difference 0.3 m.
+
+### Layer panel
+
+- Lists only layers that loaded from real files: Terrain, Buildings, and the study area outline.
+- Study area outline = the `AOI_RD` rectangle from `config.py`. It is a configuration boundary, not a geographic feature, and it is labelled as such.
+- Each layer: visibility checkbox and opacity slider. Fixed order independent of load order.
+
+### Camera
+
+- Views: Overview (the fitted V6 view), Top (north up), Low oblique, Face north. Keys 1, 2, 3, N.
+- Smooth transitions (1.2 s, ease-in-out).
+- Camera kept above the horizon (`maxPolarAngle` 88 degrees) and `minDistance` 30 m.
+- North arrow rotates with the camera heading; clicking it turns the view to face north.
+- Cursor readout: raycast on visible layers (throttled to one pick per 120 ms, skipped while dragging), showing layer name, RD, WGS84 and model z.
+
+### Tests (headless Chromium, SwiftShader)
+
+| Test | Result |
+|---|---|
+| Layer list | PASS: Terrain, Buildings, Study area (AOI), in that order |
+| Visibility / opacity | PASS: Buildings hidden, Terrain at 40 % opacity (screenshot) |
+| Top view orientation | PASS: cursor at top edge RD y 386765, bottom 383490, left RD x 152827, right 157486 (north up, east right) |
+| Readout values | PASS: inside the expected extent; WGS84 within the `AOI_WGS84` box |
+| North arrow | PASS: 0 degrees in top and face-north views, 45 degrees in the oblique view (camera looking north-west) |
+| Console / page errors | none |
+| Frame rate | 7 fps in software rendering (SwiftShader, no GPU); not representative, a GPU browser test is still needed |
+
+Known limitation: the side panels cover part of the map at 1400 x 850; to be addressed in the dashboard redesign step.
