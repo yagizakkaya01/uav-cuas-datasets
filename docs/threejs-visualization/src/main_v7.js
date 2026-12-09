@@ -11,14 +11,28 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import './style_v7.css';
 import { AOI_RD, rdToWorldXZ, worldToRD, rdToWgs84 } from './v7/geo.js';
 
 // ---------------------------------------------------------------
 // Model list (same files and colours as V6)
 // ---------------------------------------------------------------
-const MODELS = [
-    { name: 'Terrain', path: '/models/terrain_extended.obj', color: 0x627d48 },
+// Terrain V7 (default): error-bounded mesh from the AHN 0.5 m DTM
+// (scripts/v7/build_terrain_v7.py, max vertical error 0.25 m at 1 m cells).
+// The DTM covers only the AOI, so outside it the unchanged V6 10 m mesh is
+// used as a ring. Open index_v7.html?terrain=v6 to load the V6 terrain instead.
+const TERRAIN_V6 = new URLSearchParams(window.location.search).get('terrain') === 'v6';
+
+const MODELS = TERRAIN_V6 ? [
+    { name: 'Terrain', path: '/models/terrain_extended.obj', color: 0x627d48,
+      note: 'V6 mesh, 10 m grid' },
+    { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
+] : [
+    { name: 'Terrain', path: '/models/terrain_v7.glb', color: 0x627d48,
+      note: 'AHN DTM, 1 m cells, max error 0.25 m' },
+    { name: 'Terrain outside DTM', path: '/models/terrain_v7_ring.glb', color: 0x627d48,
+      note: 'V6 10 m mesh, only outside the DTM extent', behind: true },
     { name: 'Buildings', path: '/models/buildings.obj', color: 0xd6d2c8 }
 ];
 
@@ -119,7 +133,8 @@ function fitCamera() {
 // ---------------------------------------------------------------
 // Model loading
 // ---------------------------------------------------------------
-const loader = new OBJLoader();
+const objLoader = new OBJLoader();
+const gltfLoader = new GLTFLoader();
 
 function countGeometry(object) {
     let vertices = 0;
@@ -141,10 +156,12 @@ function loadModel(model) {
         setLoadState(model.name, 'loading', 'starting...');
         const t0 = performance.now();
 
-        loader.load(
+        const isGltf = model.path.endsWith('.glb');
+        (isGltf ? gltfLoader : objLoader).load(
             model.path,
 
-            function (object) {
+            function (result) {
+                const object = isGltf ? result.scene : result;
                 object.name = model.name;
 
                 object.traverse(function (child) {
@@ -154,7 +171,12 @@ function loadModel(model) {
                             color: model.color,
                             roughness: 0.85,
                             metalness: 0,
-                            side: THREE.DoubleSide
+                            side: THREE.DoubleSide,
+                            // ring mesh overlaps the fine terrain by up to one 10 m cell:
+                            // push it back in depth so the fine terrain wins
+                            polygonOffset: !!model.behind,
+                            polygonOffsetFactor: model.behind ? 4 : 0,
+                            polygonOffsetUnits: model.behind ? 4 : 0
                         });
                     }
                 });
@@ -162,7 +184,7 @@ function loadModel(model) {
                 // convert Z-up to Y-up (as in V6)
                 object.rotation.x = -Math.PI / 2;
                 modelGroup.add(object);
-                registerLayer(model.name, object);
+                registerLayer(model.name, object, model.note);
 
                 const { triangles } = countGeometry(object);
                 const seconds = ((performance.now() - t0) / 1000).toFixed(1);

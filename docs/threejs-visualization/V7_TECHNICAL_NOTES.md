@@ -95,3 +95,75 @@ Derived from `build_gazebo_world_original.py` and `build_extended_terrain.py`:
 | Frame rate | 7 fps in software rendering (SwiftShader, no GPU); not representative, a GPU browser test is still needed |
 
 Known limitation: the side panels cover part of the map at 1400 x 850; to be addressed in the dashboard redesign step.
+
+## Step 2 - Terrain mesh from the AHN 0.5 m DTM (9 Dec 2026)
+
+New scripts (existing build scripts unchanged):
+
+- `scripts/v7/build_terrain_v7.py`: builds `terrain_v7.glb` (+ `terrain_v7_ring.glb`).
+- `scripts/v7/compare_terrain_v7.py`: compares V6 and V7 terrain with AHN and 3DBAG.
+
+```
+python scripts/v7/build_terrain_v7.py --dtm dtm_05m.tif --ref reference.json \
+    --ring-obj public/models/terrain_extended.obj --out public/models --max-error 0.25
+```
+Requires numpy, rasterio, pydelatin, Pillow, matplotlib (for the built-in error check).
+
+### Input check
+
+| Item | Value |
+|---|---|
+| `dtm_05m.tif` | EPSG:28992, 0.5 m, 9036 x 6676 px, bounds = `AOI_RD` exactly, nodata -9999 |
+| Valid pixels | 88.5 % at 0.5 m; 90.0 % of 1 m cells have at least one valid pixel |
+| Height range | 14.34 - 38.26 m NAP |
+| `reference.json` | origin_rd (155020, 385103), z0 = 14.0 m NAP |
+| `buildings.geojson` | 3,472 3DBAG features, EPSG:28992; roof types: slanted 1,706, horizontal 1,292, multiple horizontal 466, unknown 8 |
+
+### Method
+
+1. DTM averaged to 1 m cells using only valid pixels.
+2. Cells without any AHN value (10.0 %, mostly under buildings and water) filled by
+   inverse-distance interpolation (`rasterio.fill.fillnodata`). Mask saved as
+   `test-reports/v7/terrain_v7_fillmask.png` (white = interpolated).
+3. Delatin (greedy Delaunay refinement) inserts vertices until no 1 m cell deviates more than
+   0.25 m from the mesh. Flat areas get large triangles, ditches and embankments get small ones.
+4. Same local frame as V6 (x/y minus origin_rd, z minus z0); vertices at cell centres.
+   This removes the up to ~8 m east/south shift of the V6 averaging window noted in
+   `build_extended_terrain.py`.
+5. Outside the DTM extent there is no 0.5 m data in this delivery. There the unchanged V6
+   10 m triangles are used (`terrain_v7_ring.glb`, 41,778 triangles) so the terrain under the
+   148 buildings that overhang the AOI is kept. The ring overlaps the fine mesh by up to one
+   10 m cell and is drawn with polygon offset so the fine mesh stays in front.
+
+### Verification (`test-reports/v7/terrain_v7_compare.json`)
+
+Error against the DTM averaged to 1 m, only on cells with real AHN values:
+
+| Mesh | Triangles | Mean | RMSE | 95 % abs | Max abs |
+|---|---|---|---|---|---|
+| V6 `terrain.obj` (10 m grid) | 298,800 | -0.001 m | 0.359 m | 0.643 m | 7.496 m |
+| V7 `terrain_v7.glb` (0.25 m bound) | 487,707 | 0.002 m | 0.076 m | 0.154 m | 0.250 m |
+
+3DBAG ground level (`b3_h_maaiveld`) at building centroids: RMSE 0.442 m (V6) and 0.423 m (V7).
+This value is defined per building by 3DBAG and is not the DTM value at the centroid, so it
+mainly shows that the buildings stay consistent with the new terrain.
+
+Mesh checks: all faces point up, no NaN/inf, the built-in check confirms max error = 0.250 m.
+A 0.15 m bound was also tested: 990,936 triangles, RMSE 0.047 m; not chosen because it doubles
+the triangle count for a small visual gain.
+
+### Browser test
+
+| Test | Result |
+|---|---|
+| V7 loads terrain_v7.glb, ring and buildings | PASS (487,707 + 41,778 + 87,736 triangles), no console errors |
+| `index_v7.html?terrain=v6` loads the V6 terrain for comparison | PASS |
+| Seam between fine mesh and ring | no gaps visible in the overview screenshot |
+
+Visual difference is small under the current flat lighting; it becomes visible with shadows/relief shading (step 6).
+
+### Missing data
+
+- 0.5 m DTM for the extended window (`required_raster_window_rd` in reference.json:
+  152721, 383362 - 157591, 386892; the `dtm_05m_extended.tif` used by
+  `build_extended_terrain.py`). With it the ring can also be built at full resolution.
