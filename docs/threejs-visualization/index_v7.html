@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESC491 - Three.js 3D Environment (V7)</title>
+</head>
+<body>
+    <div id="app"></div>
+
+    <div id="info">
+        <h2>ESC491 - 3D Environment</h2>
+        <p>Real-world AHN &amp; 3DBAG Data</p>
+        <p>Left click: Rotate</p>
+        <p>Right click: Pan</p>
+        <p>Scroll: Zoom</p>
+    </div>
+
+    <!-- V7: model loading status (filled by src/main_v7.js) -->
+    <div id="loading-panel" role="status" aria-live="polite">
+        <h3>Loading models</h3>
+        <ul id="loading-list"></ul>
+    </div>
+
+    <script type="module" src="/src/main_v7.js"></script>
+</body>
+</html>

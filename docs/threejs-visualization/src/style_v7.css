@@ -1,0 +1,194 @@
+/* ESC491 - V7 styles (copied from style_v6.css and extended) */
+
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #e8eef4;
+}
+
+canvas {
+    display: block;
+}
+
+#info {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 15px 20px;
+    background: rgba(20, 30, 40, 0.85);
+    color: white;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+#info h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+#info p {
+    margin: 5px 0;
+    font-size: 13px;
+}
+
+/* ---------- loading panel ---------- */
+
+#loading-panel {
+    position: fixed;
+    left: 20px;
+    bottom: 20px;
+    min-width: 280px;
+    max-width: 520px;
+    padding: 12px 16px;
+    background: rgba(15, 23, 42, 0.92);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    font-size: 13px;
+    z-index: 1000;
+    transition: opacity 0.6s ease;
+}
+
+#loading-panel h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #94a3b8;
+}
+
+#loading-panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#loading-panel li {
+    margin: 4px 0;
+}
+
+#loading-panel li.loading { color: #fbbf24; }
+#loading-panel li.loaded  { color: #4ade80; }
+#loading-panel li.failed  { color: #f87171; }
+
+#loading-panel.has-error {
+    border-color: #f87171;
+}
+
+#loading-panel.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- system status dashboard ---------- */
+
+#system-status {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 300px;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 18px 20px;
+    background: rgba(15, 23, 42, 0.95);
+    color: #e2e8f0;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+}
+
+#system-status h2 {
+    font-size: 18px;
+    margin: 0 0 4px;
+}
+
+#system-status .subtitle {
+    margin: 0;
+    color: #94a3b8;
+}
+
+#system-status section {
+    border-top: 1px solid #334155;
+    margin-top: 14px;
+    padding-top: 6px;
+}
+
+#system-status h3 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+    margin: 6px 0 8px;
+}
+
+#system-status h3 .note {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: normal;
+    color: #64748b;
+}
+
+#system-status p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 7px 0;
+}
+
+#system-status .label {
+    color: #cbd5e1;
+}
+
+#system-status .value {
+    color: #e2e8f0;
+    font-family: Consolas, monospace;
+}
+
+#system-status p.source {
+    display: block;
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 8px;
+}
+
+/* status badges: colour = kind of evidence */
+.badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+}
+
+.badge.active   { color: #4ade80; border-color: #166534; background: rgba(22, 101, 52, 0.25); }
+.badge.tested   { color: #93c5fd; border-color: #1e40af; background: rgba(30, 64, 175, 0.20); }
+.badge.pending  { color: #fbbf24; border-color: #92400e; background: rgba(146, 64, 14, 0.20); }
+.badge.inactive { color: #94a3b8; border-color: #475569; background: rgba(71, 85, 105, 0.20); }
+.badge.failed   { color: #f87171; border-color: #991b1b; background: rgba(153, 27, 27, 0.25); }
+
+#system-status .legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 10px;
+    border-top: 1px solid #334155;
+    margin-top: 14px;
+    padding-top: 10px;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.dot.active   { background: #4ade80; }
+.dot.tested   { background: #93c5fd; }
+.dot.pending  { background: #fbbf24; }
+.dot.inactive { background: #94a3b8; }
