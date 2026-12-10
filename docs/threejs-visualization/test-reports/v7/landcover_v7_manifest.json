@@ -1,0 +1,157 @@
+{
+  "source": "OpenStreetMap via Overpass (04_osm.py), (c) OpenStreetMap contributors, ODbL",
+  "extent_rd": [
+    152721.0,
+    383362.0,
+    157591.0,
+    386892.0
+  ],
+  "extent_local": [
+    -2299.0,
+    -1741.0,
+    2571.0,
+    1789.0
+  ],
+  "pixel_m": 1.25,
+  "size_px": [
+    3896,
+    2824
+  ],
+  "layers": [
+    {
+      "id": "landuse",
+      "name": "Land use & vegetation (OSM)",
+      "file": "landcover_v7_landuse.png",
+      "features": {
+        "grass": 614,
+        "forest": 278,
+        "farmland": 29,
+        "plant_nursery": 2,
+        "beach": 2,
+        "sand": 1,
+        "orchard": 2,
+        "grassland": 8,
+        "wetland": 4,
+        "wood": 37,
+        "meadow": 1,
+        "scrub": 6,
+        "greenery": 3,
+        "shrubbery": 13
+      },
+      "coverage_pct": 54.62,
+      "legend": [
+        {
+          "label": "Farmland / orchard",
+          "color": "#c9c27a"
+        },
+        {
+          "label": "Grass",
+          "color": "#8fb36a"
+        },
+        {
+          "label": "Forest / wood",
+          "color": "#3f6b35"
+        },
+        {
+          "label": "Sand / beach",
+          "color": "#d9c89a"
+        },
+        {
+          "label": "Wetland",
+          "color": "#7fa39a"
+        },
+        {
+          "label": "Scrub / shrubbery",
+          "color": "#6f8a45"
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "name": "Water (OSM)",
+      "file": "landcover_v7_water.png",
+      "features": {
+        "natural=water": 81
+      },
+      "coverage_pct": 1.72,
+      "legend": [
+        {
+          "label": "Water",
+          "color": "#5b8fc7"
+        }
+      ]
+    },
+    {
+      "id": "roads",
+      "name": "Roads & paths (OSM)",
+      "file": "landcover_v7_roads.png",
+      "features": {
+        "width tag": 122,
+        "symbol width": 1339,
+        "lanes x 3.5 m": 405
+      },
+      "coverage_pct": 6.26,
+      "legend": [
+        {
+          "label": "Minor road / path",
+          "color": "#cfc6b0"
+        },
+        {
+          "label": "Major road",
+          "color": "#ece8de"
+        }
+      ]
+    },
+    {
+      "id": "airfield",
+      "name": "Runway, taxiways, aprons (OSM)",
+      "file": "landcover_v7_airfield.png",
+      "features": {
+        "runway": 3,
+        "taxiway (symbol width)": 113,
+        "apron": 4
+      },
+      "coverage_pct": 3.43,
+      "legend": [
+        {
+          "label": "Runway (OSM width)",
+          "color": "#3a3a3c"
+        },
+        {
+          "label": "Taxiway (symbol width 23 m)",
+          "color": "#555559"
+        },
+        {
+          "label": "Apron",
+          "color": "#8a8a8e"
+        }
+      ]
+    }
+  ],
+  "skipped": {
+    "highway=proposed (not built)": 7
+  },
+  "taxiway_symbol_width_m": 23.0,
+  "road_symbol_width_m": {
+    "motorway": 14,
+    "trunk": 10,
+    "motorway_link": 6,
+    "trunk_link": 6,
+    "primary": 8,
+    "secondary": 7,
+    "secondary_link": 5,
+    "tertiary": 6,
+    "unclassified": 5,
+    "residential": 5,
+    "busway": 4,
+    "service": 3.5,
+    "track": 3,
+    "cycleway": 2.5,
+    "footway": 2,
+    "path": 1.5,
+    "pedestrian": 3,
+    "steps": 2,
+    "platform": 2,
+    "raceway": 6
+  }
+}

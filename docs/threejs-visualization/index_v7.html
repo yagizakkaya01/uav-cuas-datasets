@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESC491 - Three.js 3D Environment (V7)</title>
+</head>
+<body>
+    <div id="app"></div>
+
+    <!-- V7: top bar (replaces the V6 #info box; same content) -->
+    <header id="topbar">
+        <div class="brand">
+            <span class="title">ESC491 &middot; 3D Environment</span>
+            <span class="subtitle">Eindhoven Airport (EHEH) &middot; real-world AHN, 3DBAG &amp; OpenStreetMap data</span>
+        </div>
+        <div class="controls-hint">
+            <span><kbd>Left drag</kbd> rotate</span>
+            <span><kbd>Right drag</kbd> pan</span>
+            <span><kbd>Scroll</kbd> zoom</span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>N</kbd> views</span>
+            <span><kbd>L</kbd> layers</span>
+            <span><kbd>D</kbd> dashboard</span>
+        </div>
+        <span class="version">V7</span>
+    </header>
+
+    <!-- V7: model loading status (filled by src/main_v7.js) -->
+    <div id="loading-panel" role="status" aria-live="polite">
+        <h3>Loading models</h3>
+        <ul id="loading-list"></ul>
+    </div>
+
+    <script type="module" src="/src/main_v7.js"></script>
+</body>
+</html>
