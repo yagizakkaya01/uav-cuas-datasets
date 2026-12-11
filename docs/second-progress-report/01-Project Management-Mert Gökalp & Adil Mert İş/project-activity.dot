@@ -1,0 +1,76 @@
+digraph G {
+  graph [rankdir=TB, fontname="DejaVu Sans", nodesep=0.35, ranksep=0.4, pad=0.3, bgcolor="white", newrank=true, compound=true];
+  node  [fontname="DejaVu Sans", fontsize=13, shape=box, style="rounded,filled", fillcolor="#dce9f5", color="#2f6aa3", penwidth=1.4, margin="0.18,0.08"];
+  edge  [fontname="DejaVu Sans", fontsize=11, color="#3b4250", arrowsize=0.7];
+  start [shape=circle, label="", width=0.28, style=filled, fillcolor="#1b1f27", color="#1b1f27"];
+  stop  [shape=doublecircle, label="", width=0.22, style=filled, fillcolor="#1b1f27", color="#1b1f27"];
+
+  subgraph cluster_491 {
+    label="ESC 491 (Fall 2026)"; labeljust=l; fontsize=15; fontname="DejaVu Sans Bold"; style="rounded,dashed"; color="#8fa1b6";
+    a1 [label="Revise proposal after\nfirst supervisor meeting"];
+    a2 [label="Agree task distribution\nand 14-week plan"];
+    a3 [label="Define requirements and\nhardware scope"];
+    d1 [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="Hardware list\naccepted?", fontsize=12];
+    a3b [label="Refine the scope with\nthe supervisors", fillcolor="#f9e6d6", color="#b5651d"];
+    a4 [label="Order hardware"];
+    a5 [label="Prepare and test four\npilot-region candidates"];
+    a6 [label="Choose pilot region\n(Eindhoven)"];
+    a7 [label="Write interface definitions\n(Mert Gökalp, Adil Mert İş)"];
+    mg [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="", width=0.4, height=0.4];
+    f1 [shape=box, style=filled, fillcolor="#1b1f27", color="#1b1f27", label="", width=6.2, height=0.06];
+    m1 [label="Camera detection\nand tracking\n(Aydan Doğan)", fillcolor="#e3f1e4", color="#3d7d46"];
+    m2 [label="ESP32 Wi-Fi receiver:\npresence and RSSI\n(Adil Mert İş)", fillcolor="#e3f1e4", color="#3d7d46"];
+    m3 [label="Risk grid, routing\nand 3D view\n(Yaren Duyan)", fillcolor="#e3f1e4", color="#3d7d46"];
+    m4 [label="Doctrine knowledge\nbase (RAG)\n(Yağız Akkaya)", fillcolor="#e3f1e4", color="#3d7d46"];
+    m5 [label="Fusion, threat score\nand C2 map\n(Mert Gökalp)", fillcolor="#e3f1e4", color="#3d7d46"];
+    j1 [shape=box, style=filled, fillcolor="#1b1f27", color="#1b1f27", label="", width=6.2, height=0.06];
+    w  [label="Weekly team meeting\n(supervisor feedback every two weeks)", fillcolor="#efe1f3", color="#8a4ea0"];
+    d2 [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="Scope or\ndesign\nchanged?", fontsize=12];
+    a8 [label="Update interface definitions\nand affected tasks", fillcolor="#f9e6d6", color="#b5651d"];
+    dt [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="End of\nterm?", fontsize=12];
+    r1 [label="Second progress report,\nfinal report and presentation"];
+  }
+  subgraph cluster_492 {
+    label="ESC 492 (Spring 2027)"; labeljust=l; fontsize=15; fontname="DejaVu Sans Bold"; style="rounded,dashed"; color="#8fa1b6";
+    d3 [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="Every module\nruns on mock\ndata?", fontsize=12];
+    c1 [label="Continue module work\nin weekly iterations", fillcolor="#e3f1e4", color="#3d7d46"];
+    a9 [label="Desk integration: whole chain\non recorded data"];
+    d4 [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="Hardware\ndelivered?", fontsize=12];
+    a10 [label="Calibrate camera (intrinsics)\nand ESP32 RSSI in the demo area"];
+    a11 [label="Campus demo with\nthe mock drone"];
+    d5 [shape=diamond, style=filled, fillcolor="#f9e6d6", color="#b5651d", label="Acceptance\ncriteria\nmet?", fontsize=12];
+    a12 [label="Fix and re-test", fillcolor="#f9e6d6", color="#b5651d"];
+    a13 [label="Final report and\npresentation (ESC 492)"];
+  }
+
+  start -> a1 -> a2 -> a3 -> d1;
+  d1 -> a3b [label=" no"];
+  a3b -> a3 [constraint=false];
+  d1 -> a4 [label=" yes"];
+  a4 -> a5 -> a6 -> a7 -> mg -> f1;
+  f1 -> {m1 m2 m3 m4 m5};
+  {m1 m2 m3 m4 m5} -> j1;
+  j1 -> w -> d2;
+  d2 -> a8 [label=" yes"];
+  a8 -> mg [constraint=false, label=" next iteration"];
+  d2 -> dt [label=" no"];
+  dt -> mg [constraint=false, label=" no: next iteration"];
+  dt -> r1 [label=" yes"];
+  r1 -> d3;
+  d3 -> c1 [label=" no"];
+  c1 -> d3 [constraint=false];
+  d3 -> a9 [label=" yes"];
+  a9 -> d4;
+  d4 -> d4 [label=" no: wait,\n continue desk work"];
+  d4 -> a10 [label=" yes"];
+  a10 -> a11 -> d5;
+  d5 -> a12 [label=" no"];
+  a12 -> a11 [constraint=false];
+  d5 -> a13 [label=" yes"];
+  a13 -> stop;
+  {rank=same; m1 m2 m3 m4 m5}
+  {rank=same; d2 a8}
+  {rank=same; d1 a3b}
+  {rank=same; d3 c1}
+  {rank=same; d5 a12}
+}
