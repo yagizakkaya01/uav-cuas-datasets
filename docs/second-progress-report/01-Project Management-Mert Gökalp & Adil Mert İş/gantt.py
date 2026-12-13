@@ -21,13 +21,11 @@ R = [
  ("Team", "Task distribution and plan", D(10,1), D(10,15), "approx", D(10,15)),
  ("Team", "Literature and data-source research", D(10,5), D(11,14), "approx", None),
  ("Team", "Pilot-region proposals and data tests", D(10,18), D(11,8), "doc", None),
- ("Team", "Hardware scope and list", D(10,28), D(11,6), "doc", D(11,6)),
  ("Team", "Hardware order and delivery", D(11,6), TODAY, "wait", None),
  ("Team", "First progress report", D(11,1), D(11,15), "approx", D(11,15)),
- ("Team", "Pilot-region decision", D(11,9), D(12,3), "doc", D(12,3)),
+ ("Team", "Pilot-region comparison and decision", D(10,26), D(12,3), "approx", D(12,3)),
  ("Team", "Second progress report", D(12,3), D(12,20), "doc", D(12,20)),
  ("Team", "Final report and presentation", D(12,21), D(1,7,2027), "plan", [D(1,2,2027), D(1,7,2027)]),
- ("Mert Gökalp", "Introduction, summary, conclusion (report 1)", D(11,4), D(11,12), "approx", None),
  ("Mert Gökalp", "Tracking, CoT/ATAK and ROS 2 research", D(11,18), D(12,3), "approx", None),
  ("Mert Gökalp", "Pilot-region data extraction, Eindhoven sources", D(11,26), D(12,7), "approx", None),
  ("Mert Gökalp", "Fusion design and module interfaces", D(12,7), D(12,12), "approx", None),
@@ -37,20 +35,22 @@ R = [
  ("Adil Mert İş", "Project management sections (report 2)", D(12,8), D(12,11), "approx", None),
  ("Aydan Doğan", "Use case, deployment, activity diagrams", D(10,26), D(11,7), "approx", None),
  ("Aydan Doğan", "ByteTrack, TensorRT, DeepStream research", D(11,16), D(11,28), "approx", None),
- ("Aydan Doğan", "Eindhoven data and YOLO datasets", D(11,28), D(12,8), "approx", None),
+ ("Aydan Doğan", "Drone detection dataset research (YOLO)", D(11,28), D(12,8), "approx", None),
  ("Aydan Doğan", "Modular design section (report 2)", D(12,3), D(12,8), "approx", None),
  ("Yaren Duyan", "Literature review (report 1)", D(10,19), D(11,14), "approx", None),
  ("Yaren Duyan", "Gazebo, PX4 and ROS 2 research", D(11,20), D(12,3), "approx", None),
- ("Yaren Duyan", "Three.js 3D view prototypes (V5–V7)", D(12,6), D(12,10), "doc", None),
+ ("Yaren Duyan", "Gazebo world builder (optional)", D(11,25), D(12,2), "approx", None),
+ ("Yaren Duyan", "Three.js 3D prototypes of Eindhoven", D(12,6), D(12,10), "doc", None),
+ ("Yaren Duyan", "ROS 2, Gazebo, PX4 environment tests (software only)", D(12,6), D(12,8), "approx", None),
  ("Yaren Duyan", "Evaluation methods section (report 2)", D(12,6), D(12,10), "doc", None),
  ("Yağız Akkaya", "Doctrine corpus and knowledge base", D(10,1), D(10,30), "approx", None),
  ("Yağız Akkaya", "Eindhoven proposal and data test", D(10,18), D(11,8), "approx", None),
+ ("Yağız Akkaya", "Hardware scope and list (with supervisors)", D(10,28), D(11,6), "doc", D(11,6)),
  ("Yağız Akkaya", "Computational model, report 1 editing", D(11,2), D(11,15), "approx", None),
- ("Yağız Akkaya", "Gazebo world builder (optional)", D(11,25), D(12,2), "approx", None),
  ("Yağız Akkaya", "Standards section, positioning decision", D(12,3), D(12,8), "approx", D(12,8)),
 ]
 
-fig, ax = plt.subplots(figsize=(15, 12.5), dpi=150)
+fig, ax = plt.subplots(figsize=(15, 12.9), dpi=150)
 n = len(R); ys = list(range(n))[::-1]; h = 0.62
 for y, (g, t, a, b, kind, ms) in zip(ys, R):
     c = COL[g]; w = (b - a).days + 1
