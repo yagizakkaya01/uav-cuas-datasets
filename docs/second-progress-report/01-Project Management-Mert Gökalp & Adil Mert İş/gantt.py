@@ -10,7 +10,7 @@ import matplotlib.dates as md
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
-W1, TODAY = date(2026, 9, 28), date(2026, 12, 12)
+W1, TODAY = date(2026, 9, 28), date(2026, 12, 13)
 D = lambda m, d, y=2026: date(y, m, d)
 COL = {"Team": "#5b6270", "Mert Gökalp": "#2f6aa3", "Adil Mert İş": "#b5651d",
        "Aydan Doğan": "#3d7d46", "Yaren Duyan": "#8a4ea0", "Yağız Akkaya": "#a07d12"}
@@ -26,31 +26,33 @@ R = [
  ("Team", "Pilot-region comparison and decision", D(10,26), D(12,3), "approx", D(12,3)),
  ("Team", "Second progress report", D(12,3), D(12,20), "doc", D(12,20)),
  ("Team", "Final report and presentation", D(12,21), D(1,7,2027), "plan", [D(1,2,2027), D(1,7,2027)]),
+ ("Mert Gökalp", "Report 1: Project overview and integration", D(11,4), D(11,12), "approx", None),
  ("Mert Gökalp", "Tracking, CoT/ATAK and ROS 2 research", D(11,18), D(12,3), "approx", None),
  ("Mert Gökalp", "Pilot-region data extraction, Eindhoven sources", D(11,26), D(12,7), "approx", None),
  ("Mert Gökalp", "Fusion design and module interfaces", D(12,7), D(12,12), "approx", None),
- ("Mert Gökalp", "Project management sections (report 2)", D(12,7), D(12,12), "doc", None),
- ("Adil Mert İş", "System requirements (RF receiver, NFRs)", D(11,2), D(11,12), "approx", None),
+ ("Mert Gökalp", "Report 2: Project management 1.1, 1.5–1.8", D(12,7), D(12,13), "doc", None),
+ ("Adil Mert İş", "Report 1: Requirements (RF receiver, NFRs)", D(11,2), D(11,12), "approx", None),
  ("Adil Mert İş", "Wi-Fi receiver, ROS 2 and rosbag research", D(11,23), D(12,6), "approx", None),
- ("Adil Mert İş", "Project management sections (report 2)", D(12,8), D(12,11), "approx", None),
- ("Aydan Doğan", "Use case, deployment, activity diagrams", D(10,26), D(11,7), "approx", None),
+ ("Adil Mert İş", "Report 2: Project management 1.2–1.4", D(12,8), D(12,11), "approx", None),
+ ("Aydan Doğan", "Report 1: System design diagrams", D(10,26), D(11,7), "approx", None),
  ("Aydan Doğan", "ByteTrack, TensorRT, DeepStream research", D(11,16), D(11,28), "approx", None),
  ("Aydan Doğan", "Drone detection dataset research (YOLO)", D(11,28), D(12,8), "approx", None),
- ("Aydan Doğan", "Modular design section (report 2)", D(12,3), D(12,8), "approx", None),
- ("Yaren Duyan", "Literature review (report 1)", D(10,19), D(11,14), "approx", None),
+ ("Aydan Doğan", "Report 2: Modular design (Section 3)", D(12,3), D(12,8), "approx", None),
+ ("Yaren Duyan", "Report 1: Literature review", D(10,19), D(11,14), "approx", None),
  ("Yaren Duyan", "Gazebo, PX4 and ROS 2 research", D(11,20), D(12,3), "approx", None),
  ("Yaren Duyan", "Gazebo world builder (optional)", D(11,25), D(12,2), "approx", None),
  ("Yaren Duyan", "Three.js 3D prototypes of Eindhoven", D(12,6), D(12,10), "doc", None),
  ("Yaren Duyan", "ROS 2, Gazebo, PX4 environment tests (software only)", D(12,6), D(12,8), "approx", None),
- ("Yaren Duyan", "Evaluation methods section (report 2)", D(12,6), D(12,10), "doc", None),
+ ("Yaren Duyan", "Report 2: Evaluation methods (Section 4)", D(12,6), D(12,10), "doc", None),
  ("Yağız Akkaya", "Doctrine corpus and knowledge base", D(10,1), D(10,30), "approx", None),
  ("Yağız Akkaya", "Eindhoven proposal and data test", D(10,18), D(11,8), "approx", None),
  ("Yağız Akkaya", "Hardware scope and list (with supervisors)", D(10,28), D(11,6), "doc", D(11,6)),
- ("Yağız Akkaya", "Computational model, report 1 editing", D(11,2), D(11,15), "approx", None),
- ("Yağız Akkaya", "Standards section, positioning decision", D(12,3), D(12,8), "approx", D(12,8)),
+ ("Yağız Akkaya", "Report 1: Computational model, editing", D(11,2), D(11,15), "approx", None),
+ ("Yağız Akkaya", "Report 2: Standards (Section 2)", D(12,3), D(12,8), "approx", None),
+ ("Yağız Akkaya", "Positioning method decision (RSSI + camera)", D(12,7), D(12,8), "approx", D(12,8)),
 ]
 
-fig, ax = plt.subplots(figsize=(15, 12.9), dpi=150)
+fig, ax = plt.subplots(figsize=(15, 13.6), dpi=150)
 n = len(R); ys = list(range(n))[::-1]; h = 0.62
 for y, (g, t, a, b, kind, ms) in zip(ys, R):
     c = COL[g]; w = (b - a).days + 1
@@ -77,7 +79,7 @@ for i, (y, r) in enumerate(zip(ys, R)):
                 fontsize=10.5, fontweight="bold", color=COL[r[0]])
         prev = r[0]
 ax.axvline(TODAY, color="#b0404a", lw=1.3, ls="--", zorder=4)
-ax.text(TODAY + timedelta(days=1), -0.75, "this report (12 Dec)", color="#b0404a", fontsize=8.5, va="bottom")
+ax.text(TODAY + timedelta(days=1), -0.75, "status on 13 Dec", color="#b0404a", fontsize=8.5, va="bottom")
 ax.set_xlim(D(9,28), D(1,11,2027)); ax.set_ylim(-0.8, n - 0.3)
 ax.xaxis.set_major_locator(md.WeekdayLocator(byweekday=md.MO))
 ax.xaxis.set_major_formatter(md.DateFormatter("%d %b"))
