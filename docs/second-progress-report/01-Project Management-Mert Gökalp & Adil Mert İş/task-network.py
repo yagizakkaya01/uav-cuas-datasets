@@ -41,39 +41,59 @@ T = [
 ]
 esc491 = {"A","B","C","D","E","F","G","I","J","K","W","X","Z"}
 
+
+def label(i, task, owners, dur, done):
+    who = " + ".join(o.split()[0] if o != "All" else "All" for o in owners)
+    tick = "  ✓" if done else ""
+    return f"{i}  {task}\n{who}\n{dur}{tick}".replace("\n", "\\n")
+
 def node(i, task, owners, dur, done):
     fill = ":".join(P[o][0] for o in owners)
     border = P[owners[0]][1]
-    style = "rounded,filled" + (",striped" if len(owners) > 1 else "")
-    if len(owners) > 1:  # striped needs plain box
-        style = "filled,striped"
-    who = " + ".join(o.split()[0] if o != "All" else "All" for o in owners)
-    tick = "  ✓" if done else ""
-    lab = f"{i}  {task}\\n{who}\\n{dur}{tick}"
-    pen = "1.4" if done else "2.2"
-    return f'  {i} [label="{lab}", fillcolor="{fill}", color="{border}", style="{style}", penwidth={pen}];'
+    style = "filled,striped" if len(owners) > 1 else "rounded,filled"
+    pen = "1.4" if done else "2.4"
+    return f'  {i} [label="{label(i, task, owners, dur, done)}", fillcolor="{fill}", color="{border}", style="{style}", penwidth={pen}];'
 
-lines = ['digraph G {',
- '  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.28, ranksep=0.5, pad=0.3, bgcolor=white, newrank=true];',
- '  node [shape=box, fontname="DejaVu Sans", fontsize=12, margin="0.14,0.07"];',
- '  edge [color="#3b4250", arrowsize=0.7];']
-lines.append('  subgraph cluster_491 { label="ESC 491 (Fall 2026)"; labeljust=l; fontname="DejaVu Sans Bold"; fontsize=14; style="rounded,dashed"; color="#8fa1b6";')
-for t in T:
-    if t[0] in esc491: lines.append("  " + node(*t[:5]))
-lines.append('  }')
-lines.append('  subgraph cluster_492 { label="ESC 492 (Spring 2027)"; labeljust=l; fontname="DejaVu Sans Bold"; fontsize=14; style="rounded,dashed"; color="#8fa1b6";')
-for t in T:
-    if t[0] not in esc491: lines.append("  " + node(*t[:5]))
-lines.append('  }')
-for t in T:
-    for d in t[5]:
-        lines.append(f'  {d} -> {t[0]};')
-# legend
-leg = "".join(f'<TR><TD BGCOLOR="{f}" WIDTH="22" BORDER="1" COLOR="{b}"></TD><TD ALIGN="LEFT">{n}</TD></TR>' for n,(f,b) in P.items())
-leg += '<TR><TD COLSPAN="2" ALIGN="LEFT"><BR/>✓ done (actual duration)<BR/>est. = estimate, to be confirmed<BR/>arrow = must finish first</TD></TR>'
-lines.append(f'  legend [shape=plaintext, label=<<TABLE BORDER="0" CELLSPACING="3" CELLPADDING="3"><TR><TD COLSPAN="2" ALIGN="LEFT"><B>Owner</B></TD></TR>{leg}</TABLE>>];')
-lines.append('  {rank=same; A legend}')
-lines.append('}')
-open("task-network.dot","w").write("\n".join(lines))
-for fmt in ("png","svg"):
-    subprocess.run(["dot", f"-T{fmt}", "-Gdpi=150", "task-network.dot", "-o", f"task-network.{fmt}"], check=True)
+def ext(i, text):
+    return f'  {i} [label="{text}", shape=box, style="rounded,dashed", color="#8a93a3", fontcolor="#4a5262", fontsize=13];'
+
+LEGEND = ('<<TABLE BORDER="0" CELLSPACING="0" CELLPADDING="2">'
+          '<TR><TD><TABLE BORDER="0" CELLSPACING="6" CELLPADDING="4"><TR>'
+          + "".join(f'<TD BGCOLOR="{f}" WIDTH="26" HEIGHT="18" FIXEDSIZE="TRUE" BORDER="1" COLOR="{b}"></TD><TD ALIGN="LEFT">{n}</TD>' for n, (f, b) in P.items())
+          + '</TR></TABLE></TD></TR>'
+          '<TR><TD>✓ done (actual duration)     est. = estimate, to be confirmed     '
+            'arrow = must finish first     two colours = shared task     thick border = open task</TD></TR></TABLE>>')
+
+def render(name, title, ids, externals, edges_extra=()):
+    Tm = {t[0]: t for t in T}
+    L = ['digraph G {',
+         f'  graph [rankdir=LR, fontname="DejaVu Sans", nodesep=0.35, ranksep=0.65, pad=0.35, bgcolor=white, newrank=true, labelloc=b, fontsize=15, label={LEGEND}];',
+         '  node [shape=box, fontname="DejaVu Sans", fontsize=16, margin="0.18,0.1"];',
+         '  edge [color="#3b4250", arrowsize=0.8, penwidth=1.2];']
+    for i, txt in externals.items():
+        L.append(ext(i, txt))
+    for i in ids:
+        L.append(node(*Tm[i][:5]))
+    for i in ids:
+        for d in Tm[i][5]:
+            if d in ids or d in externals:
+                L.append(f'  {d} -> {i};')
+    for a, b in edges_extra:
+        L.append(f'  {a} -> {b} [style=dashed, color="#8a93a3"];')
+    L.append('}')
+    open(f"{name}.dot", "w").write("\n".join(L))
+    for fmt in ("png", "svg"):
+        subprocess.run(["dot", f"-T{fmt}", "-Gdpi=150", f"{name}.dot", "-o", f"{name}.{fmt}"], check=True)
+
+ESC491 = ["A", "B", "C", "D", "E", "W", "Z", "F", "G", "X", "I", "J", "K"]
+ESC492 = ["H", "L", "M", "N", "O", "P", "Q", "R", "S", "U", "Y", "V"]
+# Figure 1.8a: ESC 491, with one box pointing on to ESC 492
+render("task-network-esc491", "ESC 491", ESC491,
+       {"NEXT": "Continues in ESC 492\\n(Figure 1.8b)"},
+       edges_extra=[("C", "NEXT"), ("Z", "NEXT"), ("X", "NEXT"), ("I", "NEXT")])
+# Figure 1.8b: ESC 492, with the ESC 491 tasks it builds on as dashed boxes
+render("task-network-esc492", "ESC 492", ESC492,
+       {"C": "C  Hardware scope and list\\n(ESC 491, Yağız)",
+        "I": "I  Interface definitions\\n(ESC 491, Mert + Adil)",
+        "X": "X  3D mapping prototype\\n(ESC 491, Yaren)",
+        "Z": "Z  Drone detection dataset\\nresearch (ESC 491, Aydan)"})
