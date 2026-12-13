@@ -9,13 +9,12 @@ Week 1 starts on Monday 28 September 2026 (`docs/team-plan.md`: "week 1 is the e
 | Task distribution and plan | ~1 – 15 Oct | approx. | `docs/team-plan.md` (15 Oct) |
 | Literature and data-source research | ~5 Oct – 14 Nov | approx. | First progress report, literature review (edits 12–14 Nov) |
 | Pilot-region proposals and data tests | 18 Oct – 8 Nov | recorded | `docs/pilot-region/README.md`; PRs #1–#10 |
-| Hardware scope and list | 28 Oct – 6 Nov | recorded | `docs/hardware/README.md` (change log); PR #1 |
+| Yağız: hardware scope and list (with the supervisors) | 28 Oct – 6 Nov | recorded | `docs/hardware/README.md` (change log); PR #1 |
 | Hardware order and delivery | 6 Nov – | waiting | ordered, not delivered (12 Dec) |
 | First progress report | ~1 – 15 Nov | approx. | PRs #12–#23 (11–15 Nov); submitted 15 Nov |
-| Pilot-region decision | 9 Nov – 3 Dec | recorded | `docs/second-progress-report/README.md` |
+| Pilot-region comparison and decision | ~26 Oct – 3 Dec | approx. | decision 3 Dec: `docs/second-progress-report/README.md`; start per Mert Gökalp |
 | Second progress report | 3 – 20 Dec | recorded | README skeleton (3 Dec); deadline 20 Dec |
 | Final report and presentation | 21 Dec – 7 Jan | planned | deadline 2 Jan; presentation 7 Jan (provisional) |
-| Mert: introduction, summary, conclusion | ~4 – 12 Nov | approx. | commits 11–12 Nov |
 | Mert: tracking, CoT/ATAK, ROS 2 research | ~18 Nov – 3 Dec | approx. | `docs/research/Tracking-C2-Mert Gökalp/` (3 Dec) |
 | Mert: pilot-region data, Eindhoven sources | ~26 Nov – 7 Dec | approx. | `docs/research/Drone-Zones-Mert Gökalp/` (3 Dec) |
 | Mert: fusion design, module interfaces | ~7 – 12 Dec | approx. | team discussion (camera/fusion interface) |
@@ -25,14 +24,15 @@ Week 1 starts on Monday 28 September 2026 (`docs/team-plan.md`: "week 1 is the e
 | Adil Mert: project management sections | ~8 – 11 Dec | approx. | commits 11 Dec |
 | Aydan: use case, deployment, activity diagrams | ~26 Oct – 7 Nov | approx. | PR #5 (7 Nov) |
 | Aydan: ByteTrack, TensorRT, DeepStream research | ~16 – 28 Nov | approx. | research note (28 Nov) |
-| Aydan: Eindhoven data, YOLO datasets | ~28 Nov – 8 Dec | approx. | `aydan-dogan/eindhoven-data` (28–29 Nov); datasets (8 Dec) |
+| Aydan: drone detection dataset research (YOLO) | ~28 Nov – 8 Dec | approx. | `aydan-dogan/eindhoven-data` (28–29 Nov); datasets (8 Dec) |
 | Aydan: modular design section | ~3 – 8 Dec | approx. | `report/aydan-dogan` (8 Dec) |
 | Yaren: literature review | ~19 Oct – 14 Nov | approx. | PR #9 (8 Nov); edits 12–14 Nov |
 | Yaren: Gazebo, PX4, ROS 2 research | ~20 Nov – 3 Dec | approx. | research report (3 Dec) |
-| Yaren: Three.js prototypes V5–V7 | 6 – 10 Dec | recorded | `report/yaren-duyan` commits |
+| Yaren: Three.js 3D prototypes of Eindhoven (V5–V7) | 6 – 10 Dec | recorded | `report/yaren-duyan` commits; Section 4.3 |
+| Yaren: ROS 2, Rosbridge, Gazebo, PX4 environment tests (software only) | ~6 – 8 Dec | approx. | validation reports (8 Dec); Section 4.3.3 |
 | Yaren: evaluation methods section | 6 – 10 Dec | recorded | `report/yaren-duyan` commits; PR #33 |
 | Yağız: doctrine corpus | ~1 – 30 Oct | approx. | `layers/02-semantic-threat-knowledge-base.md` (1 Oct) |
 | Yağız: Eindhoven proposal, data test | ~18 Oct – 8 Nov | approx. | PRs #3, #10 (6–8 Nov) |
 | Yağız: computational model, report 1 editing | ~2 – 15 Nov | approx. | PR #11 (11 Nov); PRs #12–#23 |
-| Yağız: Gazebo world builder | ~25 Nov – 2 Dec | approx. | commit 2 Dec; PR #24 |
+| Yaren: Gazebo world builder (optional) | ~25 Nov – 2 Dec | approx. | commit 2 Dec; PR #24 |
 | Yağız: standards, positioning decision | ~3 – 8 Dec | approx. | PR #28 (8 Dec); PR #30 (8 Dec) |
