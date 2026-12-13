@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.vite/
+backups/
+datasets/
+extension/
+public/models/
+*.tif
+*.tiff
+*.obj
+__pycache__/
+.venv/
+.env
+*.log

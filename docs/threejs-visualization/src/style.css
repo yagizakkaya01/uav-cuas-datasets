@@ -1,0 +1,31 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #e8eef4;
+}
+
+canvas {
+    display: block;
+}
+
+#info {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 15px 20px;
+    background: rgba(20, 30, 40, 0.85);
+    color: white;
+    border-radius: 8px;
+    pointer-events: none;
+}
+
+#info h2 {
+    margin-top: 0;
+    font-size: 20px;
+}
+
+#info p {
+    margin: 5px 0;
+    font-size: 13px;
+}
