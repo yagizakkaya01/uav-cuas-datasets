@@ -21,9 +21,11 @@ The project is carried out over two courses. ESC 491 covers research, data colle
 | Course | Evaluation-related work |
 |---|---|
 | ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [2]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
-| ESC 492 (planned) | Implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
+| ESC 492 (planned) | Adaptation of the geospatial model to Gazebo; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
 
 **Table 4.1.1.** Scope of the evaluation work in ESC 491 and ESC 492.
+
+The distinction between the two courses is that ESC 491 establishes the research and technical foundation, whereas ESC 492 applies that foundation through implementation and formal evaluation. The Three.js prototype belongs to the former phase; the Gazebo-based environment belongs to the latter.
 
 | Method | Section | Main purpose |
 |---|---|---|
@@ -33,6 +35,8 @@ The project is carried out over two courses. ESC 491 covers research, data colle
 | Emulator-based evaluation | 4.5 | Repeatable desk tests of the real software with recorded or generated inputs |
 
 **Table 4.1.2.** Evaluation methods and where they are described.
+
+The four methods are complementary rather than interchangeable. Physical testing provides measured hardware behaviour, simulation provides a controlled digital environment, analytical evaluation checks model assumptions, and emulation supports repeatable software tests.
 
 ## 4.2 Physical Test Bed
 
@@ -81,7 +85,7 @@ Tracking error, wireless confirmation performance, and false alarm rates will be
 
 ## 4.3 Computer Simulation
 
-Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [3] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. Its use for the evaluation of the system is planned for ESC 492 (Section 4.3.4). The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [4].
+Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [3] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. During ESC 492, the existing geospatial model will be adapted to Gazebo to enable physics-based simulation. The Gazebo-based environment will replace Three.js as the primary simulation platform, and the resulting Gazebo-based 3D map, including screenshots of the implemented environment, will be presented in the Final Report together with the evaluation results (Section 4.3.4). The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [4].
 
 ### 4.3.1 Geospatial Data and Environment
 
@@ -98,6 +102,8 @@ The area of interest (AOI) is defined in the project configuration as 152,761–
 | Surface layers, V7 | – | – | Four raster layers, 3,896 × 2,824 px at 1.25 m/px |
 
 **Table 4.3.1.** Size of the 3D model components (from the model files and the V7 terrain report).
+
+The comparison shows that V5–V6 extended the geographical coverage of V4, while V7 increased terrain detail within the extended window. The building geometry remained unchanged. The higher terrain triangle count reflects the finer representation and should not be interpreted as a measured improvement in rendering performance.
 
 #### Real datasets, sources, resolutions and purposes
 
@@ -143,7 +149,7 @@ flowchart LR
         C1["Terrain (GLB)"]
         C2["Buildings (OBJ)"]
         C3["Surface layers (PNG)"]
-        C4["Gazebo world (SDF, optional)"]
+        C4["Gazebo world (SDF, planned for ESC 492)"]
     end
     subgraph S4["4. Proof of concept and verification"]
         D1["Three.js 3D view"]
@@ -159,7 +165,7 @@ flowchart LR
     A1 & A2 & A3 -. "world builder (10 m terrain)" .-> C4
 ```
 
-**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path is the optional Gazebo world builder.
+**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be developed further for the planned Gazebo environment in ESC 492.
 
 #### Downloading and preparing the datasets
 
@@ -200,7 +206,7 @@ OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Tab
 
 The symbolic taxiway width of 23 m equals the ICAO Annex 14 taxiway width for code letter E aircraft [19]. It makes the taxiways visible at a realistic scale but is not the measured paved width at EHEH.
 
-#### Differences between the first and the final 3D model
+#### Differences between the earlier and current 3D proof of concept
 
 V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 December 2026) was the first committed version and covered only the AOI; V5 added the extended terrain window; V6 (7 December 2026) added a static status panel. Table 4.3.4 compares V6 with the current proof of concept, V7, and Figures 4.3.2 and 4.3.3 show both versions.
 
@@ -218,6 +224,8 @@ V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 Dec
 | Terrain file format | OBJ | GLB |
 
 **Table 4.3.4.** Comparison of the V6 and V7 3D models.
+
+Table 4.3.4 demonstrates the improvements achieved during the transition from V6 to V7. The initial 10 m terrain grid was replaced by an error-bounded mesh generated from 1 m terrain cells. V7 also introduced geographic surface layers, separate roof and wall colours, dynamic lighting, enhanced camera controls and a more informative system dashboard. The building geometry remained unchanged. Rendering was redesigned to update the scene only when necessary, although GPU performance has not yet been measured. The reduction in terrain RMSE from 0.347 m to 0.076 m corresponds to approximately 78.1% relative to V6. These results demonstrate improved agreement with the source terrain data, not the performance of a completed physics-based simulator. Figures 4.3.2 and 4.3.3 document this preliminary development; the Gazebo-based 3D map will be presented in the Final Report.
 
 ![Initial Eindhoven 3D Environment V6](./eindhoven_3d_initial.png)
 
@@ -260,16 +268,18 @@ The Three.js application, served with Vite [21], loads the model files of Sectio
 |---|---|---|
 | Purpose | Physics-based robot and sensor simulation | Interactive 3D visualisation in a browser |
 | Physics (gravity, collision, dynamics) | Yes | No |
-| PX4 / ROS 2 integration | Native | Through a WebSocket bridge (Rosbridge) |
+| PX4 / ROS 2 integration | Supported through appropriate PX4 and ROS 2 interfaces | Through a WebSocket bridge (Rosbridge) |
 | Deployment | Linux or WSL2 installation | Any modern browser |
 | GIS functions (layers, coordinates, legends) | Limited | Implemented in the proof of concept |
-| Role in this project | Optional path for flight simulation in ESC 492 | 3D view of the pilot region (proof of concept) |
+| Role in this project | Primary physics-based simulation platform planned for ESC 492 | Preliminary 3D visualisation and proof of concept in ESC 491 |
 
 **Table 4.3.6.** Comparison of the investigated platforms.
 
-#### Technical reasons for choosing Three.js
+As shown in Table 4.3.6, Three.js and Gazebo serve different purposes within the project. Three.js provides a lightweight browser-based environment for geographic visualisation and interactive map features. Its lack of a built-in physics engine, however, limits its suitability for realistic flight simulation. Gazebo supports gravity, collision detection, physical dynamics and simulated sensors, with integration capabilities for PX4 and ROS 2. These capabilities motivate its selection as the primary simulation platform for the next semester. The existing Three.js prototype remains evidence of the preparatory work completed in ESC 491. The resulting Gazebo-based 3D map and screenshots will be presented in the Final Report.
 
-Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. Gazebo with PX4 software-in-the-loop (SITL) remains the intended path in ESC 492 if simulated flight dynamics or simulated camera images are needed.
+#### Technical reasons for using Three.js and planned transition to Gazebo
+
+Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. However, Three.js does not include a built-in physics engine. During ESC 492, the existing geospatial assets will be adapted to Gazebo Harmonic [20], which will replace Three.js as the primary simulation platform. This transition concerns the terrain, building geometry and geographic representation rather than a direct transfer of the browser application. Physics-based simulation and the planned PX4 and ROS 2 integration will be evaluated in the next semester. The resulting Gazebo-based 3D map and its screenshots will be included in the Final Report.
 
 #### Status of PX4, ROS 2 and Rosbridge
 
@@ -285,6 +295,8 @@ The preliminary environment tests are listed in Table 4.3.7. The Gazebo physics 
 | Rosbridge | Rosbridge 2.7.1 [24], [25] WebSocket to a browser test page | Messages received and displayed | Connection to the 3D view; display latency |
 
 **Table 4.3.7.** Preliminary simulation and middleware tests (7 December 2026).
+
+These tests establish the status of individual tools rather than an integrated simulation. In particular, the empty-world Gazebo test and the PX4 installation check do not demonstrate that the Eindhoven environment and PX4 operate together. That integration remains planned for ESC 492.
 
 #### System Dashboard and verification tests
 
@@ -304,13 +316,13 @@ The System Dashboard of V7 shows the integration status in three groups, so that
 
 #### Completed and outstanding integrations
 
-**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** a WebSocket client in the 3D view subscribing to the system topics `/tracks`, `/threat`, `/risk_grid` and `/route` (Section 3); display of system outputs on the map; the Eindhoven world in Gazebo; and PX4 SITL with ROS 2 if simulated flights are needed.
+**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** adaptation of the existing geospatial assets to Gazebo; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3). The Gazebo-based 3D map will be documented in the Final Report.
 
 ### 4.3.4 Simulation-Based Evaluation Methodology
 
 #### Use of the geographic environment in system evaluation
 
-In ESC 492 the model will serve three purposes: (1) as the input of the analytical models for line of sight, detection range and risk (Section 4.4), with the AHN DSM added for obstruction because 3DBAG contains no trees; (2) as the scenario space for simulated drone tracks, so that each simulated position has a known terrain height, land-cover class and distance to the runway; and (3) as the display on which the tracks, threat levels, risk grid and routes produced by the system are shown for evaluation.
+In ESC 492 the geospatial model, adapted to Gazebo for physics-based simulation, will serve three purposes: (1) as the input of the analytical models for line of sight, detection range and risk (Section 4.4), with the AHN DSM added for obstruction because 3DBAG contains no trees; (2) as the scenario space for simulated drone tracks, so that each simulated position has a known terrain height, land-cover class and distance to the runway; and (3) as the display on which the tracks, threat levels, risk grid and routes produced by the system are shown for evaluation.
 
 #### Geospatial model validation methods
 
@@ -366,7 +378,9 @@ Physical results (Section 4.2) and simulation results will be reported in separa
 
 **Table 4.3.11.** Terrain accuracy of V6 and V7 against the AHN DTM (1 m cells with real AHN values).
 
-The 3DBAG comparison mainly shows that the buildings remain consistent with the new terrain, since the 3DBAG ground level is defined per building and is not an independent terrain measurement. Further results of the preliminary technical validation are:
+Compared with V6, V7 reduces the RMSE by approximately 78.1%, the 95th-percentile absolute error by 74.8%, and the maximum absolute error by 96.7%. The mean error remains close to zero in both versions. These comparisons indicate improved agreement with the AHN reference data; they do not establish independent real-world surveying accuracy or Gazebo simulation performance.
+
+The RMSE against 3DBAG ground-level data decreased from 0.441 m to 0.424 m, a reduction of approximately 3.9%. Although smaller than the improvements against AHN, this reduction indicates that consistency between the buildings and terrain was maintained. The 3DBAG ground level is defined per building and is not an independent terrain measurement. Overall, these results provide a preliminary geometric baseline for the planned Gazebo environment, rather than evidence of its physics-based performance. Further results of the preliminary technical validation are:
 
 - **Layer alignment:** OpenStreetMap layers cover 2.61 % of 3DBAG building pixels at zero shift and 3.35–3.70 % when shifted by 5 m in any direction; no building pixels fall on OpenStreetMap water.
 - **Coordinate conversion:** at most 0.3 m difference from pyproj at the AOI corners and centre.
@@ -381,7 +395,7 @@ The model is a visualisation without flight dynamics, sensor or radio-propagatio
 
 #### Work planned for ESC 492
 
-The following simulation work is planned for ESC 492: the connection of the 3D view to the system topics, the Monte Carlo and scenario-replay tests, the line-of-sight analysis, the Eindhoven world in Gazebo, PX4 SITL with ROS 2 if needed, and a frame-rate measurement on GPU hardware.
+The primary simulation task for ESC 492 is the adaptation of the existing geospatial assets to Gazebo and the verification of the resulting physics-based environment. The planned Monte Carlo and scenario-replay tests, analytical evaluation, system-topic integration and GPU rendering measurements remain part of the next-semester evaluation plan. Simulation and integration evaluations will follow the transition, with results reported separately from the preliminary Three.js tests. The Gazebo-based 3D map, screenshots and available evaluation results will be presented in the Final Report. The preliminary Three.js results reported here will remain the baseline for documenting the development process.
 
 #### Future improvements
 
@@ -447,7 +461,7 @@ The system components exchange data only through defined ROS 2 messages (Section
 | Messages between components (`/detections`, `/wifi_rssi`, `/tracks`, `/threat`, `/risk_grid`, `/route`, `/recommendation`) | Recording and replay with rosbag2 [40] | Each component with fixed inputs; processing time per component |
 | Drone tracks at Eindhoven | Scenario player with realistic kinematics; adapter that maps campus tracks with s = 100 and k = 10 | Threat assessment, risk field and routing on Eindhoven data |
 | Air traffic | Replay of the adsb.lol ADS-B archive [11] for 22 and 15 November 2025 | Approach corridor; incident scenario |
-| Drone flight controller (optional) | PX4 SITL [22], [41] | Flights with realistic dynamics and known ground-truth state |
+| Drone flight controller (planned) | PX4 SITL [22], [41] | Flights with realistic dynamics and known ground-truth state |
 | Operator display | Rosbridge WebSocket to the browser [24] | Display of `/tracks`, `/threat`, `/risk_grid` and `/route`; display latency |
 
 **Table 4.5.1.** Emulated inputs and tools.
@@ -510,7 +524,7 @@ The evaluation approach has the following limitations, which will be stated next
 2. **Cooperative mock drone.** RSSI ranging relies on the ESP32 transmitter carried by the mock drone. A hostile drone does not carry this transmitter and may not transmit at all, so the positioning results do not transfer to real threats; a real system would require a second camera or a ranging sensor such as radar.
 3. **Single camera and single target.** Swarms, occlusion by other objects and multi-target tracking are not evaluated.
 4. **Training data mismatch.** Public drone and bird datasets mostly show large, clear objects, whereas the mock drone in the test area is small and seen against buildings, so results on public test sets may differ from results on the team's recordings.
-5. **Simulation without physics.** The 3D model visualises real geodata but does not simulate flight dynamics, sensors or radio propagation (Section 4.3).
+5. **Limitations of the preliminary visualisation platform.** The Three.js model developed in ESC 491 visualises real geospatial data but does not provide a built-in physics engine. The geospatial assets will therefore be adapted to Gazebo in ESC 492 for physics-based simulation. The resulting Gazebo-based 3D map and its screenshots will be included in the Final Report. Radio propagation is not assumed to be provided by Gazebo itself, and the integrated simulation has not yet been validated (Section 4.3).
 6. **Model assumptions.** The analytical models assume constant velocity over 15–30 s, static terrain and buildings, constant weather during an event and a local flat-earth frame. Threat weights, level thresholds and several tracking parameters remain assumptions until they are calibrated or agreed.
 7. **No official restricted-zone data.** No open, licensed drone no-fly-zone dataset is currently available for the Netherlands; a 3 km buffer around the runway is used as a stated modelling assumption.
 8. **Limited reference data for the incident scenario.** The ADS-B archive comes from a volunteer network with possible low-altitude gaps, and the public incident timeline is incomplete, so the scenario replay can only show qualitative agreement.
