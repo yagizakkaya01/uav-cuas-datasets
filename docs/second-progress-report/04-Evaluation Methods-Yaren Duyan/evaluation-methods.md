@@ -21,9 +21,11 @@ The project is carried out over two courses. ESC 491 covers research, data colle
 | Course | Evaluation-related work |
 |---|---|
 | ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [2]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
-| ESC 492 (planned) | Implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
+| ESC 492 (planned) | Adaptation of the geospatial model to Gazebo; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
 
 **Table 4.1.1.** Scope of the evaluation work in ESC 491 and ESC 492.
+
+Table 4.1.1 divides the evaluation-related work of the project between the two courses. The first row lists the work completed in ESC 491: the research of evaluation methods and tools, the specification of the analytical models, the download and verification of the Eindhoven geospatial datasets, the 3D geospatial proof of concept with its preliminary technical validation, the preliminary tests of ROS 2, Rosbridge, Gazebo and PX4, and the definition of metrics and acceptance criteria. The second row lists the work planned for ESC 492, which begins with the adaptation of the geospatial model to Gazebo and continues with the implementation and coding of the system modules, the calibration of the model parameters, the module-level, desk integration and live system tests, the simulation and emulation tests, and the final performance evaluation against the acceptance criteria. ESC 491 thus establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. This division is applied throughout the chapter: each section distinguishes the work that has been completed from the work that is planned, and results are reported only for the activities listed in the first row.
 
 | Method | Section | Main purpose |
 |---|---|---|
@@ -33,6 +35,8 @@ The project is carried out over two courses. ESC 491 covers research, data colle
 | Emulator-based evaluation | 4.5 | Repeatable desk tests of the real software with recorded or generated inputs |
 
 **Table 4.1.2.** Evaluation methods and where they are described.
+
+Table 4.1.2 gives an overview of the four evaluation methods used in this project and serves as a guide to the remainder of the chapter. For each method, the table states the section in which it is described and its main purpose. The physical test bed (Section 4.2) provides measured hardware behaviour by evaluating the hardware and the integrated system with a mock drone on campus, while computer simulation (Section 4.3) provides a controlled digital environment in which the decision layers of the system are evaluated in a model of the Eindhoven pilot region built from real data. The analytical models (Section 4.4) are verified and subjected to sensitivity analysis without hardware to check the model assumptions, and emulator-based evaluation (Section 4.5) allows the real software to be tested repeatably at the desk with recorded or generated inputs. The four methods are therefore complementary rather than interchangeable: each covers aspects of the system that the others cannot evaluate on their own. The metrics and acceptance criteria that connect these methods to the individual modules of the system are given in Table 4.6.1.
 
 ## 4.2 Physical Test Bed
 
@@ -53,6 +57,8 @@ The test bed will consist of a fixed Hikvision PoE IP camera mounted on a tripod
 | Test area | Approximately 15 m × 17 m |
 
 **Table 4.2.1.** Test bed configuration.
+
+Table 4.2.1 lists the components of the physical test bed together with their specification or purpose. The sensing hardware consists of a Hikvision DS-2CD1643G2-LIZSU IP camera, which provides a 2560 × 1440 video stream at 20 FPS from a fixed tripod, and an ESP32-based 2.4 GHz Wi-Fi receiver. The target is a mock drone carrying an ESP32 transmitter, so that both the visual and the wireless detection paths can be exercised with the same object. A laptop serves as the processing unit and runs the system software. The test area of approximately 15 m × 17 m defines the spatial scale of all physical measurements, which will therefore be reported at campus scale and not as measurements at Eindhoven. This configuration determines the conditions under which the tests described in Section 4.2.2 will be carried out in ESC 492, and the camera frame rate is directly relevant to the processing-rate criterion of at least 10 FPS given in Section 4.2.4.
 
 ### 4.2.2 Evaluation Procedure
 
@@ -81,7 +87,7 @@ Tracking error, wireless confirmation performance, and false alarm rates will be
 
 ## 4.3 Computer Simulation
 
-Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [3] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. Its use for the evaluation of the system is planned for ESC 492 (Section 4.3.4). The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [4].
+Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [3] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. During ESC 492, the existing geospatial model will be adapted to Gazebo to enable physics-based simulation. The Gazebo-based environment will replace Three.js as the primary simulation platform, and the resulting Gazebo-based 3D map, including screenshots of the implemented environment, will be presented in the Final Report together with the evaluation results (Section 4.3.4). The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [4].
 
 ### 4.3.1 Geospatial Data and Environment
 
@@ -99,6 +105,8 @@ The area of interest (AOI) is defined in the project configuration as 152,761–
 
 **Table 4.3.1.** Size of the 3D model components (from the model files and the V7 terrain report).
 
+Table 4.3.1 summarises the size of each component of the 3D model in terms of vertices, triangles and resolution. The terrain rows show how the terrain developed over the model versions: V4 covered only the AOI on a 10 m grid, V5–V6 extended the geographical coverage to the larger window at the same resolution, and V7 increased the terrain detail within that window by replacing the regular grid with a mesh derived from 1 m cells with a maximum vertical error of 0.25 m, which raised the number of triangles to 588,906. This higher triangle count reflects the finer representation and should not be interpreted as a measured improvement in rendering performance. The building model, consisting of 3,443 LoD1.2-style prisms, was not changed between V4 and V7. The surface layers added in V7 are raster images and therefore have no vertices or triangles; they consist of four layers of 3,896 × 2,824 pixels at 1.25 m per pixel. The table thus documents the scale and level of detail of the model on which the preliminary technical validation of ESC 491 was performed.
+
 #### Real datasets, sources, resolutions and purposes
 
 Only real, openly licensed datasets were used. They were downloaded with reproducible Python scripts in the project repository on 8 November 2026. Table 4.3.2 summarises the datasets, including those that were downloaded for the decision engine but are not part of the 3D model.
@@ -113,6 +121,8 @@ Only real, openly licensed datasets were used. They were downloaded with reprodu
 | ADS-B archive (adsb.lol) [11]; KNMI hourly weather | adsb.lol (ODbL); KNMI | Aircraft traces; station observations | – | Incident scenario context (Sections 4.3.4, 4.5) | No |
 
 **Table 4.3.2.** Summary of the datasets.
+
+Table 4.3.2 lists all datasets used for the geospatial model and the decision engine, together with their provider and licence, resolution or content, coordinate reference system, purpose, and whether they appear in the 3D model. The AHN DTM, 3DBAG and OpenStreetMap form the basis of the model: the DTM supplies the terrain mesh, 3DBAG the building prisms (the 3,443 buildings of at least 2 m in height), and OpenStreetMap the land use, water, roads, runway, taxiways and aprons. The AHN DSM, ESA WorldCover 2021, the adsb.lol ADS-B archive and the KNMI weather observations are not part of the 3D model. They are retained for the decision engine and for the evaluation in ESC 492, for example for line-of-sight obstruction, a tree-cover check and the reconstruction of the incident scenario. All datasets are real and openly licensed and were downloaded with reproducible scripts, so the model can be rebuilt and checked independently. Because the datasets are delivered in different coordinate reference systems (EPSG:28992 and EPSG:4326), a common reference frame is required, which is described in the following subsection.
 
 #### Coordinate reference system
 
@@ -143,7 +153,7 @@ flowchart LR
         C1["Terrain (GLB)"]
         C2["Buildings (OBJ)"]
         C3["Surface layers (PNG)"]
-        C4["Gazebo world (SDF, optional)"]
+        C4["Gazebo world (SDF, planned for ESC 492)"]
     end
     subgraph S4["4. Proof of concept and verification"]
         D1["Three.js 3D view"]
@@ -159,7 +169,7 @@ flowchart LR
     A1 & A2 & A3 -. "world builder (10 m terrain)" .-> C4
 ```
 
-**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path is the optional Gazebo world builder.
+**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be developed further for the planned Gazebo environment in ESC 492.
 
 #### Downloading and preparing the datasets
 
@@ -198,9 +208,11 @@ OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Tab
 
 **Table 4.3.3.** Surface layers derived from OpenStreetMap.
 
+Table 4.3.3 describes the four surface layers rasterised from OpenStreetMap at 1.25 m per pixel. For each layer, it gives the OpenStreetMap source, the number of features, the share of the model area and the rule used to give line features a width. Land use and vegetation form the largest layer, covering 54.62 % of the model area, whereas water, roads and paths, and the runway, taxiways and aprons cover 1.72 %, 6.26 % and 3.43 % respectively. The width rules show how missing width information in OpenStreetMap was handled: road widths are taken from the width tag where available, otherwise from the number of lanes multiplied by 3.5 m, and otherwise from a symbolic width per road class. The runway uses its OpenStreetMap width tag of 45 m, while the taxiways are given a symbolic width of 23 m. These layers make the airfield and its surroundings recognisable in the model, but the symbolic widths are a visual approximation and not measured dimensions, as explained below.
+
 The symbolic taxiway width of 23 m equals the ICAO Annex 14 taxiway width for code letter E aircraft [19]. It makes the taxiways visible at a realistic scale but is not the measured paved width at EHEH.
 
-#### Differences between the first and the final 3D model
+#### Differences between the earlier and current 3D proof of concept
 
 V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 December 2026) was the first committed version and covered only the AOI; V5 added the extended terrain window; V6 (7 December 2026) added a static status panel. Table 4.3.4 compares V6 with the current proof of concept, V7, and Figures 4.3.2 and 4.3.3 show both versions.
 
@@ -218,6 +230,8 @@ V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 Dec
 | Terrain file format | OBJ | GLB |
 
 **Table 4.3.4.** Comparison of the V6 and V7 3D models.
+
+Table 4.3.4 demonstrates the improvements achieved during the transition from V6 to V7. The initial 10 m terrain grid was replaced by an error-bounded mesh generated from 1 m terrain cells. V7 also introduced geographic surface layers, separate roof and wall colours, dynamic lighting, enhanced camera controls and a more informative system dashboard. The building geometry remained unchanged. Rendering was redesigned to update the scene only when necessary, although GPU performance has not yet been measured. The reduction in terrain RMSE from 0.347 m to 0.076 m corresponds to approximately 78.1% relative to V6. These results demonstrate improved agreement with the source terrain data, not the performance of a completed physics-based simulator. Figures 4.3.2 and 4.3.3 document this preliminary development; the Gazebo-based 3D map will be presented in the Final Report.
 
 ![Initial Eindhoven 3D Environment V6](./eindhoven_3d_initial.png)
 
@@ -244,6 +258,8 @@ V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 Dec
 
 **Table 4.3.5.** Technical problems encountered and solutions applied.
 
+Table 4.3.5 lists the main technical problems encountered during the development of the geospatial model, each paired with the solution applied. Several problems concerned data processing: an implicit nodata value caused the AHN tiles to be written as an all-zero mosaic, gaps in the DTM under buildings and water required interpolation with a saved fill mask, and OpenStreetMap contains no taxiway widths. Others concerned geometry and rendering: absolute RD coordinates were too large for single-precision rendering and were replaced by a local frame, buildings at the edge of the AOI lay outside the terrain until the DTM window was extended, and the 10 m terrain was too coarse, which led to the error-bounded V7 mesh. The remaining problems related to software behaviour and the development environment, such as a missing model file being parsed silently as an empty model, static status labels that looked like live values, slow cursor picking and blocked geodata services. The table is included because several of these solutions directly affect the accuracy and reliability of the model, for example the terrain errors reported in Table 4.3.11. It also explains design decisions in the dashboard and the data pipeline, and it identifies one open issue, the taxiway widths, for which official BGT data is proposed for ESC 492.
+
 ### 4.3.3 Simulation Platform and System Integration
 
 #### Work carried out with Gazebo
@@ -260,16 +276,18 @@ The Three.js application, served with Vite [21], loads the model files of Sectio
 |---|---|---|
 | Purpose | Physics-based robot and sensor simulation | Interactive 3D visualisation in a browser |
 | Physics (gravity, collision, dynamics) | Yes | No |
-| PX4 / ROS 2 integration | Native | Through a WebSocket bridge (Rosbridge) |
+| PX4 / ROS 2 integration | Supported through appropriate PX4 and ROS 2 interfaces | Through a WebSocket bridge (Rosbridge) |
 | Deployment | Linux or WSL2 installation | Any modern browser |
 | GIS functions (layers, coordinates, legends) | Limited | Implemented in the proof of concept |
-| Role in this project | Optional path for flight simulation in ESC 492 | 3D view of the pilot region (proof of concept) |
+| Role in this project | Primary physics-based simulation platform planned for ESC 492 | Preliminary 3D visualisation and proof of concept in ESC 491 |
 
 **Table 4.3.6.** Comparison of the investigated platforms.
 
-#### Technical reasons for choosing Three.js
+As shown in Table 4.3.6, Three.js and Gazebo serve different purposes within the project. Three.js provides a lightweight browser-based environment for geographic visualisation and interactive map features. Its lack of a built-in physics engine, however, limits its suitability for realistic flight simulation. Gazebo supports gravity, collision detection, physical dynamics and simulated sensors, with integration capabilities for PX4 and ROS 2. These capabilities motivate its selection as the primary simulation platform for the next semester. The existing Three.js prototype remains evidence of the preparatory work completed in ESC 491. The resulting Gazebo-based 3D map and screenshots will be presented in the Final Report.
 
-Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. Gazebo with PX4 software-in-the-loop (SITL) remains the intended path in ESC 492 if simulated flight dynamics or simulated camera images are needed.
+#### Technical reasons for using Three.js and planned transition to Gazebo
+
+Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. However, Three.js does not include a built-in physics engine. During ESC 492, the existing geospatial assets will be adapted to Gazebo Harmonic [20], which will replace Three.js as the primary simulation platform. This transition concerns the terrain, building geometry and geographic representation rather than a direct transfer of the browser application. Physics-based simulation and the planned PX4 and ROS 2 integration will be evaluated in the next semester. The resulting Gazebo-based 3D map and its screenshots will be included in the Final Report.
 
 #### Status of PX4, ROS 2 and Rosbridge
 
@@ -285,6 +303,8 @@ The preliminary environment tests are listed in Table 4.3.7. The Gazebo physics 
 | Rosbridge | Rosbridge 2.7.1 [24], [25] WebSocket to a browser test page | Messages received and displayed | Connection to the 3D view; display latency |
 
 **Table 4.3.7.** Preliminary simulation and middleware tests (7 December 2026).
+
+Table 4.3.7 summarises the preliminary tests of the simulation and middleware tools carried out on 7 December 2026. For each item, it states what was carried out in ESC 491, the result obtained and the work planned for ESC 492. The Gazebo physics test passed in an empty world with a mean real-time factor of 0.9995 at a 1 ms step, and ROS 2 delivered messages on a test topic at a mean rate of 1.000 Hz. Rosbridge transmitted messages to a browser test page, where they were received and displayed, and the PX4 installation was verified. These tests establish the status of individual tools rather than an integrated simulation: the Gazebo Eindhoven world has been tested only on format-identical test files, and PX4 has not been run, so neither PX4–ROS 2 communication nor PX4 with Gazebo has been validated. In particular, the empty-world Gazebo test and the PX4 installation check do not demonstrate that the Eindhoven environment and PX4 operate together. That integration remains planned for ESC 492, and the table therefore marks its starting point.
 
 #### System Dashboard and verification tests
 
@@ -302,15 +322,17 @@ The System Dashboard of V7 shows the integration status in three groups, so that
 
 **Table 4.3.8.** Software verification tests of the V7 proof of concept (9 December 2026).
 
+Table 4.3.8 lists the automated software verification tests carried out on the V7 proof of concept on 9 December 2026, together with their results. The tests cover model loading, where the loaded triangle counts were confirmed to equal those in the files, and the handling of a missing model file, for which an explicit error is shown while the remaining model is still displayed. They also cover layer visibility and opacity, map orientation and cursor read-out, the sun position and shadows, and the panel layout at two screen resolutions. All tests passed and no console errors were recorded. Because the tests were run in a headless browser with software rendering, they verify correctness and not rendering performance on GPU hardware, which remains to be measured in ESC 492. The table shows that the model is loaded and displayed correctly, which is a precondition for using it as the display and scenario space in the evaluation of the system.
+
 #### Completed and outstanding integrations
 
-**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** a WebSocket client in the 3D view subscribing to the system topics `/tracks`, `/threat`, `/risk_grid` and `/route` (Section 3); display of system outputs on the map; the Eindhoven world in Gazebo; and PX4 SITL with ROS 2 if simulated flights are needed.
+**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** adaptation of the existing geospatial assets to Gazebo; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3). The Gazebo-based 3D map will be documented in the Final Report.
 
 ### 4.3.4 Simulation-Based Evaluation Methodology
 
 #### Use of the geographic environment in system evaluation
 
-In ESC 492 the model will serve three purposes: (1) as the input of the analytical models for line of sight, detection range and risk (Section 4.4), with the AHN DSM added for obstruction because 3DBAG contains no trees; (2) as the scenario space for simulated drone tracks, so that each simulated position has a known terrain height, land-cover class and distance to the runway; and (3) as the display on which the tracks, threat levels, risk grid and routes produced by the system are shown for evaluation.
+In ESC 492 the geospatial model, adapted to Gazebo for physics-based simulation, will serve three purposes: (1) as the input of the analytical models for line of sight, detection range and risk (Section 4.4), with the AHN DSM added for obstruction because 3DBAG contains no trees; (2) as the scenario space for simulated drone tracks, so that each simulated position has a known terrain height, land-cover class and distance to the runway; and (3) as the display on which the tracks, threat levels, risk grid and routes produced by the system are shown for evaluation.
 
 #### Geospatial model validation methods
 
@@ -326,6 +348,8 @@ The model was validated against its reference data before being used for system 
 | Live display test | System topics shown in the 3D view through Rosbridge | Correct display; message rate; display latency |
 
 **Table 4.3.9.** Simulation tests planned for ESC 492.
+
+Table 4.3.9 describes the four simulation tests planned for ESC 492, giving a description and the expected outputs of each. The Monte Carlo whole-chain test will generate 1,000 synthetic drone tracks over the Eindhoven grid with random entry direction, speed and altitude, and will measure the warning time, the share of tracks rated "high" before the approach corridor, false alarms and latency. The scenario replay will reconstruct the evening of 22 November 2025, when drone sightings closed EHEH, and compare the action recommended by the system with the real closure. The line-of-sight check will compute the area visible from a candidate sensor position on the AHN DSM grid; these results will be computed locally only. The live display test will verify that system topics are shown correctly in the 3D view through Rosbridge and will measure the message rate and display latency. Together, these tests move the evaluation from the geometric validation of the model in ESC 491 to the evaluation of the decision layers of the system, and their outputs correspond to the system-level and integration metrics in Table 4.3.10.
 
 #### Repeatability and comparison with reference data
 
@@ -354,6 +378,8 @@ Physical results (Section 4.2) and simulation results will be reported in separa
 
 **Table 4.3.10.** Metrics for the computer simulation.
 
+Table 4.3.10 groups the metrics of the computer simulation into six categories and shows, for each, whether it was measured in ESC 491 or will be measured in ESC 492. The geospatial accuracy and visualisation correctness metrics, such as the terrain error against AHN, the consistency with 3DBAG and the sun position, have already been measured; the terrain results are given in Table 4.3.11. The interaction metrics, such as the cursor-pick time, were measured in software rendering only, whereas the frame rate on GPU hardware remains to be measured in ESC 492. The system-level metrics, namely the warning time, the share of tracks rated "high" in time, the false alarm rate and the latency, will be obtained from the Monte Carlo and scenario replay tests of Table 4.3.9. In the integration category, the message rate has been measured on a test topic, while the display latency from ROS 2 through Rosbridge to the 3D view will be measured in ESC 492. The table therefore makes the boundary between the preliminary validation of the model and the evaluation of the system explicit.
+
 #### Tests performed and measured results
 
 | Measure | V6 (10 m grid) | V7 |
@@ -366,7 +392,9 @@ Physical results (Section 4.2) and simulation results will be reported in separa
 
 **Table 4.3.11.** Terrain accuracy of V6 and V7 against the AHN DTM (1 m cells with real AHN values).
 
-The 3DBAG comparison mainly shows that the buildings remain consistent with the new terrain, since the 3DBAG ground level is defined per building and is not an independent terrain measurement. Further results of the preliminary technical validation are:
+Table 4.3.11 compares the terrain accuracy of V6 and V7 against the AHN DTM, using all 1 m cells with real AHN values, and against the ground level of the 3,472 3DBAG footprints. For each version, the table reports the mean error, the root mean square error (RMSE), the 95th-percentile absolute error and the maximum absolute error. The mean error remains close to zero in both versions. Compared with V6, V7 reduces the RMSE from 0.347 m to 0.076 m (approximately 78.1%), the 95th-percentile absolute error from 0.615 m to 0.155 m (74.8%) and the maximum absolute error from 7.496 m to 0.250 m (96.7%); the last value is consistent with the maximum vertical error of 0.25 m used to build the V7 mesh. These comparisons indicate improved agreement with the AHN reference data and provide the quantitative basis for the geospatial accuracy metric of Table 4.3.10; they do not establish independent real-world surveying accuracy or Gazebo simulation performance.
+
+The RMSE against the 3DBAG ground level decreased from 0.441 m to 0.424 m, a reduction of approximately 3.9%. Although smaller than the improvements against AHN, this reduction indicates that consistency between the buildings and terrain was maintained; the 3DBAG ground level is defined per building and is not an independent terrain measurement. Overall, these measured results of the ESC 491 validation provide a preliminary geometric baseline for the planned Gazebo environment, rather than evidence of its physics-based performance. Further results of the preliminary technical validation are:
 
 - **Layer alignment:** OpenStreetMap layers cover 2.61 % of 3DBAG building pixels at zero shift and 3.35–3.70 % when shifted by 5 m in any direction; no building pixels fall on OpenStreetMap water.
 - **Coordinate conversion:** at most 0.3 m difference from pyproj at the AOI corners and centre.
@@ -381,7 +409,7 @@ The model is a visualisation without flight dynamics, sensor or radio-propagatio
 
 #### Work planned for ESC 492
 
-The following simulation work is planned for ESC 492: the connection of the 3D view to the system topics, the Monte Carlo and scenario-replay tests, the line-of-sight analysis, the Eindhoven world in Gazebo, PX4 SITL with ROS 2 if needed, and a frame-rate measurement on GPU hardware.
+The primary simulation task for ESC 492 is the adaptation of the existing geospatial assets to Gazebo and the verification of the resulting physics-based environment. The planned Monte Carlo and scenario-replay tests, analytical evaluation, system-topic integration and GPU rendering measurements remain part of the next-semester evaluation plan. Simulation and integration evaluations will follow the transition, with results reported separately from the preliminary Three.js tests. The Gazebo-based 3D map, screenshots and available evaluation results will be presented in the Final Report. The preliminary Three.js results reported here will remain the baseline for documenting the development process.
 
 #### Future improvements
 
@@ -409,6 +437,8 @@ The decision chain consists of a world model (M0) and seven processing sub-model
 | M7 Decision rules | Rule table with a retrieval-augmented explanation citing document and page [39] | Threat level, doctrine corpus | Every rule tested; citation correctness |
 
 **Table 4.4.1.** Analytical models and their planned evaluation.
+
+Table 4.4.1 lists the world model (M0) and the processing sub-models (M1–M7) of the decision chain, giving for each the analytical model, its inputs and the planned method of evaluation. M0 is a raster stack on a 10 m grid that combines terrain, surface, building, tree and zone information from AHN, 3DBAG, WorldCover and OpenStreetMap. The detection and positioning models (M1 and M2) describe line of sight, camera detection, RF detection and tracking; their parameters, such as the detection range and the path-loss exponent, will be measured or calibrated on the physical test bed. Trajectory prediction, threat assessment, the risk field and route planning (M3–M6) will be verified with test cases and recorded tracks, and threat assessment will additionally be compared with an airport drone-risk framework. The decision rules (M7) will be tested rule by rule, including the correctness of the document and page citations. The table therefore shows that each sub-model has a defined verification method and that the analytical evaluation is linked to both the physical test bed and the computer simulation. The models were specified in ESC 491; their implementation and verification are planned for ESC 492.
 
 ### 4.4.2 Verification with Known-Answer Test Cases
 
@@ -447,10 +477,12 @@ The system components exchange data only through defined ROS 2 messages (Section
 | Messages between components (`/detections`, `/wifi_rssi`, `/tracks`, `/threat`, `/risk_grid`, `/route`, `/recommendation`) | Recording and replay with rosbag2 [40] | Each component with fixed inputs; processing time per component |
 | Drone tracks at Eindhoven | Scenario player with realistic kinematics; adapter that maps campus tracks with s = 100 and k = 10 | Threat assessment, risk field and routing on Eindhoven data |
 | Air traffic | Replay of the adsb.lol ADS-B archive [11] for 22 and 15 November 2025 | Approach corridor; incident scenario |
-| Drone flight controller (optional) | PX4 SITL [22], [41] | Flights with realistic dynamics and known ground-truth state |
+| Drone flight controller (planned) | PX4 SITL [22], [41] | Flights with realistic dynamics and known ground-truth state |
 | Operator display | Rosbridge WebSocket to the browser [24] | Display of `/tracks`, `/threat`, `/risk_grid` and `/route`; display latency |
 
 **Table 4.5.1.** Emulated inputs and tools.
+
+Table 4.5.1 lists each live input of the system, the source that will emulate it and the components that the emulated input will be used to evaluate. Sensor inputs are replaced by recordings: the IP camera stream by recorded video, and the ESP32 Wi-Fi observations by replayed Wi-Fi logs that include a baseline of the normal Wi-Fi background of the test area. Messages between components are recorded and replayed with rosbag2, so that each component can be tested with fixed inputs and its processing time can be measured. Drone tracks at Eindhoven are produced by a scenario player, which can also map campus tracks onto the Eindhoven model, and air traffic is replayed from the adsb.lol ADS-B archive for 22 and 15 November 2025. PX4 SITL is planned to provide flights with realistic dynamics, and the operator display is connected through a Rosbridge WebSocket. Because every emulated source publishes the same messages as the live input it replaces, the real software can be tested repeatably at the desk, and differences between runs can be attributed to changes in the modules.
 
 ### 4.5.2 Procedure
 
@@ -500,6 +532,8 @@ Table 4.6.1 links the evaluation methods of Sections 4.2–4.5 with the metrics 
 
 **Table 4.6.1.** Evaluation metrics and acceptance criteria per module. TB = physical test bed (4.2), CS = computer simulation (4.3), AM = analytical models (4.4), EM = emulator-based evaluation (4.5).
 
+Table 4.6.1 links each module of the system to its evaluation methods, metrics, required data, acceptance criterion and the source of that criterion. The abbreviations in the method column refer to the four methods described in Sections 4.2–4.5. For several modules, the criteria are taken directly from the First Progress Report: visual detection must reach mAP@0.5 ≥ 0.70 at a rate of at least 10 FPS, the threat map must be updated within 2 s, explanations must be generated within 15 s, and the dashboard must load within 5 s. For tracking, positioning, wireless confirmation and the false alarm rate, the thresholds are marked "To be agreed", because they depend on calibration or have not yet been agreed with the supervisors; no values are assumed for them. Other modules, such as threat assessment, safe routing and the knowledge base, are assessed with qualitative criteria, for example that every rule produces the expected level or that every recommendation includes a verifiable document and page reference. Most modules are evaluated with more than one method, so that a result obtained with one method can be checked against another. The table thus brings together the methods of this chapter and defines how each module will be judged in ESC 492.
+
 **Reporting rules.** Every result will state the method, data, date and number of trials. Physical measurements will be reported at campus scale, and results on the Eindhoven model will be labelled as simulation or emulation results. A criterion is considered met only on the basis of a measured value. The open thresholds will be agreed with the supervisors before formal testing (Section 4.1); the positioning threshold can only be set after the RSSI calibration.
 
 ## 4.7 Evaluation Limitations
@@ -510,7 +544,7 @@ The evaluation approach has the following limitations, which will be stated next
 2. **Cooperative mock drone.** RSSI ranging relies on the ESP32 transmitter carried by the mock drone. A hostile drone does not carry this transmitter and may not transmit at all, so the positioning results do not transfer to real threats; a real system would require a second camera or a ranging sensor such as radar.
 3. **Single camera and single target.** Swarms, occlusion by other objects and multi-target tracking are not evaluated.
 4. **Training data mismatch.** Public drone and bird datasets mostly show large, clear objects, whereas the mock drone in the test area is small and seen against buildings, so results on public test sets may differ from results on the team's recordings.
-5. **Simulation without physics.** The 3D model visualises real geodata but does not simulate flight dynamics, sensors or radio propagation (Section 4.3).
+5. **Limitations of the preliminary visualisation platform.** The Three.js model developed in ESC 491 visualises real geospatial data but does not provide a built-in physics engine. The geospatial assets will therefore be adapted to Gazebo in ESC 492 for physics-based simulation. The resulting Gazebo-based 3D map and its screenshots will be included in the Final Report. Radio propagation is not assumed to be provided by Gazebo itself, and the integrated simulation has not yet been validated (Section 4.3).
 6. **Model assumptions.** The analytical models assume constant velocity over 15–30 s, static terrain and buildings, constant weather during an event and a local flat-earth frame. Threat weights, level thresholds and several tracking parameters remain assumptions until they are calibrated or agreed.
 7. **No official restricted-zone data.** No open, licensed drone no-fly-zone dataset is currently available for the Netherlands; a 3 km buffer around the runway is used as a stated modelling assumption.
 8. **Limited reference data for the incident scenario.** The ADS-B archive comes from a volunteer network with possible low-altitude gaps, and the public incident timeline is incomplete, so the scenario replay can only show qualitative agreement.
