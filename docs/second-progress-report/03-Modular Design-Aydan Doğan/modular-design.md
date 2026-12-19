@@ -10,6 +10,8 @@ Figure 3.1 shows the components, the team member responsible for each and the me
 
 **Figure 3.1.** System component diagram.
 
+The camera and Wi-Fi components send their outputs to the fusion and threat assessment component. This component sends tracks to the risk grid and routing component, threat-level changes to the knowledge base, and both to the decision support and C2 interface. The C2 interface collects the risk grid, the safe route and the cited recommendation, and it is the only component the operator uses.
+
 ## 3.2 Visual detection and tracking component
 
 This component finds the mock drone in each camera frame and gives it an ID that stays the same from frame to frame. It has four runtime modules and one offline module (Figure 3.2, Table 3.1). The runtime modules run inside one ROS 2 node, because sending full-resolution frames between separate nodes 20 times per second would add copying and delay. Inside the node, each module is a separate class with one input and one output.
@@ -17,6 +19,8 @@ This component finds the mock drone in each camera frame and gives it an ID that
 ![Figure 3.2 – Modules of the visual detection and tracking component](./module-diagram.png)
 
 **Figure 3.2.** Modules of the visual detection and tracking component.
+
+A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the TensorRT engine, shown by the dashed arrow.
 
 **Table 3.1.** Modules, inputs and outputs.
 
@@ -27,6 +31,8 @@ This component finds the mock drone in each camera frame and gives it an ID that
 | Tracker | Drone boxes and capture time | The same boxes with a persistent track ID | Matching algorithm (ByteTrack [4]) and its thresholds |
 | Publisher | Tracked boxes | Message on `/detections` (Table 3.2) | Message transport (ROS 2) |
 | Model build (offline) | Labelled drone and bird images | TensorRT engine file | Training data and export settings |
+
+Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
 The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it.
 
@@ -43,6 +49,8 @@ The tracker gives each drone an ID in image coordinates. The fusion and threat a
 | `detections[].bbox` | cx, cy, w, h in pixels | Box in full-frame image coordinates |
 | `detections[].score` | 0–1 | Detector confidence |
 
+The message carries only image coordinates and the capture time, not a position. The capture time allows the fusion component to match each detection with the RSSI measurement taken at the same moment.
+
 ## 3.3 Justification
 
 The division follows the information-hiding principle [5]: each module hides one design decision that is likely to change, so a change stays inside one module as long as the module's input and output stay the same. Table 3.3 lists the changes that are expected in this project.
@@ -58,6 +66,8 @@ The division follows the information-hiding principle [5]: each module hides one
 | Another tracker (e.g. BoT-SORT [6]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
 | GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
 | Recorded video instead of the camera | Desk testing before the camera is available, and repeatable evaluation | Frame source input | All other modules |
+
+In every row of Table 3.3 only one module changes, and no change reaches the fusion component, because the detection message in Table 3.2 stays the same.
 
 The division also lets each module be tested on its own, which is the module-level testing stage in Section 4: decoding time per frame for the frame source, inference time and mAP@0.5 for the detector, and track breaks and ID switches for the tracker. Because the frame source accepts recorded video, these tests can be repeated on the same recordings for every change in Table 3.3.
 
