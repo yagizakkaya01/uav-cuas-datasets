@@ -22,7 +22,6 @@ This component finds the mock drone in each camera frame and gives it an ID that
 
 A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the TensorRT engine, shown by the dashed arrow.
 
-**Table 3.1.** Modules, inputs and outputs.
 
 | Module | Input | Output | Design decision it hides |
 |---|---|---|---|
@@ -32,6 +31,8 @@ A frame passes through the four runtime modules in order, and only the publisher
 | Publisher | Tracked boxes | Message on `/detections` (Table 3.2) | Message transport (ROS 2) |
 | Model build (offline) | Labelled drone and bird images | TensorRT engine file | Training data and export settings |
 
+**Table 3.1.** Modules, inputs and outputs.
+
 Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
 The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it.
@@ -40,7 +41,6 @@ The detector also separates the model from the program that runs it. The model i
 
 The tracker gives each drone an ID in image coordinates. The fusion and threat assessment component keeps its own track IDs and compares them with the IDs it receives from this component, for example to recognise false detections. In the first report this component also estimated the drone's ground position; this step has moved to the fusion component, which combines the camera detections with the range obtained from the ESP32 RSSI. Table 3.2 gives the message between the two components.
 
-**Table 3.2.** Detection message (`/detections`), one per frame.
 
 | Field | Type or unit | Meaning |
 |---|---|---|
@@ -49,13 +49,14 @@ The tracker gives each drone an ID in image coordinates. The fusion and threat a
 | `detections[].bbox` | cx, cy, w, h in pixels | Box in full-frame image coordinates |
 | `detections[].score` | 0–1 | Detector confidence |
 
+**Table 3.2.** Detection message (`/detections`), one per frame.
+
 The message carries only image coordinates and the capture time, not a position. The capture time allows the fusion component to match each detection with the RSSI measurement taken at the same moment.
 
 ## 3.3 Justification
 
 The division follows the information-hiding principle [5]: each module hides one design decision that is likely to change, so a change stays inside one module as long as the module's input and output stay the same. Table 3.3 lists the changes that are expected in this project.
 
-**Table 3.3.** Expected changes and the modules they affect.
 
 | Change | Why it may happen | Module that changes | Modules that do not change |
 |---|---|---|---|
@@ -66,6 +67,8 @@ The division follows the information-hiding principle [5]: each module hides one
 | Another tracker (e.g. BoT-SORT [6]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
 | GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
 | Recorded video instead of the camera | Desk testing before the camera is available, and repeatable evaluation | Frame source input | All other modules |
+
+**Table 3.3.** Expected changes and the modules they affect.
 
 In every row of Table 3.3 only one module changes, and no change reaches the fusion component, because the detection message in Table 3.2 stays the same.
 
