@@ -1,0 +1,8 @@
+# Large raw downloads stay local; run the scripts to get them.
+data/*
+# Small snapshots that are committed on purpose:
+!data/knmi_370_hourly_2025-11-22_17-24_snapshot.csv
+!data/ourairports_EHEH_runways.csv
+!data/openaip_eindhoven_airspace_2026-11-24.csv
+__pycache__/
+*.pyc
