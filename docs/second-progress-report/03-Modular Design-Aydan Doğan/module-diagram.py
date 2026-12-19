@@ -9,7 +9,7 @@ BLUE = ("#dce9f5", "#2f6aa3")
 PURPLE = ("#efe1f3", "#8a4ea0")
 EXT = ("#eeeeee", "#555b66")
 
-W, H = 1700, 620
+W, H = 1960, 500
 BH = 92
 out = []
 add = out.append
@@ -48,40 +48,36 @@ def label(x, y, t, anchor="middle"):
         f'font-family="DejaVu Sans Mono, monospace" fill="{INK}">{esc(t)}</text>')
 
 
-Y0, Y1, Y2 = 30, 230, 450
-BW = 230
-GAP = 100
-xs = [40 + BW/2 + i*(BW+GAP) for i in range(5)]   # 5 runtime modules
+Y1, Y2 = 90, 340
+BW = 210
+xs = [105, 418, 756, 1094, 1432, 1820]      # camera, 4 modules, fusion
 
 # Component boundary (runtime modules only)
-add(f'<rect x="{xs[0] - BW/2 - 22}" y="{Y1 - 55}" width="{xs[4] - xs[0] + BW + 44}" '
-    f'height="{BH + 80}" rx="18" fill="none" stroke="{GREY}" stroke-width="1.6" '
+add(f'<rect x="{xs[1] - BW/2 - 25}" y="{Y1 - 55}" width="{xs[4] - xs[1] + BW + 50}" '
+    f'height="{BH + 85}" rx="18" fill="none" stroke="{GREY}" stroke-width="1.6" '
     f'stroke-dasharray="9 7"/>')
-add(f'<text x="{xs[1] - BW/2}" y="{Y1 - 22}" font-size="18" fill="{GREY}">'
+add(f'<text x="{xs[1] - BW/2 - 5}" y="{Y1 - 22}" font-size="18" fill="{GREY}">'
     f'Visual detection and tracking: runtime (one ROS 2 node, planned)</text>')
 
-cam = box(xs[0], Y0, BW, "IP camera", col=EXT)
-src = box(xs[0], Y1, BW, "Frame source", "decode, timestamp")
-mot = box(xs[1], Y1, BW, "Motion filter", "frame differencing")
+cam = box(xs[0], Y1, 150, "IP camera", col=EXT)
+src = box(xs[1], Y1, BW, "Frame source", "decode, timestamp")
 det = box(xs[2], Y1, BW, "Detector", "YOLO on TensorRT")
 trk = box(xs[3], Y1, BW, "Tracker", "ByteTrack")
 pub = box(xs[4], Y1, BW, "Publisher", "ROS 2 message")
-fus = box(xs[4], Y2, BW, "Fusion and threat\nassessment", col=EXT)
+fus = box(xs[5], Y1, 210, "Fusion and threat\nassessment", col=EXT)
+
 dat = box(xs[1], Y2, BW, "Labelled drone\nand bird images", col=EXT)
 bld = box(xs[2], Y2, BW, "Model build", "train, export (offline)", col=PURPLE)
 
-line([(cam["cx"], cam["b"]), (src["cx"], src["t"])])
-label(cam["cx"] + 12, (cam["b"] + src["t"]) / 2 - 10, "RTSP", "start")
-for a, b, t in [(src, mot, "frame"), (mot, det, "regions"), (det, trk, "boxes"),
-                (trk, pub, "tracks")]:
+for a, b, t in [(cam, src, "RTSP"), (src, det, "frame"), (det, trk, "boxes"),
+                (trk, pub, "tracks"), (pub, fus, "")]:
     line([(a["r"], a["cy"]), (b["l"], b["cy"])])
     label((a["r"] + b["l"]) / 2, a["cy"] - 12, t)
-line([(pub["cx"], pub["b"]), (fus["cx"], fus["t"])])
-label(pub["cx"] + 12, (pub["b"] + fus["t"]) / 2 + 20, "/detections", "start")
+label(pub["r"] + 36, pub["cy"] - 12, "/detections", "start")
 
 line([(dat["r"], dat["cy"]), (bld["l"], bld["cy"])])
 line([(bld["cx"], bld["t"]), (det["cx"], det["b"])], dash=True)
-label(bld["cx"] + 14, (bld["t"] + det["b"]) / 2 + 20, ".engine file", "start")
+label(bld["cx"] + 14, (bld["t"] + det["b"]) / 2 + 6, ".engine file", "start")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
        f'viewBox="0 0 {W} {H}" font-family="{FONT}">'
