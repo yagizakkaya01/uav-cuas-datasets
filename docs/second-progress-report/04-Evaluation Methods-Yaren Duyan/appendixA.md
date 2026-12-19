@@ -4,7 +4,7 @@ This appendix gives the technical details of how the 3D geospatial model used fo
 
 ## A.1 Extent of the pilot region and model size
 
-The area of interest (AOI) is defined in the project configuration as 152,761–157,279 m east and 383,434–386,772 m north in the Dutch national grid RD New, approximately 4.5 km × 3.3 km (15.08 km²) around the EHEH runway. Because buildings at the edge of the AOI extend beyond it, the terrain was extended to 152,721–157,591 m east and 383,362–386,892 m north, i.e. 4,870 m × 3,530 m (17.19 km²). The terrain in this window ranges from 14.40 m to 38.20 m NAP (Normaal Amsterdams Peil, the Dutch height datum). Table 4.3.1 gives the size of the model components.
+The area of interest (AOI) is defined in the project configuration as 152,761–157,279 m east and 383,434–386,772 m north in the Dutch national grid RD New, approximately 4.5 km × 3.3 km (15.08 km²) around the EHEH runway. Because buildings at the edge of the AOI extend beyond it, the terrain was extended to 152,721–157,591 m east and 383,362–386,892 m north, i.e. 4,870 m × 3,530 m (17.19 km²). The terrain in this window ranges from 14.40 m to 38.20 m NAP (Normaal Amsterdams Peil, the Dutch height datum). Table A.1 gives the size of the model components.
 
 | Component | Vertices | Triangles | Resolution / note |
 |---|---|---|---|
@@ -14,9 +14,9 @@ The area of interest (AOI) is defined in the project configuration as 152,761–
 | Buildings, V4–V7 (unchanged) | 50,754 | 87,736 | 3,443 LoD1.2-style building prisms |
 | Surface layers, V7 | – | – | Four raster layers, 3,896 × 2,824 px at 1.25 m/px |
 
-**Table 4.3.1.** Size of the 3D model components (from the model files and the V7 terrain report).
+**Table A.1.** Size of the 3D model components (from the model files and the V7 terrain report).
 
-Table 4.3.1 shows how the terrain developed over the model versions, while the building model was not changed between V4 and V7. The higher triangle count of V7 reflects the finer terrain representation and should not be interpreted as a measured improvement in rendering performance; the surface layers are raster images and therefore have no vertices or triangles. The table documents the scale and level of detail of the model on which the preliminary technical validation of ESC 491 was performed.
+Table A.1 shows how the terrain developed over the model versions, while the building model was not changed between V4 and V7. The higher triangle count of V7 reflects the finer terrain representation and should not be interpreted as a measured improvement in rendering performance; the surface layers are raster images and therefore have no vertices or triangles. The table documents the scale and level of detail of the model on which the preliminary technical validation of ESC 491 was performed.
 
 ## A.2 Coordinate reference system
 
@@ -50,7 +50,7 @@ All layers share the local frame and are combined in one Three.js scene. The fou
 
 ### Visualisation of runway, taxiways, aprons, roads, water and land cover
 
-OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Table 4.3.3). Urban land-use polygons (industrial, residential, military) were not used, because they would cover the whole base, and OpenStreetMap buildings were not used, because 3DBAG provides the building geometry. Areas without mapped land use are shown in a neutral colour labelled "No OSM land use mapped".
+OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Table A.2). Urban land-use polygons (industrial, residential, military) were not used, because they would cover the whole base, and OpenStreetMap buildings were not used, because 3DBAG provides the building geometry. Areas without mapped land use are shown in a neutral colour labelled "No OSM land use mapped".
 
 | Layer | OSM source | Features | Share of model area | Width rule for line features |
 |---|---|---|---|---|
@@ -59,21 +59,21 @@ OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Tab
 | Roads and paths | highway lines (7 proposed roads excluded) | 1,866 | 6.26 % | Width tag (122), lanes × 3.5 m (405), otherwise symbolic class width (1,339) |
 | Runway, taxiways, aprons | runway (3), taxiway (113), apron (4) | 120 | 3.43 % | Runway: OSM width tag (45 m); taxiway: symbolic 23 m; apron: polygons |
 
-**Table 4.3.3.** Surface layers derived from OpenStreetMap.
+**Table A.2.** Surface layers derived from OpenStreetMap.
 
-Table 4.3.3 shows that land use and vegetation form by far the largest layer, and how missing width information in OpenStreetMap was handled for line features. These layers make the airfield and its surroundings recognisable in the model, but the symbolic widths are a visual approximation and not measured dimensions.
+Table A.2 shows that land use and vegetation form by far the largest layer, and how missing width information in OpenStreetMap was handled for line features. These layers make the airfield and its surroundings recognisable in the model, but the symbolic widths are a visual approximation and not measured dimensions.
 
 The symbolic taxiway width of 23 m equals the ICAO Annex 14 taxiway width for code letter E aircraft [19]. It makes the taxiways visible at a realistic scale but is not the measured paved width at EHEH.
 
 ## A.4 Differences between the earlier and current 3D proof of concept
 
-V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 December 2026) was the first committed version and covered only the AOI; V5 added the extended terrain window; V6 (7 December 2026) added a static status panel. Table 4.3.4 compares V6 with the current proof of concept, V7, and Figures 4.3.2 and 4.3.3 show both versions.
+V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 December 2026) was the first committed version and covered only the AOI; V5 added the extended terrain window; V6 (7 December 2026) added a static status panel. Table A.3 compares V6 with the current proof of concept, V7, and Figures 4.3.2 and 4.3.3 show both versions.
 
 | Aspect | V6 | V7 |
 |---|---|---|
 | Terrain method | AHN DTM averaged to a 10 m grid | AHN DTM, 1 m cells, error-bounded mesh (≤ 0.25 m) |
 | Terrain vertices / triangles | 171,911 / 342,144 | 294,928 / 588,906 |
-| Terrain RMSE against AHN (Table 4.3.11) | 0.347 m | 0.076 m |
+| Terrain RMSE against AHN (Table 4.3.5) | 0.347 m | 0.076 m |
 | Buildings | 3,443 LoD1.2-style prisms, one colour | Same geometry, roof and wall colours |
 | Surface layers | None | Land use, water, roads, runway, taxiways, aprons |
 | Lighting | Fixed lights | Sun position from date and local time, shadow map |
@@ -82,9 +82,9 @@ V1–V3 were local prototypes (scene, camera, lighting and materials). V4 (6 Dec
 | Rendering | Every animation frame | Only after a change; cached shadow map |
 | Terrain file format | OBJ | GLB |
 
-**Table 4.3.4.** Comparison of the V6 and V7 3D models.
+**Table A.3.** Comparison of the V6 and V7 3D models.
 
-Table 4.3.4 shows that the transition from V6 to V7 changed the terrain, the surface layers, the lighting, the user interface and the rendering, while the building geometry remained unchanged. The reduction in terrain RMSE of approximately 78.1 % indicates improved agreement with the source terrain data, not the performance of a completed physics-based simulator, and GPU rendering performance has not yet been measured.
+Table A.3 shows that the transition from V6 to V7 changed the terrain, the surface layers, the lighting, the user interface and the rendering, while the building geometry remained unchanged. The reduction in terrain RMSE of approximately 78.1 % indicates improved agreement with the source terrain data, not the performance of a completed physics-based simulator, and GPU rendering performance has not yet been measured.
 
 ## A.5 Technical problems and solutions
 
@@ -101,6 +101,6 @@ Table 4.3.4 shows that the transition from V6 to V7 changed the terrain, the sur
 | Slow cursor picking on a 676,642-triangle scene | Grid-accelerated picking (25 m cells) |
 | Geodata services blocked in the cloud development environment | Data downloaded on a team laptop with reproducible scripts |
 
-**Table 4.3.5.** Technical problems encountered and solutions applied.
+**Table A.4.** Technical problems encountered and solutions applied.
 
-Table 4.3.5 is included because several of these solutions directly affect the accuracy and reliability of the model, for example the terrain errors reported in Table 4.3.11, and because they explain design decisions in the dashboard and the data pipeline. One issue remains open: the taxiway widths, for which official BGT data is proposed for ESC 492.
+Table A.4 is included because several of these solutions directly affect the accuracy and reliability of the model, for example the terrain errors reported in Table 4.3.5, and because they explain design decisions in the dashboard and the data pipeline. One issue remains open: the taxiway widths, for which official BGT data is proposed for ESC 492.
