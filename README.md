@@ -65,7 +65,7 @@ Full legend and notes: [`/docs/legend.md`](./docs/legend.md)
 
 ```
 Total sources catalogued:     35+
-Fully open (🟢):               22
+Fully open (🟢):               24
 Open with conditions (🟡):      8
 Gated / registration (🔴):      5
 Personally verified (✅):       15 (and growing)
