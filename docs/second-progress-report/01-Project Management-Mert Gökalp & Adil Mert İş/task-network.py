@@ -35,7 +35,8 @@ T = [
  ("Q", "C2 interface and ROS 2\nintegration (desk run)", ["Mert Gökalp"], "3 wk est.", False, ["P", "N", "O"]),
  ("R", "Camera and RSSI\ncalibration on site", ["Aydan Doğan", "Adil Mert İş"], "1 wk est.", False, ["H", "L", "M"]),
  ("S", "Campus demo / testbed\nwith the mock drone", ["All"], "2 wk est.", False, ["Q", "R"]),
- ("U", "Monte Carlo simulation\nevaluation", ["Yağız Akkaya", "Yaren Duyan"], "2 wk est.", False, ["Q"]),
+ ("T", "Adapt the Eindhoven model\nto Gazebo (PX4, ROS 2)", ["Yaren Duyan"], "3 wk est.", False, ["X"]),
+ ("U", "Monte Carlo simulation\nevaluation", ["Yağız Akkaya", "Yaren Duyan"], "2 wk est.", False, ["Q", "T"]),
  ("Y", "Dataset and source\ncatalogue", ["All"], "2 wk est.", False, ["Z", "L"]),
  ("V", "Final report and\npresentation (ESC 492)", ["All"], "2 wk est.", False, ["S", "U", "Y"]),
 ]
@@ -86,7 +87,7 @@ def render(name, title, ids, externals, edges_extra=()):
         subprocess.run(["dot", f"-T{fmt}", "-Gdpi=150", f"{name}.dot", "-o", f"{name}.{fmt}"], check=True)
 
 ESC491 = ["A", "B", "C", "D", "E", "W", "Z", "F", "G", "X", "I", "J", "K"]
-ESC492 = ["H", "L", "M", "N", "O", "P", "Q", "R", "S", "U", "Y", "V"]
+ESC492 = ["H", "L", "M", "N", "O", "T", "P", "Q", "R", "S", "U", "Y", "V"]
 # Figure 1.8a: ESC 491, with one box pointing on to ESC 492
 render("task-network-esc491", "ESC 491", ESC491,
        {"NEXT": "Continues in ESC 492\\n(Figure 1.8b)"},

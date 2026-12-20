@@ -40,7 +40,7 @@ R = [
  ("Aydan Doğan", "Report 2: Modular design (Section 3)", D(12,3), D(12,8), "approx", None),
  ("Yaren Duyan", "Report 1: Literature review", D(10,19), D(11,14), "approx", None),
  ("Yaren Duyan", "Gazebo, PX4 and ROS 2 research", D(11,20), D(12,3), "approx", None),
- ("Yaren Duyan", "Gazebo world builder (optional)", D(11,25), D(12,2), "approx", None),
+ ("Yaren Duyan", "Gazebo world builder (first version)", D(11,25), D(12,2), "approx", None),
  ("Yaren Duyan", "Three.js 3D prototypes of Eindhoven", D(12,6), D(12,10), "doc", None),
  ("Yaren Duyan", "ROS 2, Gazebo, PX4 environment tests (software only)", D(12,6), D(12,8), "approx", None),
  ("Yaren Duyan", "Report 2: Evaluation methods (Section 4)", D(12,6), D(12,10), "doc", None),
