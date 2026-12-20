@@ -35,6 +35,6 @@ Week 1 starts on Monday 28 September 2026 (`docs/team-plan.md`: "week 1 is the e
 | Yağız: doctrine corpus | ~1 – 30 Oct | approx. | `layers/02-semantic-threat-knowledge-base.md` (1 Oct) |
 | Yağız: Eindhoven proposal, data test | ~18 Oct – 8 Nov | approx. | PRs #3, #10 (6–8 Nov) |
 | Yağız: Report 1 – Computational model, editing | ~2 – 15 Nov | approx. | PR #11 (11 Nov); PRs #12–#23 |
-| Yaren: Gazebo world builder (optional) | ~25 Nov – 2 Dec | approx. | commit 2 Dec; PR #24 |
+| Yaren: Gazebo world builder (first version) | ~25 Nov – 2 Dec | approx. | commit 2 Dec; PR #24 |
 | Yağız: Report 2 – Standards (Section 2) | ~3 – 8 Dec | approx. | PR #28 (8 Dec) |
 | Yağız: positioning method decision | ~7 – 8 Dec | approx. | PR #30 (8 Dec) |
