@@ -1,0 +1,20 @@
+/* V8 additions on top of style_v7.css (mock drone section) */
+
+#drone-panel > label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+#drone-panel .field { display: block; margin: 6px 0; color: #cbd5e1; cursor: default; }
+#drone-panel input[type="range"] { width: 100%; accent-color: var(--accent); }
+#drone-panel input[type="checkbox"] { accent-color: var(--accent); }
+#drone-panel select {
+    margin-left: 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: #1e293b;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 2px 4px;
+}
+#drone-agl-label, #drone-speed-label { float: right; font-family: var(--mono); }
+#drone-panel .view-buttons { margin: 8px 0 4px; align-items: center; }
+#drone-panel label.inline { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+#drone-info { font-family: var(--mono); line-height: 1.5; }
