@@ -1,0 +1,43 @@
+/* V9 additions on top of style_v8.css (drone size slider) */
+
+#drone-size-label { float: right; font-family: var(--mono); }
+
+/* the version tag now also carries the drone factor: keep it on one line */
+#topbar .version { white-space: nowrap; flex: none; }
+
+/* zone set switch and the notice shown while the assumed example zones are on */
+#zone-panel select {
+    width: 100%;
+    margin-top: 4px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: #1e293b;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 3px 4px;
+}
+#zone-banner {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 640px));
+    padding: 7px 12px;
+    border-radius: 8px;
+    background: #fef3c7;
+    border: 1px solid #d97706;
+    color: #451a03;
+    font: 12px/1.4 system-ui, sans-serif;
+    text-align: center;
+    pointer-events: none;
+    z-index: 5;
+}
+#zone-banner[hidden] { display: none; }
+@media (max-width: 900px) { #zone-banner { max-width: calc(100vw - 32px); } }
+#zone-outer-label, #zone-inner-label { float: right; font-family: var(--mono); }
+.zone-amber { color: #fbbf24; }
+#drone-time-label { float: right; font-family: var(--mono); }
+#drone-panel .view-buttons { flex-wrap: wrap; }
