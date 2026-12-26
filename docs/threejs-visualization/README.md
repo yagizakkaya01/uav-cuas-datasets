@@ -191,3 +191,33 @@ V7 is a separate version (`index_v7.html`, `src/main_v7.js`, `src/style_v7.css`,
 - Taxiway widths are not in OpenStreetMap; a symbol width is used.
 - V7 has no live ROS 2 / WebSocket client.
 - Model files are generated locally and are not in the repository.
+
+
+## Version 8 - 16x Scene Scale and Mock Drone
+
+Date: 21 December 2026
+
+V8 is a separate version (`index_v8.html`, `src/main_v8.js`, `src/style_v8.css`, `src/v8/`).
+It uses the same model files as V7 (`public/models/`). V7 files are unchanged.
+
+### Changes
+
+- **World scale 16x.** Terrain, buildings, land cover and the AOI line are drawn at
+  16 scene units per metre. The scale is uniform (x, y and z), so heights are not
+  exaggerated and all proportions stay real. Camera limits that are fixed in scene
+  units now allow a 16x closer view: the closest zoom is 30 units = 1.9 m instead of 30 m.
+  The near plane follows the camera distance so close-up and overview both render cleanly.
+  Cursor and drone readouts are converted back to real metres.
+  `index_v8.html?scale=1` gives the V7 scale for comparison.
+- **Mock DJI Mavic 3 Pro at true size** (`src/v8/mockDrone.js`). Simplified box and
+  cylinder model whose airframe measures 347.5 x 290.8 x 107.7 mm without propellers
+  (unfolded size from https://www.dji.com/mavic-3-pro/specs), with 9.4 in (239 mm)
+  9453F propellers. It is scaled with the same factor as the map, so its size next to
+  the buildings is real. Panel controls: show/hide, label and ground line, height above
+  terrain (0-120 m), hover or 150 m circle at 1-21 m/s, "Go to drone" (key F), follow.
+  Shift + click on the map moves the drone. It is not a DJI CAD model and has no
+  flight dynamics.
+
+### Available Versions
+
+- V8: http://localhost:5173/index_v8.html
