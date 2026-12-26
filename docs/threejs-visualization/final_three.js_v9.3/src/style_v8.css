@@ -1,0 +1,46 @@
+/* V8 additions on top of style_v7.css (mock drone section) */
+
+#drone-panel > label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+#drone-panel .field { display: block; margin: 6px 0; color: #cbd5e1; cursor: default; }
+#drone-panel input[type="range"] { width: 100%; accent-color: var(--accent); }
+#drone-panel input[type="checkbox"] { accent-color: var(--accent); }
+#drone-panel select {
+    margin-left: 6px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--text);
+    background: #1e293b;
+    border: 1px solid var(--panel-border);
+    border-radius: 4px;
+    padding: 2px 4px;
+}
+#drone-agl-label, #drone-speed-label { float: right; font-family: var(--mono); }
+#drone-panel .view-buttons { margin: 8px 0 4px; align-items: center; }
+#drone-panel label.inline { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+#drone-info { font-family: var(--mono); line-height: 1.5; }
+
+/* building height factor */
+#scale-panel .field { display: block; margin: 6px 0; color: #cbd5e1; }
+#scale-panel input[type="range"] { width: 100%; accent-color: var(--accent); }
+#bh-label { float: right; font-family: var(--mono); }
+
+/* drone zones */
+#zone-panel > label { display: flex; align-items: center; gap: 6px; margin: 4px 0; cursor: pointer; }
+#zone-panel .field { display: block; margin: 6px 0; color: #cbd5e1; cursor: default; }
+#zone-panel input[type="range"] { width: 100%; accent-color: #ef4444; }
+#zone-panel input[type="checkbox"] { accent-color: #ef4444; }
+#zone-buffer-label { float: right; font-family: var(--mono); }
+.zone-legend { list-style: none; margin: 4px 0; padding: 0; font-size: 12px; }
+.zone-legend li { display: flex; align-items: center; gap: 8px; margin: 3px 0; }
+.zone-legend i { width: 14px; height: 10px; border-radius: 2px; opacity: 0.8; }
+.zone-legend i.line { height: 0; border-top: 2px solid; border-radius: 0; background: none; }
+.zone-red { color: #f87171; }
+.zone-green { color: #4ade80; }
+#zone-source { line-height: 1.45; }
+#zone-source code { font-family: var(--mono); font-size: 10px; }
+.zone-list summary { font-size: 12px; cursor: pointer; }
+#zone-list { list-style: none; margin: 4px 0; padding: 0; font-size: 11px; max-height: 220px; overflow: auto; }
+#zone-list li { display: flex; gap: 8px; margin: 5px 0; color: #cbd5e1; }
+#zone-list li i { flex: none; width: 10px; height: 10px; margin-top: 3px; border-radius: 2px; }
+#zone-list em { color: var(--text-faint); }
+#zone-panel [hidden] { display: none; }

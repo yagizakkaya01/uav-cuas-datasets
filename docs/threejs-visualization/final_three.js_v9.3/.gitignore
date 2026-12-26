@@ -1,0 +1,3 @@
+# This package is self-contained: unlike the parent folder, its model files are committed.
+!public/models/
+!public/models/buildings.obj
