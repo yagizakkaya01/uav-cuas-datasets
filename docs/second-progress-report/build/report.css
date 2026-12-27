@@ -18,14 +18,14 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 0.88em; }
 ul, ol { margin: 0.3em 0 0.6em 1.2em; padding-left: 0.6em; }
 li { margin: 0.15em 0; }
 a { color: #111; text-decoration: none; }
-.cover { text-align: center; page-break-after: always; padding-top: 0.6cm; }
+.cover { text-align: center; page-break-after: always; padding-top: 2.5cm; }
 .cover p { margin: 0; text-align: center; }
-.cover .logo img { width: 4.6cm; height: auto; display: inline-block; margin: 0 auto; }
-.cover .uni { font-weight: bold; font-size: 20pt; line-height: 1.3; margin-top: 1.6cm !important; }
-.cover .course { font-weight: bold; font-size: 17pt; line-height: 1.3; margin-top: 0.6cm !important; }
-.cover .title { font-weight: bold; font-size: 14pt; margin-top: 2cm !important; }
-.cover .subtitle { font-size: 12pt; margin-top: 0.35cm !important; }
-.cover .members { text-align: left !important; font-size: 13pt; line-height: 1.6; margin-top: 2.2cm !important; }
-.cover .date { font-size: 11pt; margin-top: 2cm !important; }
+.cover .dept { font-weight: bold; font-size: 11pt; line-height: 1.7; }
+.cover .course { font-weight: bold; margin-top: 2.2cm !important; line-height: 1.5; }
+.cover .title { font-size: 19pt; font-weight: bold; margin-top: 2.2cm !important; }
+.cover .subtitle { font-size: 13pt; margin-top: 0.5cm !important; }
+.cover .members { margin-top: 2cm !important; line-height: 1.7; }
+.cover .advisors { margin-top: 1.8cm !important; line-height: 1.6; }
+.cover .date { margin-top: 1.8cm !important; }
 /* the table of contents follows the cover on its own page */
 #table-of-contents { page-break-before: avoid; }
