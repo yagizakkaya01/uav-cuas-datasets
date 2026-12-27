@@ -178,7 +178,7 @@ The main technical problems encountered during the development of the model and 
 
 #### Work carried out with Gazebo
 
-Gazebo Harmonic [20] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for ESC 492. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
+Gazebo Harmonic [20] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for the ESC 491 Final Report. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
 
 #### Work carried out with Three.js
 
