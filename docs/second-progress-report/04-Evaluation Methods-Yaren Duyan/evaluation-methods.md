@@ -63,6 +63,7 @@ The physical evaluation will include the following tests:
 
 - **Visual detection:** Evaluate detection accuracy, processing frame rate, and detection range.
 - **Tracking accuracy:** Compare estimated positions with known reference positions and measure tracking errors and track continuity.
+- **Range and position accuracy:** Compare the RSSI-based range and the resulting 3D position with surveyed points that were not used for calibration.
 - **Wireless confirmation:** Evaluate correct and false confirmations in the presence of other Wi-Fi devices.
 - **Background interference:** Assess whether unrelated Wi-Fi signals cause incorrect confirmations or system alerts.
 - **System integration:** Measure end-to-end processing latency and verify communication between the system modules.
@@ -80,7 +81,7 @@ Physical measurements will be reported at the original campus scale. Any transfo
 
 Visual detection performance will be evaluated against the previously established acceptance criteria of mAP@0.5 ≥ 0.70 and a processing rate of at least 10 FPS.
 
-Tracking error, wireless confirmation performance, and false alarm rates will be measured and compared against numerical acceptance thresholds to be agreed upon by the project team and supervisors.
+Tracking error, range and position error, wireless confirmation performance, and false alarm rates will be measured and compared against numerical acceptance thresholds to be agreed upon by the project team and supervisors.
 
 ## 4.3 Computer Simulation
 
