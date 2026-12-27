@@ -162,7 +162,7 @@ Table 1.3 shows that each member owns one module of the system and also takes on
 
 ## 1.4 Assumptions, dependencies, and constraints
 
-To keep our project realistic, we clearly defined the limits of our prototype from the start. Since we are working with a student budget, a single-semester timeline, and an outdoor ~15 m × 17 m campus area instead of a real 1.5 km airport, we had to keep our design practical. That is why we chose a single-camera and Wi-Fi setup and scaled our campus tests to match the Eindhoven airport scenario. The three tables below list our main assumptions, task dependencies, and project constraints, along with the reasons behind each one.
+To keep our project realistic, we clearly defined the limits of our prototype from the start. Since we are working with a student budget, a two-semester timeline, and an outdoor ~15 m × 17 m campus area instead of a real 1.5 km airport, we had to keep our design practical. That is why we chose a single-camera and Wi-Fi setup and scaled our campus tests to match the Eindhoven airport scenario. The three tables below list our main assumptions, task dependencies, and project constraints, along with the reasons behind each one.
 
 ### Assumptions
 
@@ -223,7 +223,7 @@ Table 1.5 lists our milestones for both terms. The "planned" column comes from t
 | M4 | First progress report submitted | Week 8 | Done, 15 November 2026 |
 | M5 | Pilot region chosen: Eindhoven (EHEH) | Weeks 1–3 (data download) | Done, 3 December 2026 |
 | M6 | Interface definitions between the modules | Week 3 | Partly defined – completion target to be agreed |
-| M7 | Second progress report submitted | – | Due 20 December 2026 |
+| M7 | Second progress report submitted | – | Due 27 December 2026 |
 | M8 | Final report (ESC 491) | Week 14 | Due 2 January 2027 |
 | M9 | Final presentation (ESC 491) | Week 14 | Planned for 7 January 2027 |
 | | ***ESC 492*** | | |
@@ -265,13 +265,13 @@ Figure 1.7 shows how our work in ESC 491 was spread over the term, week by week,
 
 **Figure 1.7.** Gantt chart for ESC 491.
 
-Solid bars are periods whose dates are recorded in our repository. Much of our research, however, does not leave a dated trace until its result is uploaded, so for these tasks we know when the work was finished but not exactly when it started. We show them as lighter, dashed bars and give their periods as approximate. The diamonds mark milestones and deadlines (Section 1.5), and the dashed red line marks where we stood on 13 December 2026. Each member's rows include the sections they wrote for the first and second progress reports.
+Solid bars are periods whose dates are recorded in our repository. Much of our research, however, does not leave a dated trace until its result is uploaded, so for these tasks we know when the work was finished but not exactly when it started. We show them as lighter, dashed bars and give their periods as approximate. The diamonds mark milestones and deadlines (Section 1.5), and the dashed red line marks where we stood on 27 December 2026. Each member's rows include the sections they wrote for the first and second progress reports.
 
 The first half of the term was mostly shared work. After revising the proposal and agreeing on a task plan, we prepared and tested proposals for four candidate pilot regions and wrote the first progress report, while Yağız worked out the hardware scope and list together with our supervisors. Comparing the regions turned out to take longer than the proposals themselves, and the discussion continued until we chose Eindhoven on 3 December. Alongside these, everyone carried out literature and data-source research for their own part: the doctrine corpus, the literature review, the system diagrams and the system requirements.
 
 In the second half of the term the focus moved to the individual modules. Each of us researched the methods and tools for our own part: tracking and the C2 link, the camera detection pipeline and the drone detection datasets it will be trained on, the Wi-Fi receiver and ROS 2, and the simulation environment, including a first Gazebo world builder that will be developed further in ESC 492. Once Eindhoven had been chosen, we also prepared the data for the pilot region. This research led to concrete results, such as the selected YOLO training datasets, the first Three.js 3D views of the pilot region and the decision on how the drone's position will be estimated (8 December).
 
-The hardware was ordered after the list had been accepted and is still on its way, so the work that needs it is planned for ESC 492. We close ESC 491 with the second progress report (20 December), the final report (2 January 2027) and the final presentation (7 January 2027).
+The hardware was ordered after the list had been accepted and is still on its way, so the work that needs it is planned for ESC 492. We close ESC 491 with the second progress report (27 December), the final report (2 January 2027) and the final presentation (7 January 2027).
 
 ## 1.8 Task allocation chart
 
