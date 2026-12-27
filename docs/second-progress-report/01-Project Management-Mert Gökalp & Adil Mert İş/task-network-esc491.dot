@@ -14,8 +14,8 @@ digraph G {
   G [label="G  Pilot-region comparison\nand decision (Eindhoven)\nAll\n5.5 wk  ✓", fillcolor="#eceef1", color="#5b6270", style="rounded,filled", penwidth=1.4];
   X [label="X  3D mapping prototype\nof Eindhoven (Three.js)\nYaren\n1 wk  ✓", fillcolor="#efe1f3", color="#8a4ea0", style="rounded,filled", penwidth=1.4];
   I [label="I  Interface definitions\nMert + Adil\n1 wk est.", fillcolor="#dce9f5:#f9e6d6", color="#2f6aa3", style="filled,striped", penwidth=2.4];
-  J [label="J  Second progress report\nAll\n2.5 wk", fillcolor="#eceef1", color="#5b6270", style="rounded,filled", penwidth=2.4];
-  K [label="K  Final report and\npresentation (ESC 491)\nAll\n2.5 wk", fillcolor="#eceef1", color="#5b6270", style="rounded,filled", penwidth=2.4];
+  J [label="J  Second progress report\nAll\n3.5 wk", fillcolor="#eceef1", color="#5b6270", style="rounded,filled", penwidth=2.4];
+  K [label="K  Final report and\npresentation (ESC 491)\nAll\n1.5 wk", fillcolor="#eceef1", color="#5b6270", style="rounded,filled", penwidth=2.4];
   A -> B;
   B -> C;
   B -> D;
