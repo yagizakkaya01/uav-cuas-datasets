@@ -177,7 +177,7 @@ To keep our project realistic, we clearly defined the limits of our prototype fr
 | **Cooperative 2.4 GHz Wi-Fi signal for confirmation and ranging** | In the physical demo, the mock drone carries an ESP32 transmitter so the receiver can confirm RF presence and estimate range via RSSI. |
 | **Centralized processing on a standard laptop** | Running all ROS 2 nodes on one laptop removes the need for onboard compute hardware (such as a Jetson) and simplifies real-time debugging during live tests. |
 | **Pre-agreed success criteria** | Defining clear position error and detection thresholds before field testing ensures objective validation of the prototype. |
-| **Campus-to-Eindhoven scaling ($s = 100$, $k = 10$)** | Scales our 15 m campus demo tracks up to the 1.5 km Eindhoven airport grid ($s = 100$) inside the simulation environment (Three.js in ESC 491, Gazebo in ESC 492) while keeping simulated drone speeds realistic at 10 m/s ($k = 10$). |
+| **Campus-to-Eindhoven scaling (*s* = 100, *k* = 10)** | Scales our 15 m campus demo tracks up to the 1.5 km Eindhoven airport grid (*s* = 100) inside the simulation environment (Three.js in ESC 491, Gazebo in ESC 492) while keeping simulated drone speeds realistic at 10 m/s (*k* = 10). |
 
 Table 1.4.1 shows that our assumptions keep the prototype simple enough to build within two terms: one fixed camera, one cooperative target in daylight and all processing on one laptop, while the calibrated RSSI model and the scaling factors connect the campus tests to the Eindhoven scenario.
 
@@ -203,7 +203,7 @@ Table 1.4.2 shows that two dependencies set the order of our work: the interface
 | **Total hardware budget of ₺10,088** | Limits sensor selection to cost-effective off-the-shelf components (a single USB/IP camera and ESP32 boards) rather than expensive radar or LiDAR units. |
 | **Demo area dimensions (~15 m × 17 m, next to Academic Hall 1)** | Restricts physical flight paths to a small, controlled outdoor area, requiring spatial and temporal scaling in the simulation environment to simulate real airport airspaces. |
 | **Flight and campus area permissions** | Test flights on campus require prior approval and strict safety boundaries to protect equipment and people in the area. |
-| **Academic semester timeline** | Limits ESC 491 to research, design and first prototypes, with the integrated working system planned for ESC 492; advanced features such as swarm tracking or D* Lite replanning are treated as extensions. |
+| **Academic semester timeline** | Limits ESC 491 to research, design and first prototypes, with the integrated working system planned for ESC 492; advanced features such as swarm tracking are out of scope. |
 | **Gaps in open airport security data** | Official military/airport blind-spot maps and restricted zone boundaries are classified, requiring us to use public OpenStreetMap data and a 3 km runway buffer assumption. |
 
 Table 1.4.3 shows that the budget, the size of the demo area and the structure of the two terms are the main limits on our design, which is why ESC 491 covers the design and first prototypes and the integrated system follows in ESC 492.
@@ -396,23 +396,23 @@ This component finds the mock drone in each camera frame and gives it an ID that
 
 **Figure 3.2.** Modules of the visual detection and tracking component.
 
-A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the TensorRT engine, shown by the dashed arrow.
+A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the trained model file, shown by the dashed arrow.
 
 **Table 3.1.** Modules, inputs and outputs.
 
 | Module | Input | Output | Design decision it hides |
 |---|---|---|---|
-| Frame source | RTSP stream from the IP camera (2560 × 1440, 20 fps) or a recorded video | Decoded frame and its capture time | Decoding method (CPU or GPU); live camera or recording |
-| Detector | Frame | Drone boxes (centre, width, height in pixels) with confidence scores | YOLO model [8] and its classes, input size, runtime (PyTorch or TensorRT FP16 [9]) |
-| Tracker | Drone boxes and capture time | The same boxes with a persistent track ID | Matching algorithm (ByteTrack [10]) and its thresholds |
+| Frame source | RTSP stream from the IP camera (2560 × 1440, 20 fps) or a recorded video | Decoded frame and its capture time | Live camera or recording |
+| Detector | Frame | Drone boxes (centre, width, height in pixels) with confidence scores | YOLO model [8], its classes and input size |
+| Tracker | Drone boxes and capture time | The same boxes with a persistent track ID | Matching algorithm (ByteTrack [9]) and its thresholds |
 | Publisher | Tracked boxes | Message on `/detections` (Table 3.2) | Message transport (ROS 2) |
-| Model build (offline) | Labelled drone and bird images | TensorRT engine file | Training data and export settings |
+| Model build (offline) | Labelled drone and bird images | Trained model file | Training data and training settings |
 
 Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
 The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it. The YOLO version has not been fixed yet. YOLO11 is the current candidate, and the final choice will be made in ESC 492 by comparing the accuracy (mAP@0.5) and inference time of candidate versions on the same data.
 
-The detector also separates the model from the program that runs it. The model is trained offline and exported to a TensorRT engine file, and the runtime detector only loads this file. TensorRT is therefore not a separate step after YOLO: it is the way the YOLO model is executed on the laptop GPU. The model can be retrained without changing the runtime, and the runtime precision can be changed without retraining the model.
+The detector also separates the model from the program that runs it. The model is trained offline and saved as a file, and the runtime detector only loads this file, so the model can be retrained without changing the runtime.
 
 The tracker gives each drone an ID in image coordinates. The fusion and threat assessment component keeps its own track IDs and compares them with the IDs it receives from this component, for example to recognise false detections. In the first report this component also estimated the drone's ground position; this step has moved to the fusion component, which combines the camera detections with the range obtained from the ESP32 RSSI. Table 3.2 gives the message between the two components.
 
@@ -429,7 +429,7 @@ The message carries only image coordinates and the capture time, not a position.
 
 ## 3.3 Justification
 
-The division follows the information-hiding principle [11]: each module hides one design decision that is likely to change, so a change stays inside one module as long as the module's input and output stay the same. Table 3.3 lists the changes that are expected in this project.
+The division follows the information-hiding principle [10]: each module hides one design decision that is likely to change, so a change stays inside one module as long as the module's input and output stay the same. Table 3.3 lists the changes that are expected in this project.
 
 **Table 3.3.** Expected changes and the modules they affect.
 
@@ -437,15 +437,14 @@ The division follows the information-hiding principle [11]: each module hides on
 |---|---|---|---|
 | Different YOLO version, training data or model settings | The model has not been fixed yet and will be chosen after tests in ESC 492 | Detector and model build | Frame source, tracker, publisher, fusion |
 | Frame differencing added to YOLO | Tests show false or missed detections that motion information could correct | Detector | Tracker, publisher, fusion |
-| Another tracker (e.g. BoT-SORT [12]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
-| GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
+| Another tracker (e.g. BoT-SORT [11]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
 | Recorded video instead of the camera | Desk testing before the camera is available, and repeatable evaluation | Frame source input | All other modules |
 
 In every row of Table 3.3 the change stays inside this component and does not reach the fusion component, because the detection message in Table 3.2 stays the same.
 
 The division also lets each module be tested on its own, which is the module-level testing stage in Section 4: decoding time per frame for the frame source, inference time and mAP@0.5 for the detector, and track breaks and ID switches for the tracker. Because the frame source accepts recorded video, these tests can be repeated on the same recordings for every change in Table 3.3.
 
-The modules are not fully independent, and two dependencies remain. First, a TensorRT engine is tied to the GPU, the TensorRT version and the input size, so it is rebuilt on the demo laptop after any of these changes. Second, the tracker thresholds depend on the confidence scores the detector produces, so they are tuned again when the model changes, although the tracker code does not change.
+The modules are not fully independent: the tracker thresholds depend on the confidence scores the detector produces, so they are tuned again when the model changes, although the tracker code does not change.
 
 
 # 4 Evaluation Methods
@@ -462,7 +461,7 @@ The evaluation process will be conducted in three stages:
 
 Real geospatial datasets from the Eindhoven pilot region will be used for computer simulation, while physical sensor measurements will be collected in the campus test area. Simulated scenarios and physical measurements will be reported separately to ensure transparency and avoid misinterpretation of the results.
 
-System performance will be assessed using the evaluation metrics and acceptance criteria established in Table 5.2 of the First Progress Report [13]. These criteria will be extended by specifying the evaluation method, required data, and acceptance threshold for each module. Any remaining numerical thresholds will be finalised in consultation with the team members and project supervisors before formal testing.
+System performance will be assessed using the evaluation metrics and acceptance criteria established in Table 5.2 of the First Progress Report [12]. These criteria will be extended by specifying the evaluation method, required data, and acceptance threshold for each module. Any remaining numerical thresholds will be finalised in consultation with the team members and project supervisors before formal testing.
 
 ### 4.1.1 Scope of ESC 491 and ESC 492
 
@@ -472,7 +471,7 @@ The project is carried out over two courses. ESC 491 covers research, data colle
 
 | Course | Evaluation-related work |
 |---|---|
-| ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [14]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
+| ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [13]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
 | ESC 492 (planned) | Adaptation of the geospatial model to Gazebo; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
 
 Table 4.1.1 shows that ESC 491 establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. Each section of this chapter keeps this distinction, and results are reported only for the work in the first row.
@@ -535,7 +534,7 @@ Tracking error, wireless confirmation performance, and false alarm rates will be
 
 ## 4.3 Computer Simulation
 
-Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [15] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. During ESC 492, the existing geospatial model will be adapted to Gazebo, which will replace Three.js as the primary, physics-based simulation platform; the resulting Gazebo-based 3D map and its screenshots will be presented in the Final Report together with the evaluation results. The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [16].
+Computer simulation evaluates the decision layers of the system (threat assessment, risk field, routing and decision support) inside a digital model of the Eindhoven pilot region, Eindhoven Airport / Air Base (ICAO: EHEH), because the system cannot be tested at a real airfield. In ESC 491, a 3D geospatial model of the region was built from real open datasets and implemented with the web-based 3D library Three.js [14] as a **proof of concept**, and its geometric accuracy and software behaviour were checked as a **preliminary technical validation**. The model is not the final system: it does not yet receive data from the system, and it is a visualisation of real geodata, not a physics-based simulation. During ESC 492, the existing geospatial model will be adapted to Gazebo, which will replace Three.js as the primary, physics-based simulation platform; the resulting Gazebo-based 3D map and its screenshots will be presented in the Final Report together with the evaluation results. The model was developed in seven versions (V1–V7); V7 (9 December 2026) is described here, and its source code, build scripts and test reports are in the project repository [15].
 
 ### 4.3.1 Geospatial Data and Environment
 
@@ -551,18 +550,18 @@ Only real, openly licensed datasets were used. They were downloaded with reprodu
 
 | Dataset | Provider and licence | Resolution / content | CRS (as delivered) | Purpose | In the 3D model |
 |---|---|---|---|---|---|
-| AHN digital terrain model (DTM) [17] | Rijkswaterstaat via PDOK, CC0 | 0.5 m raster; AOI 9,036 × 6,676 px; extended window 9,740 × 7,060 px; heights in m NAP | EPSG:28992 | Terrain mesh | Yes |
-| AHN digital surface model (DSM) [17] | Rijkswaterstaat via PDOK, CC0 | 0.5 m raster including trees and buildings | EPSG:28992 | Line-of-sight obstruction (ESC 492) | No |
-| 3DBAG [18], [19] | TU Delft 3D geoinformation group, CC BY 4.0 | 3,472 building footprints (LoD0) with LiDAR-derived roof and ground heights; 3,464 with heights | EPSG:28992 | Building prisms | Yes (3,443 buildings ≥ 2 m) |
-| OpenStreetMap via Overpass [20], [21] | OpenStreetMap contributors, ODbL 1.0 | 8,297 vector features (5,120 polygons, 2,011 lines, 1,166 points) | EPSG:4326 | Land use, water, roads, runway, taxiways, aprons | Yes |
-| ESA WorldCover 2021 [22] | ESA, CC BY 4.0 | 10 m land-cover classes | EPSG:4326 | Tree-cover check (32.1 % of the AOI) | No |
-| ADS-B archive (adsb.lol) [23]; KNMI hourly weather | adsb.lol (ODbL); KNMI | Aircraft traces; station observations | – | Incident scenario context (Sections 4.3.4, 4.5) | No |
+| AHN digital terrain model (DTM) [16] | Rijkswaterstaat via PDOK, CC0 | 0.5 m raster; AOI 9,036 × 6,676 px; extended window 9,740 × 7,060 px; heights in m NAP | EPSG:28992 | Terrain mesh | Yes |
+| AHN digital surface model (DSM) [16] | Rijkswaterstaat via PDOK, CC0 | 0.5 m raster including trees and buildings | EPSG:28992 | Line-of-sight obstruction (ESC 492) | No |
+| 3DBAG [17], [18] | TU Delft 3D geoinformation group, CC BY 4.0 | 3,472 building footprints (LoD0) with LiDAR-derived roof and ground heights; 3,464 with heights | EPSG:28992 | Building prisms | Yes (3,443 buildings ≥ 2 m) |
+| OpenStreetMap via Overpass [19], [20] | OpenStreetMap contributors, ODbL 1.0 | 8,297 vector features (5,120 polygons, 2,011 lines, 1,166 points) | EPSG:4326 | Land use, water, roads, runway, taxiways, aprons | Yes |
+| ESA WorldCover 2021 [21] | ESA, CC BY 4.0 | 10 m land-cover classes | EPSG:4326 | Tree-cover check (32.1 % of the AOI) | No |
+| ADS-B archive (adsb.lol) [22]; KNMI hourly weather | adsb.lol (ODbL); KNMI | Aircraft traces; station observations | – | Incident scenario context (Sections 4.3.4, 4.5) | No |
 
 Table 4.3.1 shows that the AHN DTM, 3DBAG and OpenStreetMap form the basis of the 3D model, whereas the AHN DSM, ESA WorldCover 2021, the ADS-B archive and the KNMI observations are retained for the decision engine and the evaluation in ESC 492, for example for line-of-sight obstruction, a tree-cover check and the reconstruction of the incident scenario. Because all datasets were downloaded with reproducible scripts, the model can be rebuilt and checked independently. The datasets are delivered in two coordinate reference systems (EPSG:28992 and EPSG:4326), so a common reference frame is required, as described in the following subsection.
 
 #### Coordinate reference system
 
-Raster and building data are delivered in RD New (EPSG:28992) [24] with heights in NAP, and OpenStreetMap data in WGS84 (EPSG:4326), which was transformed to RD New with pyproj [25]. All geometry is then shifted to a local metric frame with its origin at the AOI centre; the details are given in Appendix A.2.
+Raster and building data are delivered in RD New (EPSG:28992) [23] with heights in NAP, and OpenStreetMap data in WGS84 (EPSG:4326), which was transformed to RD New with pyproj [24]. All geometry is then shifted to a local metric frame with its origin at the AOI centre; the details are given in Appendix A.2.
 
 #### Real geographic data and synthetic test data
 
@@ -598,11 +597,11 @@ The main technical problems encountered during the development of the model and 
 
 #### Work carried out with Gazebo
 
-Gazebo Harmonic [26] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for ESC 492. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
+Gazebo Harmonic [25] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for ESC 492. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
 
 #### Work carried out with Three.js
 
-The Three.js application, served with Vite [27], loads the model files of Section 4.3.2 and provides layer control, camera presets, a cursor read-out in RD New and WGS84, and lighting from the computed sun position; the details are given in Appendix B.1. Three.js renders geometry and light only; it does not compute flight dynamics, gravity, collisions, sensors or radio propagation.
+The Three.js application, served with Vite [26], loads the model files of Section 4.3.2 and provides layer control, camera presets, a cursor read-out in RD New and WGS84, and lighting from the computed sun position; the details are given in Appendix B.1. Three.js renders geometry and light only; it does not compute flight dynamics, gravity, collisions, sensors or radio propagation.
 
 #### Comparison of Gazebo and Three.js
 
@@ -621,7 +620,7 @@ As shown in Table 4.3.2, the two platforms serve different purposes: Three.js of
 
 #### Technical reasons for using Three.js and planned transition to Gazebo
 
-Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. The planned transition to Gazebo Harmonic [26] concerns the terrain, building geometry and geographic representation rather than a direct transfer of the browser application.
+Three.js was selected for the 3D view of the pilot region for four reasons: (1) the operator interface of the system is a map with layers and alerts, which a browser-based view can host directly; (2) the view runs without installing a robotics stack, which simplifies demonstrations and reviews; (3) GIS functions needed for evaluation, such as layer control and coordinate read-out, are straightforward to implement; and (4) the decision layers compute line of sight, threat and risk analytically on the geospatial grid (Section 4.4) and do not require rigid-body physics. The planned transition to Gazebo Harmonic [25] concerns the terrain, building geometry and geographic representation rather than a direct transfer of the browser application.
 
 #### Status of PX4, ROS 2 and Rosbridge
 
@@ -643,7 +642,7 @@ In ESC 492 the geospatial model, adapted to Gazebo for physics-based simulation,
 
 #### Geospatial model validation methods
 
-The model was validated against its reference data before being used for system evaluation: terrain error against the AHN DTM averaged to 1 m on all 15,449,725 cells with real AHN values (interpolated cells excluded); consistency of the terrain with the 3DBAG ground level of all 3,472 footprints; alignment of the OpenStreetMap layers with 3DBAG at zero shift and at 5 m shifts; the RD-to-WGS84 conversion against pyproj; the sun position against the astral package [28]; and mesh integrity (upward faces, no invalid values, error bound). The results are given in Section 4.3.5.
+The model was validated against its reference data before being used for system evaluation: terrain error against the AHN DTM averaged to 1 m on all 15,449,725 cells with real AHN values (interpolated cells excluded); consistency of the terrain with the 3DBAG ground level of all 3,472 footprints; alignment of the OpenStreetMap layers with 3DBAG at zero shift and at 5 m shifts; the RD-to-WGS84 conversion against pyproj; the sun position against the astral package [27]; and mesh integrity (upward faces, no invalid values, error bound). The results are given in Section 4.3.5.
 
 #### Planned simulation tests
 
@@ -651,7 +650,7 @@ The model was validated against its reference data before being used for system 
 
 | Test | Description | Outputs |
 |---|---|---|
-| Monte Carlo whole-chain test [29] | 1,000 synthetic drone tracks over the Eindhoven grid with random entry direction, speed (5–20 m/s) and altitude (30–120 m) [14] | Warning time before the protected asset; share of tracks rated "high" before the approach corridor; false alarms; latency |
+| Monte Carlo whole-chain test [28] | 1,000 synthetic drone tracks over the Eindhoven grid with random entry direction, speed (5–20 m/s) and altitude (30–120 m) [13] | Warning time before the protected asset; share of tracks rated "high" before the approach corridor; false alarms; latency |
 | Scenario replay | Reconstruction of the evening of 22 November 2025, when drone sightings closed EHEH, using the ADS-B archive and KNMI weather | Recommended action compared with the real closure; time to recommendation |
 | Line-of-sight check | Visibility from a candidate sensor position on the AHN DSM grid | Visible area (computed locally only) |
 | Live display test | System topics shown in the 3D view through Rosbridge | Correct display; message rate; display latency |
@@ -660,15 +659,15 @@ Together, the tests in Table 4.3.3 move the evaluation from the geometric valida
 
 #### Repeatability and comparison with reference data
 
-Every dataset can be downloaded again with the same scripts and area, and every request is logged. The reference frame is fixed in a configuration file, build parameters are given on the command line, and verification results are stored as JSON files, so a rebuilt model can be compared value by value with the reported one. For the Monte Carlo tests, the random seed and parameter ranges will be stored with each run. Results will be compared with AHN and 3DBAG (geometry), the ADS-B archive and the public incident timeline (scenario replay), and the airport drone-risk framework of Pascarella et al. [30] (risk levels).
+Every dataset can be downloaded again with the same scripts and area, and every request is logged. The reference frame is fixed in a configuration file, build parameters are given on the command line, and verification results are stored as JSON files, so a rebuilt model can be compared value by value with the reported one. For the Monte Carlo tests, the random seed and parameter ranges will be stored with each run. Results will be compared with AHN and 3DBAG (geometry), the ADS-B archive and the public incident timeline (scenario replay), and the airport drone-risk framework of Pascarella et al. [29] (risk levels).
 
 #### Status of the Monte Carlo simulation
 
-The Monte Carlo test was designed in ESC 491 in the computational model [14]. Its implementation and execution are planned for ESC 492, after the tracking and threat-assessment modules are available.
+The Monte Carlo test was designed in ESC 491 in the computational model [13]. Its implementation and execution are planned for ESC 492, after the tracking and threat-assessment modules are available.
 
 #### Separation of physical tests and computer simulation
 
-Physical results (Section 4.2) and simulation results will be reported in separate tables. When campus tracks are mapped onto the Eindhoven model, a similarity transform with a distance scale s = 100 and a time scale k = 10 is used [13]; such results will be labelled as scaled demonstrations and not as measurements at Eindhoven. Synthetic tracks will not be reported as observed drone activity. Sensor-placement and blind-spot results for the real air base will be computed locally and not published, because the project repository is public.
+Physical results (Section 4.2) and simulation results will be reported in separate tables. When campus tracks are mapped onto the Eindhoven model, a similarity transform with a distance scale s = 100 and a time scale k = 10 is used [12]; such results will be labelled as scaled demonstrations and not as measurements at Eindhoven. Synthetic tracks will not be reported as observed drone activity. Sensor-placement and blind-spot results for the real air base will be computed locally and not published, because the project repository is public.
 
 ### 4.3.5 Simulation Evaluation Metrics and Limitations
 
@@ -713,11 +712,11 @@ In ESC 492, the Gazebo environment will be built and verified first; the Monte C
 
 #### Future improvements
 
-Possible improvements are the official large-scale topographic map BGT [31] for real paved areas of runways, taxiways and roads, 3DBAG LoD2.2 for roof shapes, the AHN DSM for vegetation and line of sight, and an aerial-photo texture.
+Possible improvements are the official large-scale topographic map BGT [30] for real paved areas of runways, taxiways and roads, 3DBAG LoD2.2 for roof shapes, the AHN DSM for vegetation and line of sight, and an aerial-photo texture.
 
 ## 4.4 Analytical Models
 
-Analytical models are the mathematical sub-models of the decision chain. They are evaluated by calculation on the geospatial grid, without hardware and without a running system. They answer questions that the physical test bed alone cannot answer, for example whether a drone at a given position would be in the line of sight of a sensor at Eindhoven, or how much an error in the received signal strength changes the estimated range. The models were researched and specified in ESC 491 in the project's computational model document [14]; their implementation and evaluation are planned for ESC 492.
+Analytical models are the mathematical sub-models of the decision chain. They are evaluated by calculation on the geospatial grid, without hardware and without a running system. They answer questions that the physical test bed alone cannot answer, for example whether a drone at a given position would be in the line of sight of a sensor at Eindhoven, or how much an error in the received signal strength changes the estimated range. The models were researched and specified in ESC 491 in the project's computational model document [13]; their implementation and evaluation are planned for ESC 492.
 
 ### 4.4.1 Models to be Evaluated
 
@@ -728,15 +727,15 @@ The decision chain consists of a world model (M0) and seven processing sub-model
 | Sub-model | Analytical model | Main inputs | Planned evaluation |
 |---|---|---|---|
 | M0 World model | Raster stack on a 10 m grid (452 × 334 ≈ 151,000 cells): terrain, surface, object height, building, tree, protected-asset and restricted-zone masks | AHN DTM/DSM, 3DBAG, WorldCover, OSM | Comparison with the source rasters and vectors |
-| M1 Line of sight | Radial-sweep viewshed [32] | Sensor position and height, DSM | Known-answer test cases; comparison with an independent GIS viewshed |
-| M1 Camera detection | Pixels-on-target model, N ∝ f/R; about 7 pixels for detection and 15 for assessment [33] | Focal length, measured detection range R_det | R_det measured on the test bed; focal-length scaling checked with one additional measurement |
-| M1 RF detection | Log-distance path loss PL(d) = PL(d₀) + 10 n log₁₀(d/d₀) [34] | Transmit power, sensitivity, exponent n | Calibration on the test bed; sensitivity analysis |
-| M2 Positioning and tracking | Range from RSSI, R = 10^((RSSI₀ − RSSI)/(10 n)); azimuth and elevation from the calibrated camera [35]; constant-velocity (extended) Kalman filter [36] with χ² gating | Detections, RSSI₀, n, camera intrinsics | Error propagation (Section 4.4.3); comparison with surveyed points (Section 4.2.3) |
+| M1 Line of sight | Radial-sweep viewshed [31] | Sensor position and height, DSM | Known-answer test cases; comparison with an independent GIS viewshed |
+| M1 Camera detection | Pixels-on-target model, N ∝ f/R; about 7 pixels for detection and 15 for assessment [32] | Focal length, measured detection range R_det | R_det measured on the test bed; focal-length scaling checked with one additional measurement |
+| M1 RF detection | Log-distance path loss PL(d) = PL(d₀) + 10 n log₁₀(d/d₀) [33] | Transmit power, sensitivity, exponent n | Calibration on the test bed; sensitivity analysis |
+| M2 Positioning and tracking | Range from RSSI, R = 10^((RSSI₀ − RSSI)/(10 n)); azimuth and elevation from the calibrated camera [34]; constant-velocity Kalman filter [35] | Detections, RSSI₀, n, camera intrinsics | Error propagation (Section 4.4.3); comparison with surveyed points (Section 4.2.3) |
 | M3 Trajectory prediction | Constant-velocity extrapolation with growing covariance for 15 s and 30 s | Track state and covariance | Predicted against later observed positions on recorded tracks |
-| M4 Threat assessment | Weighted score T = Σ wᵢ fᵢ with overrides (restricted zone or approach corridor → at least "high") | Distance, time to reach, zone, corridor, altitude, track confidence | Test case per rule; consistency with an airport drone-risk framework [30] |
+| M4 Threat assessment | Weighted score T = Σ wᵢ fᵢ with overrides (restricted zone or approach corridor → at least "high") | Distance, time to reach, zone, corridor, altitude, track confidence | Test case per rule; consistency with an airport drone-risk framework [29] |
 | M5 Risk field | Gaussian spread of T over predicted positions plus a zone cost | M0, M3, M4 | Test cases on the shape and growth of the risk field |
-| M6 Route planning | A* with cost = distance + λ · risk [37]; D* Lite as an extension [38] | Risk grid, start, goal | Route validity; avoidance of high-risk cells |
-| M7 Decision rules | Rule table with a retrieval-augmented explanation citing document and page [39] | Threat level, doctrine corpus | Every rule tested; citation correctness |
+| M6 Route planning | A* with cost = distance + λ · risk [36] | Risk grid, start, goal | Route validity; avoidance of high-risk cells |
+| M7 Decision rules | Rule table with a retrieval-augmented explanation citing document and page [37] | Threat level, doctrine corpus | Every rule tested; citation correctness |
 
 Table 4.4.1 shows that each sub-model has a defined verification method. The parameters of the detection and positioning models (M1 and M2), such as the detection range and the path-loss exponent, link the analytical evaluation to the physical test bed, while the world model and the sub-models M3–M6 run on the Eindhoven grid of the computer simulation and are verified with test cases and recorded tracks.
 
@@ -746,15 +745,15 @@ Each model will first be verified with small test cases whose correct answer can
 
 ### 4.4.3 Sensitivity and Error Analysis
 
-Some properties can be evaluated analytically before any measurement. From the range equation, an RSSI error of Δ dB multiplies the estimated range by 10^(Δ/(10 n)). With n = 2, ±3 dB gives a range factor of 0.71–1.41 and ±5 dB a factor of 0.56–1.78. These are calculated values, not measurements. They indicate that the RSSI range is coarse while the camera angle is precise, so the position error is expected to lie mainly along the line of sight; this will be checked on the test bed. Sensitivity analyses are also planned for the parameters that are currently assumptions: threat weights and level thresholds (M4), the 3-of-5 track confirmation rule and the 10 missed updates before a track is dropped (M2), the 3 m camera mast height used for the Eindhoven simulation (M1) and the risk weight λ (M6).
+Some properties can be evaluated analytically before any measurement. From the range equation, an RSSI error of Δ dB multiplies the estimated range by 10^(Δ/(10 n)). With n = 2, ±3 dB gives a range factor of 0.71–1.41 and ±5 dB a factor of 0.56–1.78. These are calculated values, not measurements. They indicate that the RSSI range is coarse while the camera angle is precise, so the position error is expected to lie mainly along the line of sight; this will be checked on the test bed. A simple sensitivity check is also planned for the main assumed parameters: the threat weights and level thresholds (M4) and the risk weight λ (M6).
 
 ### 4.4.4 Calibration from Physical Measurements
 
-Several parameters will be measured instead of assumed: RSSI₀ and n will be fitted by least squares to averaged readings with the mock drone at 1, 5, 10 and 15 m; the camera intrinsics and lens distortion will be obtained by chessboard calibration [35]; and the detection range R_det will be measured as the largest distance at which the mock drone is still detected in most frames. Points used for calibration will not be reused to evaluate positioning accuracy.
+Several parameters will be measured instead of assumed: RSSI₀ and n will be fitted by least squares to averaged readings with the mock drone at 1, 5, 10 and 15 m; the camera intrinsics and lens distortion will be obtained by chessboard calibration [34]; and the detection range R_det will be measured as the largest distance at which the mock drone is still detected in most frames. Points used for calibration will not be reused to evaluate positioning accuracy.
 
 ### 4.4.5 Design Decision to be Validated: Wi-Fi Confirmation and RSSI-Based Ranging
 
-The role of the ESP32 receiver changed during ESC 491. In the hardware scope of 2 November 2026, the receiver only confirmed the presence of the drone, and its position was obtained from the camera with an assumed flight height. On 8 December 2026 the team decided to remove this height assumption and to use the receiver for two purposes: confirming the presence of the drone, and estimating its range from the RSSI of the ESP32 transmitter on the mock drone, which, combined with the camera bearing, gives a 3D position [14]. This decision has not yet been validated. In ESC 492 it will be evaluated by (1) the RSSI calibration and the resulting range and position errors (Sections 4.4.3 and 4.4.4), and (2) the wireless confirmation tests (Section 4.2.2), which check that ranging does not degrade the confirmation function. If the measured range error is too large for the agreed positioning threshold (Section 4.6), the positioning method will be revisited. The method also relies on a cooperative transmitter on the mock drone and does not transfer to real hostile drones (Section 4.7).
+The role of the ESP32 receiver changed during ESC 491. In the hardware scope of 2 November 2026, the receiver only confirmed the presence of the drone, and its position was obtained from the camera with an assumed flight height. On 8 December 2026 the team decided to remove this height assumption and to use the receiver for two purposes: confirming the presence of the drone, and estimating its range from the RSSI of the ESP32 transmitter on the mock drone, which, combined with the camera bearing, gives a 3D position [13]. This decision has not yet been validated. In ESC 492 it will be evaluated by (1) the RSSI calibration and the resulting range and position errors (Sections 4.4.3 and 4.4.4), and (2) the wireless confirmation tests (Section 4.2.2), which check that ranging does not degrade the confirmation function. If the measured range error is too large for the agreed positioning threshold (Section 4.6), the positioning method will be revisited. The method also relies on a cooperative transmitter on the mock drone and does not transfer to real hostile drones (Section 4.7).
 
 ### 4.4.6 Status
 
@@ -776,11 +775,10 @@ The system components exchange data only through defined ROS 2 messages (Section
 |---|---|---|
 | IP camera stream (2560 × 1440, 20 FPS) | Recorded video read by the frame-source module instead of the RTSP stream | Detector and tracker on identical frames after every model change |
 | ESP32 Wi-Fi observations (`/wifi_rssi`) | Replay of recorded Wi-Fi logs, including a baseline of the normal Wi-Fi background of the test area | Wireless confirmation (Wi-Fi) and false confirmations |
-| Messages between components (`/detections`, `/wifi_rssi`, `/tracks`, `/threat`, `/risk_grid`, `/route`, `/recommendation`) | Recording and replay with rosbag2 [40] | Each component with fixed inputs; processing time per component |
+| Messages between components (`/detections`, `/wifi_rssi`, `/tracks`, `/threat`, `/risk_grid`, `/route`, `/recommendation`) | Recording and replay with rosbag2 [38] | Each component with fixed inputs; processing time per component |
 | Drone tracks at Eindhoven | Scenario player with realistic kinematics; adapter that maps campus tracks with s = 100 and k = 10 | Threat assessment, risk field and routing on Eindhoven data |
-| Air traffic | Replay of the adsb.lol ADS-B archive [23] for 22 and 15 November 2025 | Approach corridor; incident scenario |
-| Drone flight controller (planned) | PX4 SITL [41], [42] | Flights with realistic dynamics and known ground-truth state |
-| Operator display | Rosbridge WebSocket to the browser [43] | Display of `/tracks`, `/threat`, `/risk_grid` and `/route`; display latency |
+| Air traffic | Replay of the adsb.lol ADS-B archive [22] for 22 and 15 November 2025 | Approach corridor; incident scenario |
+| Operator display | Rosbridge WebSocket to the browser [40] | Display of `/tracks`, `/threat`, `/risk_grid` and `/route`; display latency |
 
 Table 4.5.1 shows that sensor inputs are replaced by recordings, messages between components by rosbag2 replays, and the Eindhoven drone and air traffic by a scenario player and the ADS-B archive. Because every emulated source publishes the same messages as the live input it replaces, the real software can be tested at the desk without changes, and the Wi-Fi background baseline allows false confirmations to be evaluated.
 
@@ -796,9 +794,7 @@ Because the inputs are fixed, results are repeatable, and a difference between t
 
 ### 4.5.3 Time Reference for Latency Measurement
 
-All components run on one laptop, so the laptop's system clock is used and no clock synchronisation between computers is needed. During replay, the frame-source module reads the recorded video at its original frame rate and sets `header.stamp` of the detection message (Section 3) to the system time at which each frame is injected; this injection time takes the place of the capture time, and Wi-Fi observations are stamped with their own receive time. The latency is the system time at which the corresponding output (track, threat level or map update) is published or displayed minus this stamp, and it is compared with the 2 s threshold of Section 4.6. Because rosbag2 republishes messages with their recorded time stamps, replays of intermediate messages use the receive and publish times logged by each component instead. The original recording time of each frame is kept in the log, so that replayed outputs can be matched with the reference positions of the recording.
-
-The emulated latency does not include camera encoding and network transmission; these delays will be measured in the live tests on the test bed (Section 4.2) and reported separately.
+All components run on one laptop, so the laptop's system clock is used for every time stamp and no clock synchronisation is needed. The latency is the time at which an output (track, threat level or map update) is published minus the time stamp of the frame or Wi-Fi reading that caused it, and it is compared with the 2 s threshold of Section 4.6. Camera encoding and network delays are not part of a replay; they will be measured in the live tests (Section 4.2) and reported separately.
 
 ### 4.5.4 Preparatory Work and Status
 
@@ -808,21 +804,21 @@ The emulated latency does not include camera encoding and network transmission; 
 
 ## 4.6 Evaluation Metrics and Acceptance Criteria
 
-Table 4.6.1 links the evaluation methods of Sections 4.2–4.5 with the metrics and acceptance criteria that will be applied in ESC 492. It is based on Table 5.2 and the non-functional requirements NFR-2 to NFR-6 of the First Progress Report [13]. Thresholds that have not been agreed are marked "To be agreed"; no value is assumed for them. The verification metrics of the geospatial model itself are given in Section 4.3.5.
+Table 4.6.1 links the evaluation methods of Sections 4.2–4.5 with the metrics and acceptance criteria that will be applied in ESC 492. It is based on Table 5.2 and the non-functional requirements NFR-2 to NFR-6 of the First Progress Report [12]. Thresholds that have not been agreed are marked "To be agreed"; no value is assumed for them. The verification metrics of the geospatial model itself are given in Section 4.3.5.
 
 **Table 4.6.1.** Evaluation metrics and acceptance criteria per module. TB = physical test bed (4.2), CS = computer simulation (4.3), AM = analytical models (4.4), EM = emulator-based evaluation (4.5).
 
 | Module | Method | Metric | Data | Acceptance criterion | Source |
 |---|---|---|---|---|---|
-| Visual detection | TB, EM | Precision, recall, mAP@0.5 [44]; frame rate; detection range R_det | Labelled test images; recordings of the mock drone | mAP@0.5 ≥ 0.70; ≥ 10 FPS | NFR-6, NFR-2 |
-| Tracking | TB, EM | Position RMSE against reference positions; track breaks; ID switches [45] | Recordings with surveyed reference positions | To be agreed | Table 5.2 |
+| Visual detection | TB, EM | Precision, recall, mAP@0.5 [41]; frame rate; detection range R_det | Labelled test images; recordings of the mock drone | mAP@0.5 ≥ 0.70; ≥ 10 FPS | NFR-6, NFR-2 |
+| Tracking | TB, EM | Position RMSE against reference positions; track breaks; ID switches [42] | Recordings with surveyed reference positions | To be agreed | Table 5.2 |
 | Positioning (RSSI range and camera bearing) | TB, AM | Range error; position error along and across the line of sight | Surveyed points not used for calibration | To be agreed after calibration | Section 4.4.5 |
 | Wireless confirmation (Wi-Fi) | TB, EM | Correct confirmations; false confirmations with other Wi-Fi devices present | Wi-Fi logs and baseline | To be agreed | Table 5.2 |
 | Line of sight and risk field | AM, CS | Correct visibility in known-answer cases; risk-zone consistency | Test cases; Eindhoven grid | Line of sight and risk zones validated against reference scenarios | Table 5.2 |
-| Threat assessment | AM, CS | Expected level per rule; consistency with an airport drone-risk framework [30] | Test cases; scenarios | Every rule produces the expected level | Table 5.2 |
+| Threat assessment | AM, CS | Expected level per rule; consistency with an airport drone-risk framework [29] | Test cases; scenarios | Every rule produces the expected level | Table 5.2 |
 | Safe routing | AM, CS | Route validity; avoidance of high-risk zones | Risk-grid scenarios | Routes avoid the defined high-risk zones | Table 5.2 |
 | Whole chain | EM, CS | End-to-end latency (Section 4.5.3); warning time; false alarm rate | Replays; Monte Carlo tracks | Threat map updated within 2 s; false alarm rate to be agreed | NFR-3; Table 5.2 |
-| Knowledge base and explanation | EM | Recall@k, MRR [46]; correctness of document and page citations | Question set with known source passages | Every recommendation includes a verifiable document and page reference | Table 5.2 |
+| Knowledge base and explanation | EM | Recall@k, MRR [43]; correctness of document and page citations | Question set with known source passages | Every recommendation includes a verifiable document and page reference | Table 5.2 |
 | Decision support | EM | Explanation generation time; operator override and logging | Replays | Explanation within 15 s; operator decisions recorded | NFR-4; Table 5.2 |
 | Dashboard | EM | Page loading time | Browser measurement | Loads within 5 s | NFR-5 |
 
@@ -898,99 +894,93 @@ At the start of ESC 492 we will complete the interface definitions, implement th
 
 [8] Ultralytics, "Ultralytics YOLO documentation." [Online]. Available: https://docs.ultralytics.com (accessed Dec. 8, 2026).
 
-[9] NVIDIA, "TensorRT documentation." [Online]. Available: https://docs.nvidia.com/deeplearning/tensorrt/ (accessed Dec. 8, 2026).
+[9] Y. Zhang *et al.*, "ByteTrack: Multi-object tracking by associating every detection box," in *Proc. European Conf. Computer Vision (ECCV)*, 2022, pp. 1–21, doi: 10.1007/978-3-031-20047-2_1.
 
-[10] Y. Zhang *et al.*, "ByteTrack: Multi-object tracking by associating every detection box," in *Proc. European Conf. Computer Vision (ECCV)*, 2022, pp. 1–21, doi: 10.1007/978-3-031-20047-2_1.
+[10] D. L. Parnas, "On the criteria to be used in decomposing systems into modules," *Communications of the ACM*, vol. 15, no. 12, pp. 1053–1058, Dec. 1972, doi: 10.1145/361598.361623.
 
-[11] D. L. Parnas, "On the criteria to be used in decomposing systems into modules," *Communications of the ACM*, vol. 15, no. 12, pp. 1053–1058, Dec. 1972, doi: 10.1145/361598.361623.
+[11] N. Aharon, R. Orfaig, and B.-Z. Bobrovsky, "BoT-SORT: Robust associations multi-pedestrian tracking," arXiv:2206.14651, 2022.
 
-[12] N. Aharon, R. Orfaig, and B.-Z. Bobrovsky, "BoT-SORT: Robust associations multi-pedestrian tracking," arXiv:2206.14651, 2022.
+[12] ESC 491 Project Team (Y. Duyan, A. Doğan, M. Gökalp, A. M. İş, and Y. Akkaya), "UAV Threat Map and Decision Support System: First Progress Report," ESC 491 Senior Design Project, Nov. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/progress-report/ESC491-First-Progress-Report.md
 
-[13] ESC 491 Project Team (Y. Duyan, A. Doğan, M. Gökalp, A. M. İş, and Y. Akkaya), "UAV Threat Map and Decision Support System: First Progress Report," ESC 491 Senior Design Project, Nov. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/progress-report/ESC491-First-Progress-Report.md
+[13] Y. Akkaya, "Computational model of the UAV Threat Map and Decision Support System," ESC 491 project document, Nov.–Dec. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/computational-model/computational-model.md
 
-[14] Y. Akkaya, "Computational model of the UAV Threat Map and Decision Support System," ESC 491 project document, Nov.–Dec. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/computational-model/computational-model.md
+[14] three.js authors, "three.js – JavaScript 3D library." [Online]. Available: https://threejs.org/
 
-[15] three.js authors, "three.js – JavaScript 3D library." [Online]. Available: https://threejs.org/
+[15] Y. Akkaya, Y. Duyan, A. Doğan, M. Gökalp, and A. M. İş, "uav-cuas-datasets: ESC 491 UAV Threat Map and Decision Support System," GitHub repository, 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets
 
-[16] Y. Akkaya, Y. Duyan, A. Doğan, M. Gökalp, and A. M. İş, "uav-cuas-datasets: ESC 491 UAV Threat Map and Decision Support System," GitHub repository, 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets
+[16] Het Waterschapshuis and Rijkswaterstaat, "Actueel Hoogtebestand Nederland (AHN)." [Online]. Available: https://www.ahn.nl/ (data service: https://service.pdok.nl/rws/ahn/wcs/v1_0)
 
-[17] Het Waterschapshuis and Rijkswaterstaat, "Actueel Hoogtebestand Nederland (AHN)." [Online]. Available: https://www.ahn.nl/ (data service: https://service.pdok.nl/rws/ahn/wcs/v1_0)
+[17] R. Peters, B. Dukai, S. Vitalis, J. van Liempt, and J. Stoter, "Automated 3D reconstruction of LoD2 and LoD1 models for all 10 million buildings of the Netherlands," *Photogrammetric Engineering & Remote Sensing*, vol. 88, no. 3, pp. 165–170, 2022, doi: 10.14358/PERS.21-00032R2.
 
-[18] R. Peters, B. Dukai, S. Vitalis, J. van Liempt, and J. Stoter, "Automated 3D reconstruction of LoD2 and LoD1 models for all 10 million buildings of the Netherlands," *Photogrammetric Engineering & Remote Sensing*, vol. 88, no. 3, pp. 165–170, 2022, doi: 10.14358/PERS.21-00032R2.
+[18] 3D geoinformation research group, TU Delft, "3DBAG." [Online]. Available: https://3dbag.nl/
 
-[19] 3D geoinformation research group, TU Delft, "3DBAG." [Online]. Available: https://3dbag.nl/
+[19] OpenStreetMap contributors, "OpenStreetMap," ODbL 1.0. [Online]. Available: https://www.openstreetmap.org/copyright
 
-[20] OpenStreetMap contributors, "OpenStreetMap," ODbL 1.0. [Online]. Available: https://www.openstreetmap.org/copyright
+[20] OpenStreetMap Wiki, "Overpass API." [Online]. Available: https://wiki.openstreetmap.org/wiki/Overpass_API
 
-[21] OpenStreetMap Wiki, "Overpass API." [Online]. Available: https://wiki.openstreetmap.org/wiki/Overpass_API
+[21] D. Zanaga *et al.*, "ESA WorldCover 10 m 2021 v200," Zenodo, 2022, doi: 10.5281/zenodo.7254221.
 
-[22] D. Zanaga *et al.*, "ESA WorldCover 10 m 2021 v200," Zenodo, 2022, doi: 10.5281/zenodo.7254221.
+[22] adsb.lol, "Open ADS-B data (ODbL)." [Online]. Available: https://www.adsb.lol/
 
-[23] adsb.lol, "Open ADS-B data (ODbL)." [Online]. Available: https://www.adsb.lol/
+[23] IOGP, "EPSG:28992 – Amersfoort / RD New," EPSG Geodetic Parameter Dataset. [Online]. Available: https://epsg.io/28992
 
-[24] IOGP, "EPSG:28992 – Amersfoort / RD New," EPSG Geodetic Parameter Dataset. [Online]. Available: https://epsg.io/28992
+[24] pyproj contributors, "pyproj: Python interface to PROJ." [Online]. Available: https://pyproj4.github.io/pyproj/stable/
 
-[25] pyproj contributors, "pyproj: Python interface to PROJ." [Online]. Available: https://pyproj4.github.io/pyproj/stable/
+[25] Open Robotics, "Gazebo Harmonic documentation." [Online]. Available: https://gazebosim.org/docs/harmonic/
 
-[26] Open Robotics, "Gazebo Harmonic documentation." [Online]. Available: https://gazebosim.org/docs/harmonic/
+[26] Vite contributors, "Vite – Next generation frontend tooling." [Online]. Available: https://vite.dev/
 
-[27] Vite contributors, "Vite – Next generation frontend tooling." [Online]. Available: https://vite.dev/
+[27] S. Kennedy, "astral: Python calculations for the position of the sun and moon." [Online]. Available: https://github.com/sffjunkie/astral
 
-[28] S. Kennedy, "astral: Python calculations for the position of the sun and moon." [Online]. Available: https://github.com/sffjunkie/astral
+[28] N. Metropolis and S. Ulam, "The Monte Carlo method," *Journal of the American Statistical Association*, vol. 44, no. 247, pp. 335–341, 1949, doi: 10.1080/01621459.1949.10483310.
 
-[29] N. Metropolis and S. Ulam, "The Monte Carlo method," *Journal of the American Statistical Association*, vol. 44, no. 247, pp. 335–341, 1949, doi: 10.1080/01621459.1949.10483310.
+[29] D. Pascarella, G. Gigante, A. Vozella *et al.*, "A methodological framework for the risk assessment of drone intrusions in airports," *Aerospace*, vol. 9, no. 12, Art. no. 747, 2022, doi: 10.3390/aerospace9120747.
 
-[30] D. Pascarella, G. Gigante, A. Vozella *et al.*, "A methodological framework for the risk assessment of drone intrusions in airports," *Aerospace*, vol. 9, no. 12, Art. no. 747, 2022, doi: 10.3390/aerospace9120747.
+[30] PDOK, "Basisregistratie Grootschalige Topografie (BGT)." [Online]. Available: https://www.pdok.nl/
 
-[31] PDOK, "Basisregistratie Grootschalige Topografie (BGT)." [Online]. Available: https://www.pdok.nl/
+[31] H. Haverkort, L. Toma, and Y. Zhuang, "Computing visibility on terrains in external memory," *ACM Journal of Experimental Algorithmics*, vol. 13, 2009, doi: 10.1145/1412228.1412233.
 
-[32] H. Haverkort, L. Toma, and Y. Zhuang, "Computing visibility on terrains in external memory," *ACM Journal of Experimental Algorithmics*, vol. 13, 2009, doi: 10.1145/1412228.1412233.
+[32] G. C. Birch and B. L. Woo, "Counter unmanned aerial systems testing: Evaluation of VIS, SWIR, MWIR, and LWIR passive imagers," Sandia National Laboratories, Albuquerque, NM, USA, Rep. SAND2017-0921, 2017. [Online]. Available: https://www.osti.gov/servlets/purl/1342469
 
-[33] G. C. Birch and B. L. Woo, "Counter unmanned aerial systems testing: Evaluation of VIS, SWIR, MWIR, and LWIR passive imagers," Sandia National Laboratories, Albuquerque, NM, USA, Rep. SAND2017-0921, 2017. [Online]. Available: https://www.osti.gov/servlets/purl/1342469
+[33] T. S. Rappaport, *Wireless Communications: Principles and Practice*, 2nd ed. Upper Saddle River, NJ, USA: Prentice Hall, 2002.
 
-[34] T. S. Rappaport, *Wireless Communications: Principles and Practice*, 2nd ed. Upper Saddle River, NJ, USA: Prentice Hall, 2002.
+[34] Z. Zhang, "A flexible new technique for camera calibration," *IEEE Transactions on Pattern Analysis and Machine Intelligence*, vol. 22, no. 11, pp. 1330–1334, 2000, doi: 10.1109/34.888718.
 
-[35] Z. Zhang, "A flexible new technique for camera calibration," *IEEE Transactions on Pattern Analysis and Machine Intelligence*, vol. 22, no. 11, pp. 1330–1334, 2000, doi: 10.1109/34.888718.
+[35] R. E. Kalman, "A new approach to linear filtering and prediction problems," *Journal of Basic Engineering*, vol. 82, no. 1, pp. 35–45, 1960, doi: 10.1115/1.3662552.
 
-[36] R. E. Kalman, "A new approach to linear filtering and prediction problems," *Journal of Basic Engineering*, vol. 82, no. 1, pp. 35–45, 1960, doi: 10.1115/1.3662552.
+[36] P. E. Hart, N. J. Nilsson, and B. Raphael, "A formal basis for the heuristic determination of minimum cost paths," *IEEE Transactions on Systems Science and Cybernetics*, vol. 4, no. 2, pp. 100–107, 1968, doi: 10.1109/TSSC.1968.300136.
 
-[37] P. E. Hart, N. J. Nilsson, and B. Raphael, "A formal basis for the heuristic determination of minimum cost paths," *IEEE Transactions on Systems Science and Cybernetics*, vol. 4, no. 2, pp. 100–107, 1968, doi: 10.1109/TSSC.1968.300136.
+[37] P. Lewis *et al.*, "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 33, 2020, pp. 9459–9474. [Online]. Available: https://arxiv.org/abs/2005.11401
 
-[38] S. Koenig and M. Likhachev, "Fast replanning for navigation in unknown terrain," *IEEE Transactions on Robotics*, vol. 21, no. 3, pp. 354–363, 2005, doi: 10.1109/TRO.2004.838026.
+[38] Open Robotics, "rosbag2." [Online]. Available: https://github.com/ros2/rosbag2
 
-[39] P. Lewis *et al.*, "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Advances in Neural Information Processing Systems (NeurIPS)*, vol. 33, 2020, pp. 9459–9474. [Online]. Available: https://arxiv.org/abs/2005.11401
+[39] L. Meier, D. Honegger, and M. Pollefeys, "PX4: A node-based multithreaded open source robotics framework for deeply embedded platforms," in *Proc. IEEE Int. Conf. Robotics and Automation (ICRA)*, Seattle, WA, USA, 2015, pp. 6235–6240, doi: 10.1109/ICRA.2015.7140074.
 
-[40] Open Robotics, "rosbag2." [Online]. Available: https://github.com/ros2/rosbag2
+[40] C. Crick, G. Jay, S. Osentoski, B. Pitzer, and O. C. Jenkins, "Rosbridge: ROS for non-ROS users," in *Robotics Research* (Springer Proceedings in Advanced Robotics, vol. 100). Cham, Switzerland: Springer, 2017, pp. 493–504, doi: 10.1007/978-3-319-29363-9_28.
 
-[41] L. Meier, D. Honegger, and M. Pollefeys, "PX4: A node-based multithreaded open source robotics framework for deeply embedded platforms," in *Proc. IEEE Int. Conf. Robotics and Automation (ICRA)*, Seattle, WA, USA, 2015, pp. 6235–6240, doi: 10.1109/ICRA.2015.7140074.
+[41] M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman, "The PASCAL Visual Object Classes (VOC) challenge," *International Journal of Computer Vision*, vol. 88, no. 2, pp. 303–338, 2010, doi: 10.1007/s11263-009-0275-4.
 
-[42] PX4 Development Team, "Simulation," PX4 User Guide. [Online]. Available: https://docs.px4.io/main/en/simulation/
+[42] K. Bernardin and R. Stiefelhagen, "Evaluating multiple object tracking performance: The CLEAR MOT metrics," *EURASIP Journal on Image and Video Processing*, vol. 2008, Art. no. 246309, 2008, doi: 10.1155/2008/246309.
 
-[43] C. Crick, G. Jay, S. Osentoski, B. Pitzer, and O. C. Jenkins, "Rosbridge: ROS for non-ROS users," in *Robotics Research* (Springer Proceedings in Advanced Robotics, vol. 100). Cham, Switzerland: Springer, 2017, pp. 493–504, doi: 10.1007/978-3-319-29363-9_28.
+[43] C. D. Manning, P. Raghavan, and H. Schütze, *Introduction to Information Retrieval*. Cambridge, U.K.: Cambridge University Press, 2008.
 
-[44] M. Everingham, L. Van Gool, C. K. I. Williams, J. Winn, and A. Zisserman, "The PASCAL Visual Object Classes (VOC) challenge," *International Journal of Computer Vision*, vol. 88, no. 2, pp. 303–338, 2010, doi: 10.1007/s11263-009-0275-4.
+[44] F. H. Schreutelkamp and G. L. Strang van Hees, "Benaderingsformules voor de transformatie tussen RD- en WGS84-kaartcoördinaten," *NGT Geodesia*, Feb. 2001. [Online]. Available: https://dehollandsecirkel.courant.nu/issue/GEO/2001-02-01/edition/0/page/11
 
-[45] K. Bernardin and R. Stiefelhagen, "Evaluating multiple object tracking performance: The CLEAR MOT metrics," *EURASIP Journal on Image and Video Processing*, vol. 2008, Art. no. 246309, 2008, doi: 10.1155/2008/246309.
+[45] rasterio contributors, "rasterio: Geospatial raster I/O for Python programmers." [Online]. Available: https://rasterio.readthedocs.io/
 
-[46] C. D. Manning, P. Raghavan, and H. Schütze, *Introduction to Information Retrieval*. Cambridge, U.K.: Cambridge University Press, 2008.
+[46] M. Garland and P. S. Heckbert, "Fast polygonal approximation of terrains and height fields," Carnegie Mellon University, Pittsburgh, PA, USA, Tech. Rep. CMU-CS-95-181, 1995.
 
-[47] F. H. Schreutelkamp and G. L. Strang van Hees, "Benaderingsformules voor de transformatie tussen RD- en WGS84-kaartcoördinaten," *NGT Geodesia*, Feb. 2001. [Online]. Available: https://dehollandsecirkel.courant.nu/issue/GEO/2001-02-01/edition/0/page/11
+[47] V. Agafonkin (Mapbox), "Delatin," and K. Barron, "pydelatin." [Online]. Available: https://github.com/mapbox/delatin; https://github.com/kylebarron/pydelatin
 
-[48] rasterio contributors, "rasterio: Geospatial raster I/O for Python programmers." [Online]. Available: https://rasterio.readthedocs.io/
+[48] Khronos Group, "glTF 2.0 Specification." [Online]. Available: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
 
-[49] M. Garland and P. S. Heckbert, "Fast polygonal approximation of terrains and height fields," Carnegie Mellon University, Pittsburgh, PA, USA, Tech. Rep. CMU-CS-95-181, 1995.
+[49] International Civil Aviation Organization, *Annex 14 to the Convention on International Civil Aviation – Aerodromes, Volume I: Aerodrome Design and Operations*. Montréal, QC, Canada: ICAO. [Online]. Available: https://store.icao.int/
 
-[50] V. Agafonkin (Mapbox), "Delatin," and K. Barron, "pydelatin." [Online]. Available: https://github.com/mapbox/delatin; https://github.com/kylebarron/pydelatin
+[50] RobotWebTools, "rosbridge_suite." [Online]. Available: https://github.com/RobotWebTools/rosbridge_suite
 
-[51] Khronos Group, "glTF 2.0 Specification." [Online]. Available: https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html
+[51] Microsoft, "Playwright." [Online]. Available: https://playwright.dev/
 
-[52] International Civil Aviation Organization, *Annex 14 to the Convention on International Civil Aviation – Aerodromes, Volume I: Aerodrome Design and Operations*. Montréal, QC, Canada: ICAO. [Online]. Available: https://store.icao.int/
-
-[53] RobotWebTools, "rosbridge_suite." [Online]. Available: https://github.com/RobotWebTools/rosbridge_suite
-
-[54] Microsoft, "Playwright." [Online]. Available: https://playwright.dev/
-
-[55] Google, "SwiftShader." [Online]. Available: https://github.com/google/swiftshader
+[52] Google, "SwiftShader." [Online]. Available: https://github.com/google/swiftshader
 
 # Appendix A – Construction of the Eindhoven 3D Geospatial Model
 
@@ -1014,7 +1004,7 @@ Table A.1 shows how the terrain developed over the model versions, while the bui
 
 ## A.2 Coordinate reference system
 
-Raster and building data are delivered in RD New (Amersfoort / RD New, EPSG:28992) [24] with heights in NAP; this was confirmed from the GeoTIFF headers of both DTM files (EPSG:28992, 0.5 m pixels, nodata −9999) and from the 3DBAG file. OpenStreetMap data is delivered in WGS84 (EPSG:4326) and was transformed to RD New with pyproj [25]. All geometry is then shifted to a local metric frame with its origin at the AOI centre (RD 155,020 m, 385,103 m) and heights relative to z₀ = 14.0 m NAP, because absolute RD coordinates lose precision in single-precision graphics arithmetic. For the cursor read-out, the 3D view converts local coordinates back to RD New and to WGS84 with the approximation of Schreutelkamp and Strang van Hees [47].
+Raster and building data are delivered in RD New (Amersfoort / RD New, EPSG:28992) [23] with heights in NAP; this was confirmed from the GeoTIFF headers of both DTM files (EPSG:28992, 0.5 m pixels, nodata −9999) and from the 3DBAG file. OpenStreetMap data is delivered in WGS84 (EPSG:4326) and was transformed to RD New with pyproj [24]. All geometry is then shifted to a local metric frame with its origin at the AOI centre (RD 155,020 m, 385,103 m) and heights relative to z₀ = 14.0 m NAP, because absolute RD coordinates lose precision in single-precision graphics arithmetic. For the cursor read-out, the 3D view converts local coordinates back to RD New and to WGS84 with the approximation of Schreutelkamp and Strang van Hees [44].
 
 ## A.3 Data processing steps
 
@@ -1028,15 +1018,15 @@ Raster data (AHN) remain in RD New and are only resampled. 3DBAG footprints are 
 
 ### Terrain mesh generation
 
-Two methods were used. In V4–V6, the 0.5 m DTM was averaged to 10 m cells, gaps were filled by inverse-distance interpolation [48], and one vertex was placed at each cell; in the extension area, 4.68 % of the cells were interpolated. In V7, the DTM is averaged to 1 m cells using only valid pixels, cells without AHN data are interpolated and recorded in a fill mask, and the grid is triangulated by greedy Delaunay refinement (Delatin) [49], [50] until no cell deviates by more than 0.25 m from the mesh. Flat areas such as the airfield therefore receive large triangles, while ditches and embankments receive small ones. A 0.15 m bound was also tested (990,936 triangles, RMSE 0.047 m) but not adopted, because it nearly doubles the triangle count for a small visual gain.
+Two methods were used. In V4–V6, the 0.5 m DTM was averaged to 10 m cells, gaps were filled by inverse-distance interpolation [45], and one vertex was placed at each cell; in the extension area, 4.68 % of the cells were interpolated. In V7, the DTM is averaged to 1 m cells using only valid pixels, cells without AHN data are interpolated and recorded in a fill mask, and the grid is triangulated by greedy Delaunay refinement (Delatin) [46], [47] until no cell deviates by more than 0.25 m from the mesh. Flat areas such as the airfield therefore receive large triangles, while ditches and embankments receive small ones. A 0.15 m bound was also tested (990,936 triangles, RMSE 0.047 m) but not adopted, because it nearly doubles the triangle count for a small visual gain.
 
 ### Raster, OBJ, GLB and STL conversions
 
-The raster DTM is converted into a triangle mesh. The V4–V6 terrain and the building mesh are stored as Wavefront OBJ; the V7 terrain is stored as binary glTF 2.0 (GLB) [51], which loads faster in a browser than text-based OBJ. Vector surface data are converted into raster PNG textures. No STL conversion is part of the pipeline, because neither the browser model nor the Gazebo world requires STL.
+The raster DTM is converted into a triangle mesh. The V4–V6 terrain and the building mesh are stored as Wavefront OBJ; the V7 terrain is stored as binary glTF 2.0 (GLB) [48], which loads faster in a browser than text-based OBJ. Vector surface data are converted into raster PNG textures. No STL conversion is part of the pipeline, because neither the browser model nor the Gazebo world requires STL.
 
 ### 3D building models
 
-Each 3DBAG footprint is extruded from its ground height to its 70th-percentile roof height, which corresponds to the flat-roof LoD1.2 representation of 3DBAG [18]. Buildings without height or lower than 2 m are omitted, leaving 3,443 of the 3,472 footprints, which are merged into a single mesh. V7 loads this mesh unchanged and only colours roof and wall faces separately. Real roof shapes are not represented, although 1,706 buildings have the 3DBAG roof type "slanted", because this would require 3DBAG LoD2.2 geometry.
+Each 3DBAG footprint is extruded from its ground height to its 70th-percentile roof height, which corresponds to the flat-roof LoD1.2 representation of 3DBAG [17]. Buildings without height or lower than 2 m are omitted, leaving 3,443 of the 3,472 footprints, which are merged into a single mesh. V7 loads this mesh unchanged and only colours roof and wall faces separately. Real roof shapes are not represented, although 1,706 buildings have the 3DBAG roof type "slanted", because this would require 3DBAG LoD2.2 geometry.
 
 ### Merging of geographic layers
 
@@ -1057,7 +1047,7 @@ OpenStreetMap features were rasterised at 1.25 m per pixel into four layers (Tab
 
 Table A.2 shows that land use and vegetation form by far the largest layer, and how missing width information in OpenStreetMap was handled for line features. These layers make the airfield and its surroundings recognisable in the model, but the symbolic widths are a visual approximation and not measured dimensions.
 
-The symbolic taxiway width of 23 m equals the ICAO Annex 14 taxiway width for code letter E aircraft [52]. It makes the taxiways visible at a realistic scale but is not the measured paved width at EHEH.
+The symbolic taxiway width of 23 m equals the ICAO Annex 14 taxiway width for code letter E aircraft [49]. It makes the taxiways visible at a realistic scale but is not the measured paved width at EHEH.
 
 ## A.4 Differences between the earlier and current 3D proof of concept
 
@@ -1106,7 +1096,7 @@ This appendix gives the details of the preliminary tool, middleware and software
 
 ## B.1 Work carried out with Three.js
 
-The Three.js application, served with Vite [27], loads the model files of Section 4.3.2 (Appendix A.3) and provides a layer panel with visibility and opacity control, four camera presets (overview, top, low oblique, face north), a north arrow, a cursor read-out in RD New, WGS84 and model height, and a sun panel. The sun position is computed from the date and local time (Europe/Amsterdam) and drives a directional light with a 4,096 × 4,096 shadow map; sky colour and haze are visual choices, not a physical sky model. To keep the static scene responsive, V7 renders only after a change, recomputes the shadow map only when the sun or a layer changes, and uses grid-accelerated cursor picking. Three.js renders geometry and light only; it does not compute flight dynamics, gravity, collisions, sensors or radio propagation.
+The Three.js application, served with Vite [26], loads the model files of Section 4.3.2 (Appendix A.3) and provides a layer panel with visibility and opacity control, four camera presets (overview, top, low oblique, face north), a north arrow, a cursor read-out in RD New, WGS84 and model height, and a sun panel. The sun position is computed from the date and local time (Europe/Amsterdam) and drives a directional light with a 4,096 × 4,096 shadow map; sky colour and haze are visual choices, not a physical sky model. To keep the static scene responsive, V7 renders only after a change, recomputes the shadow map only when the sun or a layer changes, and uses grid-accelerated cursor picking. Three.js renders geometry and light only; it does not compute flight dynamics, gravity, collisions, sensors or radio propagation.
 
 ## B.2 Status of PX4, ROS 2 and Rosbridge
 
@@ -1118,16 +1108,16 @@ The preliminary environment tests are listed in Table B.1. The Gazebo physics te
 |---|---|---|---|
 | Gazebo physics | Gazebo Harmonic 8.15.0 (DART engine) in an empty world: start-up, gravity, ground collision | Passed; mean real-time factor 0.9995 at a 1 ms step (four samples) | Collision with the Eindhoven terrain |
 | Gazebo Eindhoven world | World-builder script | Tested on format-identical test files only | World checked with the real files |
-| PX4 installation | PX4-Autopilot v1.16.2 [41]: source, SITL binary, dependencies, `px4_msgs` version match | Installation verified | – |
+| PX4 installation | PX4-Autopilot v1.16.2 [39]: source, SITL binary, dependencies, `px4_msgs` version match | Installation verified | – |
 | PX4 runtime | Not carried out | – | PX4 SITL flight; PX4–ROS 2 communication; PX4 with Gazebo |
 | ROS 2 | ROS 2 Jazzy [7] publisher and subscriber on a test topic (Ubuntu 24.04 under WSL2) | Passed; mean rate 1.000 Hz, intervals 0.999–1.001 s | System topics (Section 4.5) |
-| Rosbridge | Rosbridge 2.7.1 [43], [53] WebSocket to a browser test page | Messages received and displayed | Connection to the 3D view; display latency |
+| Rosbridge | Rosbridge 2.7.1 [40], [50] WebSocket to a browser test page | Messages received and displayed | Connection to the 3D view; display latency |
 
 Table B.1 establishes the status of individual tools rather than of an integrated simulation. The Gazebo Eindhoven world has been tested only on format-identical test files, so the empty-world physics test and the PX4 installation check do not demonstrate that the Eindhoven environment and PX4 operate together, and neither PX4–ROS 2 communication nor PX4 with Gazebo has been validated. That integration is planned for ESC 492, and the table marks its starting point.
 
 ## B.3 System Dashboard and verification tests
 
-The System Dashboard of V7 shows the integration status in three groups, so that test results are not mistaken for live status: runtime values measured by the page (rendering, number of models loaded), offline validation results from the reports of Table B.1 with their test date, and the live connection, which shows "Not connected" because no WebSocket client has been implemented yet. PX4–ROS 2 communication is shown as "Not validated". The software was verified with automated tests in a headless browser (Playwright [54] with SwiftShader software rendering [55]) (Table B.2).
+The System Dashboard of V7 shows the integration status in three groups, so that test results are not mistaken for live status: runtime values measured by the page (rendering, number of models loaded), offline validation results from the reports of Table B.1 with their test date, and the live connection, which shows "Not connected" because no WebSocket client has been implemented yet. PX4–ROS 2 communication is shown as "Not validated". The software was verified with automated tests in a headless browser (Playwright [51] with SwiftShader software rendering [52]) (Table B.2).
 
 **Table B.2.** Software verification tests of the V7 proof of concept (9 December 2026).
 
