@@ -14,7 +14,7 @@ The camera and Wi-Fi components send their outputs to the fusion and threat asse
 
 ## 3.2 Visual detection and tracking component
 
-This component finds the mock drone in each camera frame and gives it an ID that stays the same from frame to frame. It has four runtime modules and one offline module (Figure 3.2, Table 3.1). The runtime modules run inside one ROS 2 node, because sending full-resolution frames between separate nodes 20 times per second would add copying and delay. Inside the node, each module is a separate class with one input and one output.
+This component finds the mock drone in each camera frame and gives it an ID that stays the same from frame to frame. It has four runtime modules and one offline module (Figure 3.2, Table 3.1). The runtime modules run inside one ROS 2 node, because sending full-resolution frames between separate nodes 20 times per second would add copying and delay. Inside the node, each module is a separate class with one input and one output. This is the planned design, and its details may change during the implementation in ESC 492.
 
 ![Figure 3.2 – Modules of the visual detection and tracking component](./module-diagram.png)
 
@@ -35,7 +35,7 @@ A frame passes through the four runtime modules in order, and only the publisher
 
 Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
-The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it.
+The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it. The YOLO version has not been fixed yet. YOLO11 is the current candidate, and the final choice will be made in ESC 492 by comparing the accuracy (mAP@0.5) and inference time of candidate versions on the same data.
 
 The detector also separates the model from the program that runs it. The model is trained offline and exported to a TensorRT engine file, and the runtime detector only loads this file. TensorRT is therefore not a separate step after YOLO: it is the way the YOLO model is executed on the laptop GPU. The model can be retrained without changing the runtime, and the runtime precision can be changed without retraining the model.
 
@@ -60,9 +60,7 @@ The division follows the information-hiding principle [5]: each module hides one
 
 | Change | Why it may happen | Module that changes | Modules that do not change |
 |---|---|---|---|
-| New or retrained YOLO model | More training data, or recordings of the mock drone in the test area | Model build (new engine file) | Frame source, tracker, publisher, fusion |
-| INT8 instead of FP16 | FP16 too slow for the required frame rate | Detector runtime | Model, tracker, publisher, fusion |
-| Larger input size or tiles | The drone is too small in the frame at the far edge of the test area | Detector | Tracker, publisher, fusion (boxes stay in full-frame pixels) |
+| Different YOLO version, training data or model settings | The model has not been fixed yet and will be chosen after tests in ESC 492 | Detector and model build | Frame source, tracker, publisher, fusion |
 | Frame differencing added to YOLO | Tests show false or missed detections that motion information could correct | Detector | Tracker, publisher, fusion |
 | Another tracker (e.g. BoT-SORT [6]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
 | GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
@@ -70,7 +68,7 @@ The division follows the information-hiding principle [5]: each module hides one
 
 **Table 3.3.** Expected changes and the modules they affect.
 
-In every row of Table 3.3 only one module changes, and no change reaches the fusion component, because the detection message in Table 3.2 stays the same.
+In every row of Table 3.3 the change stays inside this component and does not reach the fusion component, because the detection message in Table 3.2 stays the same.
 
 The division also lets each module be tested on its own, which is the module-level testing stage in Section 4: decoding time per frame for the frame source, inference time and mAP@0.5 for the detector, and track breaks and ID switches for the tracker. Because the frame source accepts recorded video, these tests can be repeated on the same recordings for every change in Table 3.3.
 
