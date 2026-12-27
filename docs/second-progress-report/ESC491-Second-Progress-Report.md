@@ -153,8 +153,8 @@ To keep our workflow organized and avoid overlapping work, we divided the system
 
 | Team Member | Primary Responsibility (Module/Layer) | Secondary Task |
 | :--- | :--- | :--- |
-| **Yaren Duyan** | Builds the world model, risk grid and safe routing, and the simulation environment. In ESC 491: a Three.js proof of concept of Eindhoven and an initial Gazebo version of the map for the Final Report. In ESC 492: the risk grid and routing module, and the full Gazebo Harmonic environment with PX4 and ROS 2. | Prepares spatial geodata for the Eindhoven environment, validates the terrain model against AHN and 3DBAG, and runs the Monte Carlo evaluation with Yağız Akkaya in ESC 492. |
-| **Aydan Doğan** | Handles the camera detection layer, using YOLO for visual object detection and target tracking to extract bearing angles from camera frames. | Works on camera calibration using OpenCV and evaluates datasets to improve detection accuracy. |
+| **Yaren Duyan** | Builds the world model, risk grid and safe routing, and the simulation environment. In ESC 491: a Three.js proof of concept of Eindhoven and an initial Gazebo version of the map for the Final Report. In ESC 492: the risk grid and routing module, and the full Gazebo Harmonic environment with PX4 and ROS 2.| Prepares spatial geodata for the Eindhoven environment, validates the terrain model against AHN and 3DBAG, and runs the Monte Carlo evaluation with Yağız Akkaya in ESC 492. |
+| **Aydan Doğan** | Handles the camera detection layer, using YOLO for visual object detection and target tracking in camera frames, and passes the drone's pixel box to the fusion module, which converts it into a bearing. | Works on camera calibration using OpenCV and evaluates datasets to improve detection accuracy. |
 | **Adil Mert İş** | Develops the RF detection and range model by capturing 2.4 GHz Wi-Fi packets via the ESP32 receiver and converting RSSI values into distance estimates. | Sets up the ESP32 receiver hardware on-site and runs field calibration tests to tune signal loss parameters. |
 | **Mert Gökalp** | Owns the tracking and sensor fusion layer (Kalman filter), threat scoring, and the C2 operator interface built with Three.js and milsymbol.js. | Leads end-to-end ROS 2 integration across all software modules and tests real-time UI visualization updates. |
 | **Yağız Akkaya** | Implements the decision and recommendation engine, combining deterministic doctrine rules with a cloud LLM API and RAG for cited explanations. | Manages technical documentation and runs Monte Carlo simulation scenarios to evaluate system performance. |
@@ -177,8 +177,8 @@ To keep our project realistic, we clearly defined the limits of our prototype fr
 | **Single target in daylight** | Reduces the need for infrared/night-vision sensors and multi-target data association algorithms during the initial prototype phase. |
 | **Cooperative 2.4 GHz Wi-Fi signal for confirmation and ranging** | In the physical demo, the mock drone carries an ESP32 transmitter so the receiver can confirm RF presence and estimate range via RSSI. |
 | **Centralized processing on a standard laptop** | Running all ROS 2 nodes on one laptop removes the need for onboard compute hardware (such as a Jetson) and simplifies real-time debugging during live tests. |
-| **Pre-agreed success criteria** | Defining clear position error and detection thresholds before field testing ensures objective validation of the prototype. |
-| Campus-to-Eindhoven scaling (s = 100, k = 10) | Scales our 15 m campus demo tracks up to the 1.5 km Eindhoven airport grid (s = 100) inside the simulation environment (Three.js and an initial Gazebo map in ESC 491, the full Gazebo environment in ESC 492) while keeping simulated drone speeds realistic at 10 m/s (k = 10). |
+| **Success criteria agreed before field testing** | Defining clear position error and detection thresholds before field testing ensures objective validation of the prototype. The thresholds that are still marked "to be agreed" in Section 4.6 will be set with our supervisors at the start of ESC 492, before the campus tests begin. |
+| **Campus-to-Eindhoven scaling (s = 100, k = 10)** | Scales our 15 m campus demo tracks up to the 1.5 km Eindhoven airport grid (s = 100) inside the simulation environment (Three.js and an initial Gazebo map in ESC 491, the full Gazebo environment in ESC 492) while keeping simulated drone speeds realistic at 10 m/s (k = 10). |
 
 Table 1.4.1 shows that our assumptions keep the prototype simple enough to build within two terms: one fixed camera, one cooperative target in daylight and all processing on one laptop, while the calibrated RSSI model and the scaling factors connect the campus tests to the Eindhoven scenario.
 
@@ -201,7 +201,7 @@ Table 1.4.2 shows that two dependencies set the order of our work: the interface
 
 | Constraint | Justification |
 | :--- | :--- |
-| **Total hardware budget of ₺10,088** | Limits sensor selection to cost-effective off-the-shelf components (a single USB/IP camera and ESP32 boards) rather than expensive radar or LiDAR units. |
+| **Total hardware budget of ₺10,088** | Limits sensor selection to cost-effective off-the-shelf components (a single PoE IP camera and ESP32 boards) rather than expensive radar or LiDAR units. |
 | **Demo area dimensions (~15 m × 17 m, next to Academic Hall 1)** | Restricts physical flight paths to a small, controlled outdoor area, requiring spatial and temporal scaling in the simulation environment to simulate real airport airspaces. |
 | **Flight and campus area permissions** | Test flights on campus require prior approval and strict safety boundaries to protect equipment and people in the area. |
 | **Academic semester timeline** | Limits ESC 491 to research, design and first prototypes, with the integrated working system planned for ESC 492; advanced features such as swarm tracking or D* Lite replanning are treated as extensions. |
@@ -236,13 +236,15 @@ Table 1.5 lists our milestones for both terms. The "planned" column comes from t
 
 ### Progress against the first plan
 
+As Table 1.5 shows, M1–M5 are done, M6 is partly done, M7–M9 close ESC 491, and M10–M14 are planned for ESC 492.
+
 Five milestones are already behind us, and the remaining ones are planned with what we have learned so far. Some of them took longer than the first plan expected. In most cases this was because we took the time to make a decision properly, and those decisions shaped the project for the better (Section 1.1).
 
 The hardware list (M3) was accepted in early November rather than in week 3. Between 28 October and 2 November we refined the scope together with our supervisors, from four Jetson-based nodes to a single fixed PoE IP camera with processing on a laptop. This gave us a setup that is affordable, realistic to build, and fits the demo area. Choosing the pilot region (M5) also took longer than planned: instead of picking a region early, we prepared and tested four candidates and chose Eindhoven on 3 December, based on the data we could actually access and verify.
 
 We decided to write the interface definitions (M6) once the decisions they depend on were settled, such as the role of the Wi-Fi receiver, which was settled in early December. This way the interfaces describe the system we are really building. They are now partly defined, and completing them is one of our next steps before the integrated system is developed.
 
-Since the hardware has been ordered but has not arrived yet, the camera and Wi-Fi module tests (M10) will start as soon as it is delivered. In line with the deliverables in Section 1.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focus on a solid design, the research behind it and the first prototypes, and we close the term with the final report and presentation (M8, M9).
+Running every module on its own with mock data (M10) does not need the hardware, so it can start at the beginning of ESC 492. The hardware has been ordered but has not arrived yet; it is needed for the on-site calibration and the campus demo (M13). In line with the deliverables in Section 1.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focus on a solid design, the research behind it and the first prototypes, and we close the term with the final report and presentation (M8, M9).
 
 ## 1.6 Activity diagram
 
@@ -252,7 +254,7 @@ Figure 1.6 shows how we run the project, from the first proposal to the end of E
 
 **Figure 1.6.** Project process activity diagram.
 
-We started by revising the proposal and agreeing on a task plan. Next we defined the requirements and the hardware scope, and refined that scope together with our supervisors until the hardware list was accepted and could be ordered. Once we had chosen the pilot region and written the interface definitions, the five modules could be developed in parallel, each by its owner. The bars in the figure mark where the work splits into these parallel branches and where it comes together again.
+We started by revising the proposal and agreeing on a task plan. Next we defined the requirements and the hardware scope, and refined that scope together with our supervisors until the hardware list was accepted and could be ordered. Once we had chosen the pilot region and started the interface definitions, the five modules could be developed in parallel, each by its owner. The bars in the figure mark where the work splits into these parallel branches and where it comes together again.
 
 Every week we meet as a team, and every two weeks we also meet our supervisors. When the scope or the design changes, we update the interface definitions and the affected tasks before the next iteration begins. This loop is the core of our Agile approach (Section 1.1), and it continues until the end of the term. ESC 491 then closes with the second progress report, the final report and the presentation.
 
@@ -270,7 +272,7 @@ Solid bars are periods whose dates are recorded in our repository. Much of our r
 
 The first half of the term was mostly shared work. After revising the proposal and agreeing on a task plan, we prepared and tested proposals for four candidate pilot regions and wrote the first progress report, while Yağız worked out the hardware scope and list together with our supervisors. Comparing the regions turned out to take longer than the proposals themselves, and the discussion continued until we chose Eindhoven on 3 December. Alongside these, everyone carried out literature and data-source research for their own part: the doctrine corpus, the literature review, the system diagrams and the system requirements.
 
-In the second half of the term the focus moved to the individual modules.Each of us researched the methods and tools for our own part: tracking and the C2 link, the camera detection pipeline and the drone detection datasets it will be trained on, the Wi-Fi receiver and ROS 2, and the simulation environment, including a first Gazebo world builder that will be used to prepare the initial Gazebo map for the ESC 491 Final Report and developed further in ESC 492.This research led to concrete results, such as the selected YOLO training datasets, the first Three.js 3D views of the pilot region and the decision on how the drone's position will be estimated (8 December).
+In the second half of the term the focus moved to the individual modules. Each of us researched the methods and tools for our own part: tracking and the C2 link, the camera detection pipeline and the drone detection datasets it will be trained on, the Wi-Fi receiver and ROS 2, and the simulation environment, including a first Gazebo world builder that will be used to prepare the initial Gazebo map for the ESC 491 Final Report and developed further in ESC 492. Once Eindhoven had been chosen, we also prepared the data for the pilot region. This research led to concrete results, such as the selected YOLO training datasets, the first Three.js 3D views of the pilot region and the decision on how the drone's position will be estimated (8 December).
 
 The hardware was ordered after the list had been accepted and is still on its way, so the work that needs it is planned for ESC 492. We close ESC 491 with the second progress report (27 December), the final report (2 January 2027) and the final presentation (7 January 2027).
 
@@ -288,9 +290,9 @@ Figures 1.8a and 1.8b show how the work is divided between us and how the tasks 
 
 The chart follows the deliverables in Section 1.2, the responsibilities in Section 1.3 and the dependencies in Section 1.4. In ESC 491 much of the work was shared: the planning, the literature research, the comparison and choice of the pilot region, and the reports. Some tasks were led by one member: Yağız worked out the hardware scope and list together with our supervisors (C), Aydan researched the drone detection datasets the camera model will be trained on (Z), and once Eindhoven had been chosen, Yaren built the first 3D mapping prototype of the region in Three.js (X). The interface definitions (I) are the link between the two terms. Once they are completed, the four modules (camera detection, the ESP32 receiver, the risk grid and 3D world model, and the decision engine) can be developed in parallel by their owners.
 
-In parallel, Yaren adapts the Eindhoven model built in ESC 491 to Gazebo (T), which becomes the main platform for physics-based simulation. The camera detection (L) builds on Aydan's dataset research. The fusion and threat score (P) needs the outputs of the camera and the ESP32 receiver, and the C2 interface and ROS 2 integration (Q) brings all modules together at the desk. The on-site calibration (R) is the only task that depends on the hardware delivery (H). The campus demo (S) therefore needs both the integrated system and the calibrated sensors, and the Monte Carlo evaluation (U) runs on the integrated system and the Gazebo environment in parallel with it. Together with the dataset and source catalogue (Y), they feed into the ESC 492 final report.
+In parallel, Yaren completes the adaptation of the Eindhoven model to Gazebo (T): the initial Gazebo map, prepared for the ESC 491 Final Report, is extended with PX4 and ROS 2 and becomes the main platform for physics-based simulation. The camera detection (L) builds on Aydan's dataset research. The fusion and threat score (P) needs the outputs of the camera and the ESP32 receiver, and the C2 interface and ROS 2 integration (Q) brings all modules together at the desk. The on-site calibration (R) is the only task that depends on the hardware delivery (H). The campus demo (S) therefore needs both the integrated system and the calibrated sensors, and the Monte Carlo evaluation (U) runs on the integrated system and the Gazebo environment in parallel with it. Together with the dataset and source catalogue (Y), they feed into the ESC 492 final report.
 
-We do not expect the hardware to arrive before the end of ESC 491, so everything that needs it is planned for ESC 492. With our current estimates, the longest chain of tasks in ESC 492 (camera or ESP32 module → fusion → integration → campus demo → final report) takes about 12 weeks, which leaves around two weeks of margin in a 14-week term. Because the calibration (R) takes about a week and has to be finished before the campus demo starts, the hardware should arrive by roughly week 7 of ESC 492 for this plan to hold.
+We do not expect the hardware to arrive before the end of ESC 491, so everything that needs it is planned for ESC 492. With our current estimates, the longest chain of tasks in ESC 492 (camera or ESP32 module → fusion → integration → campus demo → final report) takes about 12 weeks. Together with finishing the interface definitions (I, about a week) at the start of the term, this becomes about 13 weeks, which leaves around one week of margin in a 14-week term. Because the calibration (R) takes about a week and has to be finished before the campus demo starts, the hardware should arrive by roughly week 8 of ESC 492 for this plan to hold.
 
 **Table 1.8.** Tasks, owners, durations and dependencies.
 
@@ -307,8 +309,8 @@ We do not expect the hardware to arrive before the end of ESC 491, so everything
 | G | Pilot-region comparison and decision (Eindhoven) | All | 5.5 wk (done) | B |
 | X | 3D mapping prototype of Eindhoven (Three.js) | Yaren Duyan | 1 wk (done) | G |
 | I | Interface definitions | Mert Gökalp, Adil Mert İş | 1 wk est. | G, E |
-| J | Second progress report | All | 2.5 wk | F, G |
-| K | Final report and presentation (ESC 491) | All | 2.5 wk | J |
+| J | Second progress report | All | 3.5 wk | F, G |
+| K | Final report and presentation (ESC 491) | All | 1.5 wk | J |
 | H | Hardware delivery (expected in ESC 492) | All | date open | C |
 | L | Camera detection and tracking (YOLO) | Aydan Doğan | 3 wk est. | I, Z |
 | M | ESP32 receiver and RSSI range model | Adil Mert İş | 3 wk est. | I |
@@ -467,16 +469,16 @@ System performance will be assessed using the evaluation metrics and acceptance 
 
 ### 4.1.1 Scope of ESC 491 and ESC 492
 
-The project is carried out over two courses. ESC 491 covers research, data collection, system design, preliminary technical work and the planning of the evaluation. The final implementation, coding, integration and performance testing of the system will be carried out in ESC 492. This chapter therefore answers the question **how the system will be evaluated in ESC 492**. Results reported in this chapter are limited to the preliminary technical validation carried out in ESC 491, and every activity that has not yet been carried out is labelled as planned for ESC 492.
+The project is carried out over two courses. ESC 491 covers research, data collection, system design, preliminary technical work and the planning of the evaluation. The final implementation, coding, integration and performance testing of the system will be carried out in ESC 492. This chapter therefore answers the question **how the system will be evaluated in ESC 492**. Results reported in this chapter are limited to the preliminary technical validation carried out in ESC 491, and every activity that has not yet been carried out is labelled as planned, either for the ESC 491 Final Report or for ESC 492.
 
 **Table 4.1.1.** Scope of the evaluation work in ESC 491 and ESC 492.
 
 | Course | Evaluation-related work |
 |---|---|
-| ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [14]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
-| ESC 492 (planned) | Adaptation of the geospatial model to Gazebo; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
+| ESC 491 (completed and ongoing) | Research of evaluation methods and tools; specification of the analytical models [14]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary tests of ROS 2, Rosbridge and Gazebo, and a PX4 installation check (Section 4.3.3); definition of metrics and initial acceptance criteria, with some thresholds still to be agreed (Section 4.6); an initial Gazebo version of the map (planned for the Final Report) |
+| ESC 492 (planned) | Completion of the Gazebo environment with PX4 and ROS 2; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
 
-Table 4.1.1 shows that ESC 491 establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. Each section of this chapter keeps this distinction, and results are reported only for the work in the first row.
+Table 4.1.1 shows that ESC 491 establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. Each section of this chapter keeps this distinction, and results are reported only for the completed work in the first row.
 
 **Table 4.1.2.** Evaluation methods and where they are described.
 
@@ -1146,10 +1148,10 @@ The preliminary environment tests are listed in Table B.1. The Gazebo physics te
 
 **Table B.1.** Preliminary simulation and middleware tests (7 December 2026).
 
-| Item | Carried out in ESC 491 | Result | Planned for ESC 492 |
+| Item | Carried out in ESC 491 | Result | Planned (ESC 492 unless stated) |
 |---|---|---|---|
 | Gazebo physics | Gazebo Harmonic 8.15.0 (DART engine) in an empty world: start-up, gravity, ground collision | Passed; mean real-time factor 0.9995 at a 1 ms step (four samples) | Collision with the Eindhoven terrain |
-| Gazebo Eindhoven world | World-builder script | Tested on format-identical test files only | World checked with the real files |
+| Gazebo Eindhoven world | World-builder script | Tested on format-identical test files only | World checked with the real files (ESC 491 Final Report) |
 | PX4 installation | PX4-Autopilot v1.16.2 [41]: source, SITL binary, dependencies, `px4_msgs` version match | Installation verified | – |
 | PX4 runtime | Not carried out | – | PX4 SITL flight; PX4–ROS 2 communication; PX4 with Gazebo |
 | ROS 2 | ROS 2 Jazzy [7] publisher and subscriber on a test topic (Ubuntu 24.04 under WSL2) | Passed; mean rate 1.000 Hz, intervals 0.999–1.001 s | System topics (Section 4.5) |
