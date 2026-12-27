@@ -38,21 +38,23 @@ R = [
  ("Aydan Doğan", "ByteTrack, TensorRT, DeepStream research", D(11,16), D(11,28), "approx", None),
  ("Aydan Doğan", "Drone detection dataset research (YOLO)", D(11,28), D(12,8), "approx", None),
  ("Aydan Doğan", "Report 2: Modular design (Section 3)", D(12,3), D(12,8), "approx", None),
- ("Yaren Duyan", "Report 1: Literature review", D(10,19), D(11,14), "approx", None),
+ ("Yaren Duyan", "Report 1: Literature review contributions", D(10,19), D(11,14), "approx", None),
  ("Yaren Duyan", "Gazebo, PX4 and ROS 2 research", D(11,20), D(12,3), "approx", None),
  ("Yaren Duyan", "Gazebo world builder (first version)", D(11,25), D(12,2), "approx", None),
  ("Yaren Duyan", "Three.js 3D prototypes of Eindhoven", D(12,6), D(12,10), "doc", None),
  ("Yaren Duyan", "ROS 2, Gazebo, PX4 environment tests (software only)", D(12,6), D(12,8), "approx", None),
  ("Yaren Duyan", "Report 2: Evaluation methods (Section 4)", D(12,6), D(12,10), "doc", None),
+ ("Yaren Duyan", "Initial Gazebo map (for the ESC 491 Final Report)", D(12,28), D(1,2,2027), "plan", None),
  ("Yağız Akkaya", "Doctrine corpus and knowledge base", D(10,1), D(10,30), "approx", None),
  ("Yağız Akkaya", "Eindhoven proposal and data test", D(10,18), D(11,8), "approx", None),
  ("Yağız Akkaya", "Hardware scope and list (with supervisors)", D(10,28), D(11,6), "doc", D(11,6)),
+ ("Yağız Akkaya", "Report 1: Literature review", D(10,26), D(11,14), "approx", None),
  ("Yağız Akkaya", "Report 1: Computational model, editing", D(11,2), D(11,15), "approx", None),
  ("Yağız Akkaya", "Report 2: Standards (Section 2)", D(12,3), D(12,8), "approx", None),
  ("Yağız Akkaya", "Positioning method decision (RSSI + camera)", D(12,7), D(12,8), "approx", D(12,8)),
 ]
 
-fig, ax = plt.subplots(figsize=(15, 13.6), dpi=150)
+fig, ax = plt.subplots(figsize=(15, 14.4), dpi=150)
 n = len(R); ys = list(range(n))[::-1]; h = 0.62
 for y, (g, t, a, b, kind, ms) in zip(ys, R):
     c = COL[g]; w = (b - a).days + 1
