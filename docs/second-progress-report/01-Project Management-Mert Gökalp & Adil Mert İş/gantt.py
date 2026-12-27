@@ -10,7 +10,7 @@ import matplotlib.dates as md
 from matplotlib.patches import Patch
 from matplotlib.lines import Line2D
 
-W1, TODAY = date(2026, 9, 28), date(2026, 12, 13)
+W1, TODAY = date(2026, 9, 28), date(2026, 12, 27)
 D = lambda m, d, y=2026: date(y, m, d)
 COL = {"Team": "#5b6270", "Mert Gökalp": "#2f6aa3", "Adil Mert İş": "#b5651d",
        "Aydan Doğan": "#3d7d46", "Yaren Duyan": "#8a4ea0", "Yağız Akkaya": "#a07d12"}
@@ -24,8 +24,8 @@ R = [
  ("Team", "Hardware order and delivery", D(11,6), TODAY, "wait", None),
  ("Team", "First progress report", D(11,1), D(11,15), "approx", D(11,15)),
  ("Team", "Pilot-region comparison and decision", D(10,26), D(12,3), "approx", D(12,3)),
- ("Team", "Second progress report", D(12,3), D(12,20), "doc", D(12,20)),
- ("Team", "Final report and presentation", D(12,21), D(1,7,2027), "plan", [D(1,2,2027), D(1,7,2027)]),
+ ("Team", "Second progress report", D(12,3), D(12,27), "doc", D(12,27)),
+ ("Team", "Final report and presentation", D(12,28), D(1,7,2027), "plan", [D(1,2,2027), D(1,7,2027)]),
  ("Mert Gökalp", "Report 1: Project overview and integration", D(11,4), D(11,12), "approx", None),
  ("Mert Gökalp", "Tracking, CoT/ATAK and ROS 2 research", D(11,18), D(12,3), "approx", None),
  ("Mert Gökalp", "Pilot-region data extraction, Eindhoven sources", D(11,26), D(12,7), "approx", None),
@@ -62,7 +62,8 @@ for y, (g, t, a, b, kind, ms) in zip(ys, R):
         ax.barh(y, w, left=a, height=h, color=c, alpha=0.38, edgecolor=c, ls="--", lw=1.0, zorder=2)
     elif kind == "wait":
         ax.barh(y, w, left=a, height=h, color="white", edgecolor=c, hatch="////", lw=1.0, zorder=2)
-        ax.text(b + timedelta(days=2), y, "ordered, waiting for delivery", va="center", fontsize=8.5, color="#3b4250")
+        ax.text(a + (b - a) / 2, y, "ordered, waiting for delivery", ha="center", va="center", fontsize=8.5, color="#3b4250",
+                bbox=dict(facecolor="white", edgecolor="none", pad=1.5), zorder=3)
     elif kind == "plan":
         ax.barh(y, w, left=a, height=h, color="white", edgecolor=c, lw=1.2, ls=":", zorder=2)
     for m in (ms if isinstance(ms, list) else [ms] if ms else []):
@@ -79,7 +80,7 @@ for i, (y, r) in enumerate(zip(ys, R)):
                 fontsize=10.5, fontweight="bold", color=COL[r[0]])
         prev = r[0]
 ax.axvline(TODAY, color="#b0404a", lw=1.3, ls="--", zorder=4)
-ax.text(TODAY + timedelta(days=1), -0.75, "status on 13 Dec", color="#b0404a", fontsize=8.5, va="bottom")
+ax.text(TODAY + timedelta(days=1), -0.75, "status on 27 Dec", color="#b0404a", fontsize=8.5, va="bottom")
 ax.set_xlim(D(9,28), D(1,11,2027)); ax.set_ylim(-0.8, n - 0.3)
 ax.xaxis.set_major_locator(md.WeekdayLocator(byweekday=md.MO))
 ax.xaxis.set_major_formatter(md.DateFormatter("%d %b"))
