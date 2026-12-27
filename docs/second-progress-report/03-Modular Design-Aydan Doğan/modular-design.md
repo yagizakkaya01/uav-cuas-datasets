@@ -20,27 +20,27 @@ This component finds the mock drone in each camera frame and gives it an ID that
 
 **Figure 3.2.** Modules of the visual detection and tracking component.
 
-A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the trained model file, shown by the dashed arrow.
+A frame passes through the four runtime modules in order, and only the publisher communicates with another component. The offline model build is connected to the runtime chain by a single file, the TensorRT engine, shown by the dashed arrow.
 
+**Table 3.1.** Modules, inputs and outputs.
 
 | Module | Input | Output | Design decision it hides |
 |---|---|---|---|
-| Frame source | RTSP stream from the IP camera (2560 × 1440, 20 fps) or a recorded video | Decoded frame and its capture time | Live camera or recording |
-| Detector | Frame | Drone boxes (centre, width, height in pixels) with confidence scores | YOLO model [2], its classes and input size |
+| Frame source | RTSP stream from the IP camera (2560 × 1440, 20 fps) or a recorded video | Decoded frame and its capture time | Decoding method (CPU or GPU); live camera or recording |
+| Detector | Frame | Drone boxes (centre, width, height in pixels) with confidence scores | YOLO model [2] and its classes, input size, runtime (PyTorch or TensorRT FP16 [3]) |
 | Tracker | Drone boxes and capture time | The same boxes with a persistent track ID | Matching algorithm (ByteTrack [4]) and its thresholds |
 | Publisher | Tracked boxes | Message on `/detections` (Table 3.2) | Message transport (ROS 2) |
-| Model build (offline) | Labelled drone and bird images | Trained model file | Training data and training settings |
-
-**Table 3.1.** Modules, inputs and outputs.
+| Model build (offline) | Labelled drone and bird images | TensorRT engine file | Training data and export settings |
 
 Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
 The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it. The YOLO version has not been fixed yet. YOLO11 is the current candidate, and the final choice will be made in ESC 492 by comparing the accuracy (mAP@0.5) and inference time of candidate versions on the same data.
 
-The detector also separates the model from the program that runs it. The model is trained offline and saved as a file, and the runtime detector only loads this file, so the model can be retrained without changing the runtime.
+The detector also separates the model from the program that runs it. The model is trained offline and exported to a TensorRT engine file, and the runtime detector only loads this file. TensorRT is therefore not a separate step after YOLO: it is the way the YOLO model is executed on the laptop GPU. The model can be retrained without changing the runtime, and the runtime precision can be changed without retraining the model.
 
 The tracker gives each drone an ID in image coordinates. The fusion and threat assessment component keeps its own track IDs and compares them with the IDs it receives from this component, for example to recognise false detections. In the first report this component also estimated the drone's ground position; this step has moved to the fusion component, which combines the camera detections with the range obtained from the ESP32 RSSI. Table 3.2 gives the message between the two components.
 
+**Table 3.2.** Detection message (`/detections`), one per frame.
 
 | Field | Type or unit | Meaning |
 |---|---|---|
@@ -49,29 +49,27 @@ The tracker gives each drone an ID in image coordinates. The fusion and threat a
 | `detections[].bbox` | cx, cy, w, h in pixels | Box in full-frame image coordinates |
 | `detections[].score` | 0–1 | Detector confidence |
 
-**Table 3.2.** Detection message (`/detections`), one per frame.
-
 The message carries only image coordinates and the capture time, not a position. The capture time allows the fusion component to match each detection with the RSSI measurement taken at the same moment.
 
 ## 3.3 Justification
 
 The division follows the information-hiding principle [5]: each module hides one design decision that is likely to change, so a change stays inside one module as long as the module's input and output stay the same. Table 3.3 lists the changes that are expected in this project.
 
+**Table 3.3.** Expected changes and the modules they affect.
 
 | Change | Why it may happen | Module that changes | Modules that do not change |
 |---|---|---|---|
 | Different YOLO version, training data or model settings | The model has not been fixed yet and will be chosen after tests in ESC 492 | Detector and model build | Frame source, tracker, publisher, fusion |
 | Frame differencing added to YOLO | Tests show false or missed detections that motion information could correct | Detector | Tracker, publisher, fusion |
 | Another tracker (e.g. BoT-SORT [6]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
+| GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
 | Recorded video instead of the camera | Desk testing before the camera is available, and repeatable evaluation | Frame source input | All other modules |
-
-**Table 3.3.** Expected changes and the modules they affect.
 
 In every row of Table 3.3 the change stays inside this component and does not reach the fusion component, because the detection message in Table 3.2 stays the same.
 
 The division also lets each module be tested on its own, which is the module-level testing stage in Section 4: decoding time per frame for the frame source, inference time and mAP@0.5 for the detector, and track breaks and ID switches for the tracker. Because the frame source accepts recorded video, these tests can be repeated on the same recordings for every change in Table 3.3.
 
-The modules are not fully independent: the tracker thresholds depend on the confidence scores the detector produces, so they are tuned again when the model changes, although the tracker code does not change.
+The modules are not fully independent, and two dependencies remain. First, a TensorRT engine is tied to the GPU, the TensorRT version and the input size, so it is rebuilt on the demo laptop after any of these changes. Second, the tracker thresholds depend on the confidence scores the detector produces, so they are tuned again when the model changes, although the tracker code does not change.
 
 ## References
 
