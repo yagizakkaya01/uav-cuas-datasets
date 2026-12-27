@@ -61,7 +61,7 @@ add(f'<text x="{xs[1] - BW/2 - 5}" y="{Y1 - 22}" font-size="18" fill="{GREY}">'
 
 cam = box(xs[0], Y1, 150, "IP camera", col=EXT)
 src = box(xs[1], Y1, BW, "Frame source", "decode, timestamp")
-det = box(xs[2], Y1, BW, "Detector", "YOLO")
+det = box(xs[2], Y1, BW, "Detector", "YOLO on TensorRT")
 trk = box(xs[3], Y1, BW, "Tracker", "ByteTrack")
 pub = box(xs[4], Y1, BW, "Publisher", "ROS 2 message")
 fus = box(xs[5], Y1, 210, "Fusion and threat\nassessment", col=EXT)
@@ -77,7 +77,7 @@ label(pub["r"] + 36, pub["cy"] - 12, "/detections", "start")
 
 line([(dat["r"], dat["cy"]), (bld["l"], bld["cy"])])
 line([(bld["cx"], bld["t"]), (det["cx"], det["b"])], dash=True)
-label(bld["cx"] + 14, (bld["t"] + det["b"]) / 2 + 6, "model file", "start")
+label(bld["cx"] + 14, (bld["t"] + det["b"]) / 2 + 6, ".engine file", "start")
 
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
        f'viewBox="0 0 {W} {H}" font-family="{FONT}">'
