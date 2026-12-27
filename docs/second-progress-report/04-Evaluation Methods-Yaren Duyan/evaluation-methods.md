@@ -16,17 +16,16 @@ System performance will be assessed using the evaluation metrics and acceptance 
 
 ### 4.1.1 Scope of ESC 491 and ESC 492
 
-The project is carried out over two courses. ESC 491 covers research, data collection, system design, preliminary technical work and the planning of the evaluation. The final implementation, coding, integration and performance testing of the system will be carried out in ESC 492. This chapter therefore answers the question **how the system will be evaluated in ESC 492**. Results reported in this chapter are limited to the preliminary technical validation carried out in ESC 491, and every activity that has not yet been carried out is labelled as planned for ESC 492.
+The project is carried out over two courses. ESC 491 covers research, data collection, system design, preliminary technical work and the planning of the evaluation. The final implementation, coding, integration and performance testing of the system will be carried out in ESC 492. This chapter therefore answers the question **how the system will be evaluated in ESC 492**. Results reported in this chapter are limited to the preliminary technical validation carried out in ESC 491, and every activity that has not yet been carried out is labelled as planned, either for the ESC 491 Final Report or for ESC 492.
 
 | Course | Evaluation-related work |
 |---|---|
-| ESC 491 (completed) | Research of evaluation methods and tools; specification of the analytical models [2]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary communication and environment tests of ROS 2, Rosbridge, Gazebo and PX4 (Section 4.3.3); definition of metrics and acceptance criteria (Section 4.6) |
-| ESC 492 (planned) | Adaptation of the geospatial model to Gazebo; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
+| ESC 491 (completed and ongoing) | Research of evaluation methods and tools; specification of the analytical models [2]; download and verification of the Eindhoven geospatial datasets; a 3D geospatial proof of concept with preliminary technical validation (Section 4.3); preliminary tests of ROS 2, Rosbridge and Gazebo, and a PX4 installation check (Section 4.3.3); definition of metrics and initial acceptance criteria, with some thresholds still to be agreed (Section 4.6); an initial Gazebo version of the map (planned for the Final Report) |
+| ESC 492 (planned) | Completion of the Gazebo environment with PX4 and ROS 2; implementation and coding of the system modules; calibration of the model parameters; module-level, desk integration and live system tests; simulation and emulation tests; performance evaluation against the acceptance criteria |
 
 **Table 4.1.1.** Scope of the evaluation work in ESC 491 and ESC 492.
 
-Table 4.1.1 shows that ESC 491 establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. Each section of this chapter keeps this distinction, and results are reported only for the work in the first row.
-
+Table 4.1.1 shows that ESC 491 establishes the research and technical foundation, including the preliminary Three.js visualisation of the pilot region, whereas ESC 492 applies that foundation through implementation, the physics-based Gazebo environment and formal evaluation; the formal testing of the complete system has not yet started. Each section of this chapter keeps this distinction, and results are reported only for the completed work in the first row.
 | Method | Section | Main purpose |
 |---|---|---|
 | Physical test bed | 4.2 | Hardware and integrated-system performance with a mock drone on campus |
