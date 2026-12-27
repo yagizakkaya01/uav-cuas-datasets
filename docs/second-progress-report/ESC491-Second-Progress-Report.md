@@ -909,7 +909,7 @@ Since the first progress report, the team has:
 
 ## 5.4 Next steps
 
-At the start of ESC 492 we will complete the interface definitions, implement the modules on recorded data and adapt the Eindhoven model to Gazebo. As soon as the hardware arrives, we will calibrate the camera and the Wi-Fi signal model in the demo area, bring the whole chain together and run the campus demonstration and the simulation tests against the acceptance criteria in Section 4.
+For the ESC 491 Final Report we will prepare an initial Gazebo map of Eindhoven with terrain and buildings. At the start of ESC 492 we will complete the interface definitions, implement the modules on recorded data and extend the Gazebo map with PX4 and ROS 2. As soon as the hardware arrives, we will calibrate the camera and the Wi-Fi signal model in the demo area, bring the whole chain together and run the campus demonstration and the simulation tests against the acceptance criteria in Section 4.
 
 
 # References
