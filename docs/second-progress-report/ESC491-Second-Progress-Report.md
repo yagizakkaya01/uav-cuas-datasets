@@ -152,7 +152,7 @@ To keep our workflow organized and avoid overlapping work, we divided the system
 
 | Team Member | Primary Responsibility (Module/Layer) | Secondary Task |
 | :--- | :--- | :--- |
-| **Yaren Duyan** | Builds the world model, risk field and simulation environment: a Three.js proof of concept of Eindhoven in ESC 491, adapted to Gazebo Harmonic with PX4 in ESC 492 for physics-based flight simulation and safe zones. | Prepares spatial geodata for the Eindhoven environment and validates simulation grid cells. |
+| **Yaren Duyan** | Builds the world model, risk grid and safe routing, and the simulation environment. In ESC 491: a Three.js proof of concept of Eindhoven and an initial Gazebo version of the map for the Final Report. In ESC 492: the risk grid and routing module, and the full Gazebo Harmonic environment with PX4 and ROS 2. | Prepares spatial geodata for the Eindhoven environment, validates the terrain model against AHN and 3DBAG, and runs the Monte Carlo evaluation with Yağız Akkaya in ESC 492. |
 | **Aydan Doğan** | Handles the camera detection layer, using YOLO for visual object detection and target tracking to extract bearing angles from camera frames. | Works on camera calibration using OpenCV and evaluates datasets to improve detection accuracy. |
 | **Adil Mert İş** | Develops the RF detection and range model by capturing 2.4 GHz Wi-Fi packets via the ESP32 receiver and converting RSSI values into distance estimates. | Sets up the ESP32 receiver hardware on-site and runs field calibration tests to tune signal loss parameters. |
 | **Mert Gökalp** | Owns the tracking and sensor fusion layer (Kalman filter), threat scoring, and the C2 operator interface built with Three.js and milsymbol.js. | Leads end-to-end ROS 2 integration across all software modules and tests real-time UI visualization updates. |
@@ -390,7 +390,7 @@ The camera and Wi-Fi components send their outputs to the fusion and threat asse
 
 ## 3.2 Visual detection and tracking component
 
-This component finds the mock drone in each camera frame and gives it an ID that stays the same from frame to frame. It has four runtime modules and one offline module (Figure 3.2, Table 3.1). The runtime modules run inside one ROS 2 node, because sending full-resolution frames between separate nodes 20 times per second would add copying and delay. Inside the node, each module is a separate class with one input and one output.
+This component finds the mock drone in each camera frame and gives it an ID that stays the same from frame to frame. It has four runtime modules and one offline module (Figure 3.2, Table 3.1). The runtime modules run inside one ROS 2 node, because sending full-resolution frames between separate nodes 20 times per second would add copying and delay. Inside the node, each module is a separate class with one input and one output. This is the planned design, and its details may change during the implementation in ESC 492.
 
 ![](figures/module-diagram.png)
 
@@ -410,7 +410,7 @@ A frame passes through the four runtime modules in order, and only the publisher
 
 Table 3.1 shows that each module has one input and one output and hides a different design decision. The output of one module is the input of the next, so a module can be replaced as long as it keeps the same input and output.
 
-The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it.
+The model is trained with two classes, drone and bird. The bird class prevents birds that pass through the scene from being reported as drones; bird detections are dropped inside the detector, and only drone boxes leave it. The YOLO version has not been fixed yet. YOLO11 is the current candidate, and the final choice will be made in ESC 492 by comparing the accuracy (mAP@0.5) and inference time of candidate versions on the same data.
 
 The detector also separates the model from the program that runs it. The model is trained offline and exported to a TensorRT engine file, and the runtime detector only loads this file. TensorRT is therefore not a separate step after YOLO: it is the way the YOLO model is executed on the laptop GPU. The model can be retrained without changing the runtime, and the runtime precision can be changed without retraining the model.
 
@@ -435,15 +435,13 @@ The division follows the information-hiding principle [11]: each module hides on
 
 | Change | Why it may happen | Module that changes | Modules that do not change |
 |---|---|---|---|
-| New or retrained YOLO model | More training data, or recordings of the mock drone in the test area | Model build (new engine file) | Frame source, tracker, publisher, fusion |
-| INT8 instead of FP16 | FP16 too slow for the required frame rate | Detector runtime | Model, tracker, publisher, fusion |
-| Larger input size or tiles | The drone is too small in the frame at the far edge of the test area | Detector | Tracker, publisher, fusion (boxes stay in full-frame pixels) |
+| Different YOLO version, training data or model settings | The model has not been fixed yet and will be chosen after tests in ESC 492 | Detector and model build | Frame source, tracker, publisher, fusion |
 | Frame differencing added to YOLO | Tests show false or missed detections that motion information could correct | Detector | Tracker, publisher, fusion |
 | Another tracker (e.g. BoT-SORT [12]) | Comparison of track breaks, ID switches and speed on the same video | Tracker settings | Detector, publisher, fusion |
 | GPU video decoding | CPU decoding becomes a bottleneck | Frame source | Detector, tracker, publisher, fusion |
 | Recorded video instead of the camera | Desk testing before the camera is available, and repeatable evaluation | Frame source input | All other modules |
 
-In every row of Table 3.3 only one module changes, and no change reaches the fusion component, because the detection message in Table 3.2 stays the same.
+In every row of Table 3.3 the change stays inside this component and does not reach the fusion component, because the detection message in Table 3.2 stays the same.
 
 The division also lets each module be tested on its own, which is the module-level testing stage in Section 4: decoding time per frame for the frame source, inference time and mAP@0.5 for the detector, and track breaks and ID switches for the tracker. Because the frame source accepts recorded video, these tests can be repeated on the same recordings for every change in Table 3.3.
 
@@ -574,38 +572,7 @@ The model contains no synthetic geographic data; terrain, buildings and surface 
 
 The processing pipeline is shown in Figure 4.3.1.
 
-```mermaid
-flowchart LR
-    subgraph S1["1. Download (8 Nov 2026)"]
-        A1["01_ahn.py<br/>AHN 0.5 m DTM / DSM<br/>1 km tiles mosaicked"]
-        A2["02_3dbag.py<br/>3DBAG footprints + heights"]
-        A3["04_osm.py<br/>OSM features (WGS84)"]
-    end
-    subgraph S2["2. Processing (Python)"]
-        B1["DTM to 1 m cells<br/>gap interpolation + fill mask"]
-        B2["Error-bounded triangulation<br/>(max error 0.25 m)"]
-        B3["Footprint extrusion<br/>(LoD1.2-style prisms)"]
-        B4["WGS84 to RD New<br/>rasterise at 1.25 m/px"]
-    end
-    subgraph S3["3. Model files (local frame)"]
-        C1["Terrain (GLB)"]
-        C2["Buildings (OBJ)"]
-        C3["Surface layers (PNG)"]
-        C4["Gazebo world (SDF, planned for ESC 492)"]
-    end
-    subgraph S4["4. Proof of concept and verification"]
-        D1["Three.js 3D view"]
-        D2["Accuracy check<br/>vs AHN and 3DBAG"]
-        D3["Headless browser tests"]
-    end
-    A1 --> B1 --> B2 --> C1
-    A2 --> B3 --> C2
-    A3 --> B4 --> C3
-    C1 & C2 & C3 --> D1
-    C1 --> D2
-    D1 --> D3
-    A1 & A2 & A3 -. "world builder (10 m terrain)" .-> C4
-```
+![](figures/processing-pipeline.png)
 
 **Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be developed further for the planned Gazebo environment in ESC 492.
 
