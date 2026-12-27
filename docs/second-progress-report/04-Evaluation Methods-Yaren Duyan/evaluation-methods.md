@@ -213,7 +213,7 @@ The System Dashboard of V7 shows runtime values, offline test results and the li
 
 #### Completed and outstanding integrations
 
-**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** adaptation of the existing geospatial assets to Gazebo; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3).
+**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for the ESC 491 Final Report:** initial Gazebo map of the Eindhoven terrain and buildings. **Planned for ESC 492:** extension of the initial Gazebo map; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3).
 
 ### 4.3.4 Simulation-Based Evaluation Methodology
 
@@ -289,7 +289,7 @@ In addition to the platform limitations of Section 4.3.3, the interpolated terra
 
 #### Work planned for ESC 492
 
-In ESC 492, the Gazebo environment will be built and verified first; the Monte Carlo and scenario-replay tests, the system-topic integration and the GPU rendering measurements will follow. Their results will be reported separately from the preliminary Three.js results, which remain the baseline for documenting the development process.
+In ESC 492, the initial Gazebo map will be extended and verified first; the Monte Carlo and scenario-replay tests, the system-topic integration and the GPU rendering measurements will follow. Their results will be reported separately from the preliminary Three.js results, which remain the baseline for documenting the development process.
 
 #### Future improvements
 
