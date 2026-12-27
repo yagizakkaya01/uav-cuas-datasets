@@ -6,7 +6,7 @@ The project is in its design phase, so this section states which engineering sta
 
 **What it is.** IEEE 802.11 is the IEEE standard that specifies the medium access control (MAC) and physical layer (PHY) of wireless local area networks, commonly known as Wi-Fi [1]. The current consolidated edition is IEEE Std 802.11-2024, which incorporates the amendments published between 2021 and 2024 [1]. The standard is already used in drone-related systems close to ours: the broadcast Remote ID standards for unmanned aircraft let a drone send its identification and position over Bluetooth or IEEE 802.11 Wi-Fi (Wi-Fi Neighbor Awareness Networking under ASTM F3411, and Wi-Fi Beacon frames under the European ASD-STAN standard), so that receivers on the ground can read these frames [6]. Our ESP32 receiver works on the same principle of reading Wi-Fi frames sent from a drone, although it measures the mock drone's signal rather than decoding Remote ID messages.
 
-**Where it is used in the project.** The wireless part of the system consists of two ESP32 boards. One is mounted on the 3D-printed mock drone and transmits in the 2.4 GHz band; the other is connected to the team laptop over USB and reads that Wi-Fi signal. The ESP32 supports IEEE 802.11b/g/n in the 2.4 GHz band and provides a promiscuous (sniffer) mode in which received frames are passed to the application [2], [3]. The receiver compares the signal it hears with a recording of the normal Wi-Fi background of the demo area, and the result is fused with the camera track (computational model, section 9.3).
+**Where it is used in the project.** The wireless part of the system consists of two ESP32 boards. One is mounted on the 3D-printed mock drone and transmits in the 2.4 GHz band; the other is connected to the team laptop over USB and reads that Wi-Fi signal. The ESP32 supports IEEE 802.11b/g/n in the 2.4 GHz band and provides a promiscuous (sniffer) mode in which received frames are passed to the application [2], [3]. The receiver compares the signal it hears with a recording of the normal Wi-Fi background of the demo area, and the result is fused with the camera track (computational model, section 9.3). The receiver also measures the signal strength (RSSI), from which the drone's range is estimated (Section 4.4.5).
 
 **Why it was chosen.**
 
@@ -21,7 +21,7 @@ The project is in its design phase, so this section states which engineering sta
 
 **Where it is used in the project.** The command-and-control (C2) web map, owned by Mert Gökalp, will show every detected drone as a standard symbol instead of a custom icon. The symbols will be drawn with milsymbol.js, an open-source (MIT-licensed) JavaScript library that renders MIL-STD-2525 and APP-6 symbols [5].
 
-Figure 2.1 shows how a drone would appear on the map with the four basic identities. The inner glyph marks an unmanned aircraft, and only the frame shape and colour change with the identity.
+Figure 2.1 shows how a drone would appear on the map with four example identities. The inner glyph marks an unmanned aircraft, and only the frame shape and colour change with the identity.
 
 ![Figure 2.1 – Example unmanned aircraft symbols](uav-symbols.png)
 
