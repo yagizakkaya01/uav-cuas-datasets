@@ -13,7 +13,7 @@ Week 1 starts on Monday 28 September 2026 (`docs/team-plan.md`: "week 1 is the e
 | Hardware order and delivery | 6 Nov – | waiting | ordered, not delivered (12 Dec) |
 | First progress report | ~1 – 15 Nov | approx. | PRs #12–#23 (11–15 Nov); submitted 15 Nov |
 | Pilot-region comparison and decision | ~26 Oct – 3 Dec | approx. | decision 3 Dec: `docs/second-progress-report/README.md`; start per Mert Gökalp |
-| Second progress report | 3 – 20 Dec | recorded | README skeleton (3 Dec); deadline 20 Dec |
+| Second progress report | 3 – 27 Dec | recorded | README skeleton (3 Dec); deadline 27 Dec |
 | Final report and presentation | 21 Dec – 7 Jan | planned | deadline 2 Jan; presentation 7 Jan |
 | Mert: Report 1 – Project overview and integration (executive summary, introduction, conclusion) | ~4 – 12 Nov | approx. | `docs/progress-report/01-…`, `02-…`, `07-…` (commits 11–12 Nov) |
 | Mert: tracking, CoT/ATAK, ROS 2 research | ~18 Nov – 3 Dec | approx. | `docs/research/Tracking-C2-Mert Gökalp/` (3 Dec) |
