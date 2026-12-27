@@ -212,7 +212,7 @@
 <path fill="#eceef1" stroke="#5b6270" stroke-width="2.4" d="M1332,-248.68C1332,-248.68 1126,-248.68 1126,-248.68 1120,-248.68 1114,-242.68 1114,-236.68 1114,-236.68 1114,-192.68 1114,-192.68 1114,-186.68 1120,-180.68 1126,-180.68 1126,-180.68 1332,-180.68 1332,-180.68 1338,-180.68 1344,-186.68 1344,-192.68 1344,-192.68 1344,-236.68 1344,-236.68 1344,-242.68 1338,-248.68 1332,-248.68"/>
 <text text-anchor="middle" x="1229" y="-228.88" font-family="DejaVu Sans" font-size="16.00">J &#160;Second progress report</text>
 <text text-anchor="middle" x="1229" y="-210.88" font-family="DejaVu Sans" font-size="16.00">All</text>
-<text text-anchor="middle" x="1229" y="-192.88" font-family="DejaVu Sans" font-size="16.00">2.5 wk</text>
+<text text-anchor="middle" x="1229" y="-192.88" font-family="DejaVu Sans" font-size="16.00">3.5 wk</text>
 </g>
 <!-- F&#45;&gt;J -->
 <g id="edge15" class="edge">
@@ -266,7 +266,7 @@
 <text text-anchor="middle" x="1497.5" y="-237.88" font-family="DejaVu Sans" font-size="16.00">K &#160;Final report and</text>
 <text text-anchor="middle" x="1497.5" y="-219.88" font-family="DejaVu Sans" font-size="16.00">presentation (ESC 491)</text>
 <text text-anchor="middle" x="1497.5" y="-201.88" font-family="DejaVu Sans" font-size="16.00">All</text>
-<text text-anchor="middle" x="1497.5" y="-183.88" font-family="DejaVu Sans" font-size="16.00">2.5 wk</text>
+<text text-anchor="middle" x="1497.5" y="-183.88" font-family="DejaVu Sans" font-size="16.00">1.5 wk</text>
 </g>
 <!-- J&#45;&gt;K -->
 <g id="edge17" class="edge">
