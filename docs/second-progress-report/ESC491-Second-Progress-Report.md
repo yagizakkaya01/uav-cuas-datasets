@@ -1,15 +1,15 @@
 <div class="cover">
 
-<p class="logo"><img src="figures/metu-ncc-seal.png" alt="METU Northern Cyprus Campus logo" width="190"></p>
+<p class="dept">DEPARTMENTS OF<br>COMPUTER ENGINEERING<br>AND<br>ELECTRICAL &amp; ELECTRONICS ENGINEERING</p>
 
-<p class="uni">MIDDLE EAST TECHNICAL UNIVERSITY<br>NORTHERN CYPRUS CAMPUS</p>
-
-<p class="course">ESC 491 Multidisciplinary Engineering<br>System Design</p>
+<p class="course">ESC 491<br>Senior Design Project and Seminar: Design</p>
 
 <p class="title">UAV Threat Map and Decision Support System</p>
 <p class="subtitle">Second Progress Report</p>
 
-<p class="members">Adil Mert İş<br>Aydan Doğan<br>Mert Gökalp<br>Yağız Akkaya<br>Yaren Duyan</p>
+<p class="members">Yaren Duyan<br>Aydan Doğan<br>Mert Gökalp<br>Yağız Akkaya<br>Adil Mert İş</p>
+
+<p class="advisors">Advisors<br>Dr. Meryem Erbilek · Dr. Muhammad Sohail</p>
 
 <p class="date">December 2026</p>
 
