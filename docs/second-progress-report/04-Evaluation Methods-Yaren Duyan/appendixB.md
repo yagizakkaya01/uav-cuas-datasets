@@ -10,15 +10,14 @@ The Three.js application, served with Vite [21], loads the model files of Sectio
 
 The preliminary environment tests are listed in Table B.1. The Gazebo physics test and the PX4 checks are separate activities: the physics test ran Gazebo alone in an empty world, whereas PX4 was only checked for a correct installation and has not yet been run.
 
-| Item | Carried out in ESC 491 | Result | Planned for ESC 492 |
+| Item | Carried out in ESC 491 | Result | Planned (ESC 492 unless stated) |
 |---|---|---|---|
 | Gazebo physics | Gazebo Harmonic 8.15.0 (DART engine) in an empty world: start-up, gravity, ground collision | Passed; mean real-time factor 0.9995 at a 1 ms step (four samples) | Collision with the Eindhoven terrain |
-| Gazebo Eindhoven world | World-builder script | Tested on format-identical test files only | World checked with the real files |
+| Gazebo Eindhoven world | World-builder script | Tested on format-identical test files only | World checked with the real files (ESC 491 Final Report) |
 | PX4 installation | PX4-Autopilot v1.16.2 [22]: source, SITL binary, dependencies, `px4_msgs` version match | Installation verified | – |
 | PX4 runtime | Not carried out | – | PX4 SITL flight; PX4–ROS 2 communication; PX4 with Gazebo |
 | ROS 2 | ROS 2 Jazzy [23] publisher and subscriber on a test topic (Ubuntu 24.04 under WSL2) | Passed; mean rate 1.000 Hz, intervals 0.999–1.001 s | System topics (Section 4.5) |
 | Rosbridge | Rosbridge 2.7.1 [24], [25] WebSocket to a browser test page | Messages received and displayed | Connection to the 3D view; display latency |
-
 **Table B.1.** Preliminary simulation and middleware tests (7 December 2026).
 
 Table B.1 establishes the status of individual tools rather than of an integrated simulation. The Gazebo Eindhoven world has been tested only on format-identical test files, so the empty-world physics test and the PX4 installation check do not demonstrate that the Eindhoven environment and PX4 operate together, and neither PX4–ROS 2 communication nor PX4 with Gazebo has been validated. That integration is planned for ESC 492, and the table marks its starting point.
