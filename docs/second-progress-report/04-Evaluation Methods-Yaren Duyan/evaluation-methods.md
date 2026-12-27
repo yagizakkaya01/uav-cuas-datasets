@@ -138,7 +138,7 @@ flowchart LR
         C1["Terrain (GLB)"]
         C2["Buildings (OBJ)"]
         C3["Surface layers (PNG)"]
-        C4["Gazebo world (SDF, planned for ESC 492)"]
+        C4["Gazebo world (SDF, initial map<br/>planned for the ESC 491<br/>Final Report)"]
     end
     subgraph S4["4. Proof of concept and verification"]
         D1["Three.js 3D view"]
