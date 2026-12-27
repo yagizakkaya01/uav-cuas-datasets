@@ -154,7 +154,7 @@ flowchart LR
     A1 & A2 & A3 -. "world builder (10 m terrain)" .-> C4
 ```
 
-**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be developed further for the planned Gazebo environment in ESC 492.
+**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be used to prepare the initial Gazebo map for the ESC 491 Final Report and developed further in ESC 492.
 
 The AHN DTM was averaged to 1 m cells, cells without AHN data were interpolated and recorded in a fill mask, and the grid was triangulated into an error-bounded terrain mesh with a maximum vertical error of 0.25 m. The 3DBAG footprints were extruded into 3,443 LoD1.2-style building prisms, and the OpenStreetMap features were rasterised into four surface layers at 1.25 m per pixel. The individual processing steps are described in Appendix A.3.
 
