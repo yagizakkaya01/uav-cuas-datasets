@@ -99,7 +99,7 @@ uav-cuas-datasets/
     ├── reports/                               ← all course reports
     │   ├── 01-first-progress-report/          ← ESC 491 First Progress Report (submitted)
     │   ├── 02-second-progress-report/         ← ESC 491 Second Progress Report (submitted)
-    │   └── 03-final-report/                   ← ESC 492 Final Report (in progress)
+    │   └── 03-final-report/                   ← ESC 491 Design Final Report (in progress)
     ├── team-plan.md                           ← task distribution & semester plan (first plan, 15 Oct 2026)
     ├── legend.md
     ├── verified-access-log.md
