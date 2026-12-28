@@ -57,4 +57,4 @@ combined.
   schedule is given in this report's Gantt chart.
 - Useful material: `docs/team-plan.md`, `docs/hardware/`,
   `docs/computational-model/`, `docs/design-review/`, `docs/research/`,
-  `docs/progress-report/` (first report), `docs/diagrams/`, `layers/`.
+  `docs/reports/01-first-progress-report/` (first report), `docs/diagrams/`, `layers/`.

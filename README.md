@@ -96,7 +96,10 @@ uav-cuas-datasets/
     ├── diagrams/                              ← UML diagrams (use case, deployment, activity)
     ├── computational-model/                   ← sub-models M0–M7, inputs, parameters, validation plan
     ├── design-review/                         ← architecture and data review (12 Nov 2026, proposals)
-    ├── progress-report/                       ← ESC 491 First Progress Report
+    ├── reports/                               ← all course reports
+    │   ├── 01-first-progress-report/          ← ESC 491 First Progress Report (submitted)
+    │   ├── 02-second-progress-report/         ← ESC 491 Second Progress Report (submitted)
+    │   └── 03-final-report/                   ← ESC 492 Final Report (in progress)
     ├── team-plan.md                           ← task distribution & semester plan (first plan, 15 Oct 2026)
     ├── legend.md
     ├── verified-access-log.md
@@ -209,7 +212,7 @@ From the first semester plan (15 Oct 2026). Full plan with the 14-week schedule:
 
 ### First progress report
 
-The ESC 491 First Progress Report (22 pages) is merged into `main`: [PDF](./docs/progress-report/ESC491-First-Progress-Report.pdf) · [Markdown](./docs/progress-report/ESC491-First-Progress-Report.md) · [section folders and owners](./docs/progress-report/README.md).
+The ESC 491 First Progress Report (22 pages) is merged into `main`: [PDF](./docs/reports/01-first-progress-report/ESC491-First-Progress-Report.pdf) · [Markdown](./docs/reports/01-first-progress-report/ESC491-First-Progress-Report.md) · [section folders and owners](./docs/reports/01-first-progress-report/README.md).
 
 | Section | Owner |
 |---|---|
@@ -220,7 +223,7 @@ The ESC 491 First Progress Report (22 pages) is merged into `main`: [PDF](./docs
 
 Yaren Duyan contributed acceptance criteria (Table 5.2), the expanded System Design sections 6.1–6.2 and Conclusion section 7.4.
 
-> 🇹🇷 **İlk ilerleme raporu** tamamlandı ve `main`e eklendi. Her bölümün sahibi yukarıdaki tabloda; birleşik PDF ve Markdown sürümü `docs/progress-report/` klasöründe.
+> 🇹🇷 **İlk ilerleme raporu** tamamlandı ve `main`e eklendi. Her bölümün sahibi yukarıdaki tabloda; birleşik PDF ve Markdown sürümü `docs/reports/01-first-progress-report/` klasöründe. İkinci ilerleme raporu `docs/reports/02-second-progress-report/`, final rapor iskeleti `docs/reports/03-final-report/` klasöründe.
 
 ### Computational model
 
