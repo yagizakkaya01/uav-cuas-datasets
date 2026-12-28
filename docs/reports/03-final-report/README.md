@@ -1,4 +1,4 @@
-# ESC 492 – Final Report
+# ESC 491 – Design Final Report
 
 The final report is written in parts, in the same way as the two progress
 reports. Each section has its own folder, named `<number>-<Section>`. Section
