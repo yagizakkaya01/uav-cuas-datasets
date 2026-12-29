@@ -2,7 +2,7 @@
 
 **Owner:** Yaren Duyan (compiled from the results of all modules)
 
-This section brings together the preliminary results of the project modules and discusses what they mean for the implementation in ESC 492. Section 8.1 summarises the status of each module. Sections 8.2 to 8.5 present the results obtained so far: the pilot-region data, the 3D world model, the Gazebo environment with its restricted zones, and the communication tools. Section 8.6 gives calculated results for modules that have not been measured yet, Section 8.7 states the models and hypotheses to be tested, and Section 8.8 discusses the findings and their limits. The evaluation methods, metrics and acceptance criteria are defined in Section 7.
+This section brings together the preliminary results of the project modules and discusses what they mean for the implementation in ESC 492. Section 8.1 summarises the status of each module. Sections 8.2 to 8.5 present the results obtained so far: the pilot-region data, the 3D world model with its restricted zones, the Gazebo environment, and the communication tools. Section 8.6 gives calculated results for modules that have not been measured yet, Section 8.7 states the models and hypotheses to be tested, and Section 8.8 discusses the findings and their limits. The evaluation methods, metrics and acceptance criteria are defined in Section 7.
 
 Three kinds of result are kept apart throughout. A **measured** result comes from a test that was run. A **calculated** result follows from a model equation and has not been checked by measurement. A **planned** item has no result yet.
 
@@ -13,8 +13,8 @@ Three kinds of result are kept apart throughout. A **measured** result comes fro
 | Module | Responsible | Result available in ESC 491 | Type | Still to be obtained in ESC 492 |
 |---|---|---|---|---|
 | Pilot-region data | All members | 15 sources tested, 11 accessible; air traffic of the incident evening analysed (8.2) | Measured | Updated restricted-zone layer |
-| 3D world model | Yaren Duyan | Terrain RMSE of 0.076 m against AHN; software tests passed (8.3) | Measured | Frame rate on GPU hardware |
-| Gazebo environment and zones | Yaren Duyan | Eindhoven world runs; collision, movement and zone tests passed (8.4) | Measured | Flight dynamics with PX4 |
+| 3D world model and zones | Yaren Duyan | Terrain RMSE of 0.076 m against AHN; software and zone tests passed (8.3) | Measured | Frame rate on GPU hardware |
+| Gazebo environment | Yaren Duyan | Eindhoven world runs; collision and movement tests passed (8.4) | Measured | Flight dynamics with PX4 |
 | ROS 2 and Rosbridge communication | Yaren Duyan | Messages delivered to a browser at 1.000 Hz (8.5) | Measured | Project topics; end-to-end latency |
 | Visual detection and tracking | Aydan Doğan | Two public training datasets selected; module design completed (8.6.1) | Design | mAP@0.5, frame rate, detection range |
 | ESP32 receiver and RSSI range | Adil Mert İş | Range error expected from the path-loss model (8.6.2) | Calculated | Calibration and measured range error |
@@ -41,7 +41,7 @@ The decision modules depend on open data for the Eindhoven pilot region, so acce
 | Runway 03/21 | True bearing 34.9° from the threshold coordinates; the source file states 31° | The approach corridors are built from the thresholds |
 | Official drone zones | The former open service was closed on 30 June 2026; a ministry file with 743 zones was found later | The whole map lies inside the Eindhoven control zone |
 
-Table 8.2 shows two kinds of finding. The first confirms that the region is suitable: terrain and buildings are available at a resolution that a global model does not offer. The error of the 30 m model is comparable to the height of a building or a tree line, so it could place a drone in view when it is actually hidden. The second kind changed the design. Because the official zones cover the entire map, they cannot separate a more dangerous position from a less dangerous one. The project therefore uses its own assumed zones, which are tested in Section 8.4.3.
+Table 8.2 shows two kinds of finding. The first confirms that the region is suitable: terrain and buildings are available at a resolution that a global model does not offer. The error of the 30 m model is comparable to the height of a building or a tree line, so it could place a drone in view when it is actually hidden. The second kind changed the design. Because the official zones cover the entire map, they cannot separate a more dangerous position from a less dangerous one. The project therefore uses its own assumed zones, which are presented in Section 8.3.3.
 
 ### 8.2.2 Air traffic during the incident evening
 
@@ -94,21 +94,46 @@ V7 was tested in an automated browser on 9 December 2026. All tests passed: the 
 
 These tests used software rendering without a graphics card. They verify correctness, not display speed, and the frame rate on GPU hardware has not been measured.
 
+### 8.3.3 Restricted zones
+
+Because the official zones cover the whole map (Section 8.2.1), a two-zone scenario was added to the 3D map in its later versions (V9.2 and V9.3). Its distances are project assumptions, not official limits. A drone in a red zone receives a threat level of at least "high" (Figure 8.4).
+
+![Assumed restricted zones on the 3D map](./zones-3d-map.png)
+
+**Figure 8.4.** Assumed zones on the 3D map, seen from above with north up (screenshot of V9.2; the zones are the same in V9.3). Inner zone and approach corridors are red, the outer zone is amber.
+
+**Table 8.4.** Share of the map covered by each assumed zone.
+
+| Zone | Definition | Minimum threat level | Share of the map |
+|---|---|---|---|
+| Inner zone | Within 500 m of runway 03/21 | High | 18 % |
+| Approach corridors, outside the inner zone | 5 km from each runway end, 500 m to each side | High | 7 % |
+| Outer zone, outside the areas above | Within 3 km of the runway | None | 73 % |
+| Outside all zones | – | None | 2 % |
+
+Table 8.4 shows that 25 % of the map leads to at least a "high" level, while 73 % is monitored without a fixed minimum. A single 3 km zone with a "high" minimum would have marked about 98 % of the map and removed the distinction between levels. The two-zone scenario keeps that distinction, which is the main reason for using it.
+
+The zone display was tested in the browser by moving a mock drone from the outer zone towards the runway. Its label changed from "no minimum" to at least "high" when it came within 500 m of the runway, as defined. This verifies the zone rule on the map only. The threat score itself is not calculated yet, the drone height is ignored, and the 500 m distance still needs a supporting source. The zones are not part of the Gazebo world described in Section 8.4.
+
 ## 8.4 Gazebo simulation environment
 
 ### 8.4.1 Eindhoven world
 
-The second progress report planned a first Gazebo version of the map for this report. It was completed on 27 December 2026. The V7 terrain, the surface texture and the 3DBAG buildings now open as one world in Gazebo Harmonic [7], with buildings at their real heights (Figure 8.4).
+The second progress report planned a first Gazebo version of the map for this report. It was completed on 27 December 2026. The V7 terrain, the surface texture and the 3DBAG buildings now open as one world in Gazebo Harmonic [7], with buildings at their real heights (Figure 8.5).
 
 ![Eindhoven buildings in Gazebo](./gazebo-buildings.png)
 
-**Figure 8.4.** Buildings and airfield of the Eindhoven pilot region in Gazebo Harmonic.
+**Figure 8.5.** Buildings and airfield of the Eindhoven pilot region in Gazebo Harmonic.
 
-A drone model with the dimensions of a DJI Mavic 3 Pro was added. It can be dragged with the mouse, driven from the keyboard or flown by a script.
+A drone model with the dimensions of a DJI Mavic 3 Pro was added. It can be dragged with the mouse, driven from the keyboard or flown by a script (Figure 8.6). This is the version of the world used in the project (version 3).
+
+![Drone in the Eindhoven world in Gazebo](./gazebo-drone.png)
+
+**Figure 8.6.** The Eindhoven world in Gazebo while the drone is moved with the mouse. The orange pin marks the drone, and the panel on the right sends the driving commands.
 
 ### 8.4.2 Collision and movement tests
 
-**Table 8.4.** Results of the Gazebo tests.
+**Table 8.5.** Results of the Gazebo tests.
 
 | Test | Date | Result |
 |---|---|---|
@@ -118,30 +143,9 @@ A drone model with the dimensions of a DJI Mavic 3 Pro was added. It can be drag
 | Straight movement at 15 m/s for 7 s | 27 December 2026 | Passed; height change below 0.1 mm, tilt below 0.001° |
 | Movement to the runway, landing, contact with walls and roofs | 27 December 2026 | Passed; the drone stops at obstacles and stays upright |
 
-Table 8.4 shows that the terrain and the buildings act as solid surfaces and not only as images. The RMSE of 0.082 m for the resting boxes is close to the 0.076 m of the V7 mesh, which indicates that the transfer to Gazebo did not add a significant geometric error. The Eindhoven tests were run with Gazebo 8.16.0 on a cloud computer without a graphics card. An earlier version of the world, without the zones, was also opened and driven on a team member's laptop.
+Table 8.5 shows that the terrain and the buildings act as solid surfaces and not only as images. The RMSE of 0.082 m for the resting boxes is close to the 0.076 m of the V7 mesh, which indicates that the transfer to Gazebo did not add a significant geometric error. The Eindhoven tests were run with Gazebo 8.16.0 on a cloud computer without a graphics card. The same version was also opened on a team member's laptop, where the drone was driven successfully.
 
 The movement tests need careful interpretation. A first version simulated the four motors, but the drone rocked because commands reached it only about once per second. The current version moves at exactly the commanded velocity, with gravity switched off for the drone. It is suitable for producing known positions and tracks, but it does not represent real flight behaviour. Thrust, drag and wind require PX4, which has been installed and checked (v1.16.2) but not yet run.
-
-### 8.4.3 Restricted zones
-
-Because the official zones cover the whole map (Section 8.2.1), a two-zone scenario was implemented in the Three.js map (V9.3) and in Gazebo. Its distances are project assumptions, not official limits. A drone in a red zone receives a threat level of at least "high" (Figure 8.5).
-
-![Restricted zones in Gazebo](./gazebo-zones.png)
-
-**Figure 8.5.** Assumed zones in Gazebo: inner zone and approach corridors in red, outer zone in amber. The orange pin marks the drone.
-
-**Table 8.5.** Share of the map covered by each assumed zone.
-
-| Zone | Definition | Minimum threat level | Share of the map |
-|---|---|---|---|
-| Inner zone | Within 500 m of runway 03/21 | High | 18 % |
-| Approach corridors, outside the inner zone | 5 km from each runway end, 500 m to each side | High | 7 % |
-| Outer zone, outside the areas above | Within 3 km of the runway | None | 73 % |
-| Outside all zones | – | None | 2 % |
-
-Table 8.5 shows that 25 % of the map leads to at least a "high" level, while 73 % is monitored without a fixed minimum. A single 3 km zone with a "high" minimum would have marked about 98 % of the map and removed the distinction between levels. The two-zone scenario keeps that distinction, which is the main reason for using it.
-
-The zone check was tested with 20,000 random points, and the zone reported by the flight script agreed with the drawn zone at every point. During a flight to the runway, the reported zone changed to the inner zone 493 m from the runway, close to the defined 500 m. This verifies the geometry of the zones only. The threat score itself is not calculated yet, the drone height is ignored, and the 500 m distance still needs a supporting source.
 
 ## 8.5 Communication tools
 
@@ -161,13 +165,13 @@ Both datasets mostly show large, clear objects, whereas the mock drone will be s
 
 ### 8.6.2 Range from the ESP32 signal strength
 
-The range of the drone will be estimated from the received signal strength (RSSI) with a log-distance path-loss model [12]. The receiver has not been calibrated, but the effect of an RSSI error can be calculated. An error of Δ dB multiplies the estimated range by 10^(Δ/(10n)), where n is the path-loss exponent. Figure 8.6 uses n = 2 (open air) and the ±3 to ±5 dB fluctuation assumed in the computational model [13].
+The range of the drone will be estimated from the received signal strength (RSSI) with a log-distance path-loss model [12]. The receiver has not been calibrated, but the effect of an RSSI error can be calculated. An error of Δ dB multiplies the estimated range by 10^(Δ/(10n)), where n is the path-loss exponent. Figure 8.7 uses n = 2 (open air) and the ±3 to ±5 dB fluctuation assumed in the computational model [13].
 
 ![Calculated range error caused by RSSI error](./rssi-range-error.png)
 
-**Figure 8.6.** Calculated effect of RSSI errors of 3 dB (dark band) and 5 dB (light band) on the estimated range, for n = 2. These are calculated values, not measurements.
+**Figure 8.7.** Calculated effect of RSSI errors of 3 dB (dark band) and 5 dB (light band) on the estimated range, for n = 2. These are calculated values, not measurements.
 
-Figure 8.6 shows that the error grows in proportion to the distance and is larger on the far side. At a true range of 10 m, an error of ±3 dB gives an estimate between 7.1 m and 14.1 m, and ±5 dB between 5.6 m and 17.8 m. Single readings are therefore too coarse for the 15 m × 17 m test area, and averaging and Kalman filtering are necessary.
+Figure 8.7 shows that the error grows in proportion to the distance and is larger on the far side. At a true range of 10 m, an error of ±3 dB gives an estimate between 7.1 m and 14.1 m, and ±5 dB between 5.6 m and 17.8 m. Single readings are therefore too coarse for the 15 m × 17 m test area, and averaging and Kalman filtering are necessary.
 
 The scaling to Eindhoven makes this more important. With the planned distance scale of 100, a campus error of 4.1 m becomes about 410 m on the map, which is almost the width of the 500 m inner zone. A range error alone could move the drone into or out of a red zone. The positioning threshold should therefore be derived from the zone distances and not chosen independently.
 
@@ -204,10 +208,10 @@ The preliminary results lead to the hypotheses in Table 8.7, which will be teste
 | No. | Model | Hypothesis | Basis so far | Rejected if |
 |---|---|---|---|---|
 | H1 | YOLO detector | The trained detector finds the mock drone with mAP@0.5 ≥ 0.70 at 10 FPS or more on the project laptop | Datasets selected; no measurement | Either value is not reached on the team's own recordings |
-| H2 | RSSI range and camera bearing | The position error lies mainly along the line of sight, and averaging and filtering reduce it to a level that preserves the zone decision | Calculated error (Figure 8.6) | The error across the line of sight is as large, or the scaled error still changes the zone |
+| H2 | RSSI range and camera bearing | The position error lies mainly along the line of sight, and averaging and filtering reduce it to a level that preserves the zone decision | Calculated error (Figure 8.7) | The error across the line of sight is as large, or the scaled error still changes the zone |
 | H3 | Wi-Fi confirmation | The receiver confirms the mock drone while other Wi-Fi devices are active, and Wi-Fi evidence without a camera track raises no alert | Design only | A phone hotspot alone produces an alert |
 | H4 | Line of sight on the AHN surface model | Including trees changes the visible area noticeably compared with buildings alone | 32.1 % tree cover; 3DBAG has no trees | The two visibility maps are practically the same |
-| H5 | Threat score with two zones | Drones heading for the runway reach "high" before the inner zone, while drones that stay in the outer zone do not | Zone geometry verified; times calculated (Table 8.6) | Simulated tracks reach "high" only at the boundary, or harmless tracks are often rated "high" |
+| H5 | Threat score with two zones | Drones heading for the runway reach "high" before the inner zone, while drones that stay in the outer zone do not | Zone rule checked on the 3D map; times calculated (Table 8.6) | Simulated tracks reach "high" only at the boundary, or harmless tracks are often rated "high" |
 | H6 | Risk field and A* routing | Routes avoid the high-risk cells at an acceptable extra distance | Design only | Routes cross high-risk cells although an alternative exists |
 | H7 | Whole chain | The threat map is updated within 2 s of the camera frame | Rosbridge path works at 1 Hz | The measured latency exceeds 2 s |
 | H8 | Knowledge base | Every recommendation is supported by a correct document and page reference within 15 s | Design only | A citation is wrong or missing, or the time limit is exceeded |
@@ -234,7 +238,7 @@ In Table 8.7, H2 and H5 carry the greatest risk. H2 decides whether the low-cost
 
 ### 8.8.3 Implications for ESC 492
 
-The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) train and compare the detection models in parallel, since this needs no project hardware; (3) implement the threat score and test it with simulated tracks in the existing Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. This order addresses the least certain parts of the system first.
+The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) train and compare the detection models in parallel, since this needs no project hardware; (3) implement the threat score and test it with simulated tracks, after adding the zones to the Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. This order addresses the least certain parts of the system first.
 
 ## References
 
