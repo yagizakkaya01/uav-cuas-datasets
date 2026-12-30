@@ -1,0 +1,94 @@
+{
+ "day": "2025-11-22",
+ "filter": {
+  "radius_km": 15,
+  "max_alt_ft": 5000,
+  "from_hour_utc": 17,
+  "centre": [
+   51.4501,
+   5.3745
+  ]
+ },
+ "traces_scanned": 66048,
+ "aircraft": 9,
+ "bins_utc": {
+  "17:00": 1,
+  "17:15": 1,
+  "21:30": 4,
+  "21:45": 2,
+  "22:00": 3,
+  "22:15": 3,
+  "22:30": 4,
+  "22:45": 3,
+  "23:00": 2,
+  "23:15": 1,
+  "23:30": 1,
+  "23:45": 1
+ },
+ "list": [
+  {
+   "icao": "4cad54",
+   "callsign": "RYR77CC",
+   "first_utc": "17:00",
+   "last_utc": "21:43",
+   "min_alt_ft": -75
+  },
+  {
+   "icao": "4cae64",
+   "callsign": "RYR2YM",
+   "first_utc": "17:18",
+   "last_utc": "21:52",
+   "min_alt_ft": -200
+  },
+  {
+   "icao": "4853d3",
+   "callsign": "TRA86Y",
+   "first_utc": "21:35",
+   "last_utc": "21:43",
+   "min_alt_ft": -150
+  },
+  {
+   "icao": "485123",
+   "callsign": "TRA66H",
+   "first_utc": "21:42",
+   "last_utc": "21:53",
+   "min_alt_ft": -125
+  },
+  {
+   "icao": "480c1b",
+   "callsign": "NAF11",
+   "first_utc": "22:03",
+   "last_utc": "22:32",
+   "min_alt_ft": -75
+  },
+  {
+   "icao": "484c59",
+   "callsign": "TRA6626",
+   "first_utc": "22:07",
+   "last_utc": "22:35",
+   "min_alt_ft": -100
+  },
+  {
+   "icao": "4854cb",
+   "callsign": "TRA6608",
+   "first_utc": "22:14",
+   "last_utc": "23:59",
+   "min_alt_ft": -100
+  },
+  {
+   "icao": "4854cf",
+   "callsign": "TRA5086",
+   "first_utc": "22:42",
+   "last_utc": "22:51",
+   "min_alt_ft": -100
+  },
+  {
+   "icao": "484b6e",
+   "callsign": "TRA6654",
+   "first_utc": "22:55",
+   "last_utc": "23:03",
+   "min_alt_ft": -100
+  }
+ ],
+ "scanned_on": "2026-11-24"
+}

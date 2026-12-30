@@ -1,0 +1,38 @@
+{
+  "cells_real_ahn": 15449725,
+  "buildings_compared": 3472,
+  "V6 terrain (10 m grid)": {
+    "triangles": 342144,
+    "vs_ahn_1m_real_cells": {
+      "n": 15376263,
+      "mean_m": -0.001,
+      "rmse_m": 0.347,
+      "p95_abs_m": 0.615,
+      "max_abs_m": 7.496
+    },
+    "vs_3dbag_ground_level": {
+      "n": 3472,
+      "mean_m": 0.155,
+      "rmse_m": 0.441,
+      "p95_abs_m": 0.847,
+      "max_abs_m": 3.693
+    }
+  },
+  "V7 terrain (0.25 m error bound)": {
+    "triangles": 588906,
+    "vs_ahn_1m_real_cells": {
+      "n": 15449725,
+      "mean_m": 0.002,
+      "rmse_m": 0.076,
+      "p95_abs_m": 0.155,
+      "max_abs_m": 0.25
+    },
+    "vs_3dbag_ground_level": {
+      "n": 3472,
+      "mean_m": 0.189,
+      "rmse_m": 0.424,
+      "p95_abs_m": 0.927,
+      "max_abs_m": 3.868
+    }
+  }
+}

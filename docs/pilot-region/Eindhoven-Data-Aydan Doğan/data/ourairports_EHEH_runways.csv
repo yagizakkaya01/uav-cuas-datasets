@@ -1,0 +1,2 @@
+"id","airport_ref","airport_ident","length_ft","width_ft","surface","lighted","closed","le_ident","le_latitude_deg","le_longitude_deg","le_elevation_ft","le_heading_degT","le_displaced_threshold_ft","he_ident","he_latitude_deg","he_longitude_deg","he_elevation_ft","he_heading_degT","he_displaced_threshold_ft"
+237941,2518,"EHEH",9843,148,"ASP",1,0,"03",51.4390983581543,5.362130165100098,73,31,821,"21",51.46120071411133,5.386889934539795,67,213,821
