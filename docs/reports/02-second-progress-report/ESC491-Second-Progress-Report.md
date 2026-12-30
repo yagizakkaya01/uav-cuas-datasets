@@ -1,15 +1,15 @@
 <div class="cover">
 
-<p class="dept">DEPARTMENTS OF<br>COMPUTER ENGINEERING<br>AND<br>ELECTRICAL &amp; ELECTRONICS ENGINEERING</p>
+<p class="logo"><img src="figures/metu-ncc-seal.png" alt="METU Northern Cyprus Campus logo" width="190"></p>
 
-<p class="course">ESC 491<br>Senior Design Project and Seminar: Design</p>
+<p class="uni">MIDDLE EAST TECHNICAL UNIVERSITY<br>NORTHERN CYPRUS CAMPUS</p>
+
+<p class="course">ESC 491 Multidisciplinary Engineering<br>System Design</p>
 
 <p class="title">UAV Threat Map and Decision Support System</p>
 <p class="subtitle">Second Progress Report</p>
 
-<p class="members">Yaren Duyan<br>Aydan Doğan<br>Mert Gökalp<br>Yağız Akkaya<br>Adil Mert İş</p>
-
-<p class="advisors">Advisors<br>Dr. Meryem Erbilek · Dr. Muhammad Sohail</p>
+<p class="members">Adil Mert İş<br>Aydan Doğan<br>Mert Gökalp<br>Yağız Akkaya<br>Yaren Duyan</p>
 
 <p class="date">December 2026</p>
 
@@ -517,6 +517,7 @@ The physical evaluation will include the following tests:
 
 - **Visual detection:** Evaluate detection accuracy, processing frame rate, and detection range.
 - **Tracking accuracy:** Compare estimated positions with known reference positions and measure tracking errors and track continuity.
+- **Range and position accuracy:** Compare the RSSI-based range and the resulting 3D position with surveyed points that were not used for calibration.
 - **Wireless confirmation:** Evaluate correct and false confirmations in the presence of other Wi-Fi devices.
 - **Background interference:** Assess whether unrelated Wi-Fi signals cause incorrect confirmations or system alerts.
 - **System integration:** Measure end-to-end processing latency and verify communication between the system modules.
@@ -534,7 +535,7 @@ Physical measurements will be reported at the original campus scale. Any transfo
 
 Visual detection performance will be evaluated against the previously established acceptance criteria of mAP@0.5 ≥ 0.70 and a processing rate of at least 10 FPS.
 
-Tracking error, wireless confirmation performance, and false alarm rates will be measured and compared against numerical acceptance thresholds to be agreed upon by the project team and supervisors.
+Tracking error, range and position error, wireless confirmation performance, and false alarm rates will be measured and compared against numerical acceptance thresholds to be agreed upon by the project team and supervisors.
 
 ## 4.3 Computer Simulation
 
@@ -592,7 +593,7 @@ flowchart LR
         C1["Terrain (GLB)"]
         C2["Buildings (OBJ)"]
         C3["Surface layers (PNG)"]
-        C4["Gazebo world (SDF, planned for ESC 492)"]
+        C4["Gazebo world (SDF, initial map<br/>planned for the ESC 491<br/>Final Report)"]
     end
     subgraph S4["4. Proof of concept and verification"]
         D1["Three.js 3D view"]
@@ -608,7 +609,7 @@ flowchart LR
     A1 & A2 & A3 -. "world builder (10 m terrain)" .-> C4
 ```
 
-**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be developed further for the planned Gazebo environment in ESC 492.
+**Figure 4.3.1.** Data processing pipeline from the open datasets to the 3D geospatial model. The dotted path represents the existing world-builder approach that will be used to prepare the initial Gazebo map for the ESC 491 Final Report and developed further in ESC 492.
 
 The AHN DTM was averaged to 1 m cells, cells without AHN data were interpolated and recorded in a fill mask, and the grid was triangulated into an error-bounded terrain mesh with a maximum vertical error of 0.25 m. The 3DBAG footprints were extruded into 3,443 LoD1.2-style building prisms, and the OpenStreetMap features were rasterised into four surface layers at 1.25 m per pixel. The individual processing steps are described in Appendix A.3.
 
@@ -632,7 +633,7 @@ The main technical problems encountered during the development of the model and 
 
 #### Work carried out with Gazebo
 
-Gazebo Harmonic [26] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for ESC 492. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
+Gazebo Harmonic [26] was investigated first, because it is a physics-based robot simulator that integrates with PX4 and ROS 2. A world-builder script was written that converts the AHN DTM (10 m grid), the 3DBAG buildings and the OpenStreetMap runway and taxiways into OBJ meshes and an SDF world, and writes the geographic position of the local origin into the world so that a simulated GPS would see the real location. The OBJ files used by the first Three.js versions were produced with this script. The script was tested only on test files of the same format; opening the full Eindhoven world in Gazebo with the real files is planned for the ESC 491 Final Report. Separately, a physics test was carried out in an empty world (Appendix B.2, Table B.1).
 
 #### Work carried out with Three.js
 
@@ -667,7 +668,7 @@ The System Dashboard of V7 shows runtime values, offline test results and the li
 
 #### Completed and outstanding integrations
 
-**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for ESC 492:** adaptation of the existing geospatial assets to Gazebo; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3).
+**Completed in ESC 491:** real-data 3D proof of concept (V7); ROS 2 publisher and subscriber; Rosbridge to a browser test page; PX4 installation check; Gazebo physics test in an empty world. **Planned for the ESC 491 Final Report:** initial Gazebo map of the Eindhoven terrain and buildings. **Planned for ESC 492:** extension of the initial Gazebo map; verification of the Gazebo environment; planned PX4 SITL and ROS 2 integration; and connection of the operator display to the system outputs (Section 3).
 
 ### 4.3.4 Simulation-Based Evaluation Methodology
 
@@ -743,7 +744,7 @@ In addition to the platform limitations of Section 4.3.3, the interpolated terra
 
 #### Work planned for ESC 492
 
-In ESC 492, the Gazebo environment will be built and verified first; the Monte Carlo and scenario-replay tests, the system-topic integration and the GPU rendering measurements will follow. Their results will be reported separately from the preliminary Three.js results, which remain the baseline for documenting the development process.
+In ESC 492, the initial Gazebo map will be extended and verified first; the Monte Carlo and scenario-replay tests, the system-topic integration and the GPU rendering measurements will follow. Their results will be reported separately from the preliminary Three.js results, which remain the baseline for documenting the development process.
 
 #### Future improvements
 
@@ -874,7 +875,7 @@ The evaluation approach has the following limitations, which will be stated next
 4. **Training data mismatch.** Public drone and bird datasets mostly show large, clear objects, whereas the mock drone in the test area is small and seen against buildings, so results on public test sets may differ from results on the team's recordings.
 5. **Preliminary visualisation platform.** The ESC 491 model has no physics engine, and the integrated Gazebo simulation has not yet been validated (Section 4.3.3); radio propagation is not assumed to be provided by Gazebo itself.
 6. **Model assumptions.** The analytical models assume constant velocity over 15–30 s, static terrain and buildings, constant weather during an event and a local flat-earth frame. Threat weights, level thresholds and several tracking parameters remain assumptions until they are calibrated or agreed.
-7. **No official restricted-zone data.** No open, licensed drone no-fly-zone dataset is currently available for the Netherlands; a 3 km buffer around the runway is used as a stated modelling assumption.
+7. **No usable restricted-zone distinction.** The official Dutch drone zones cover our whole map area, so they cannot separate threat levels inside it; a 3 km buffer around the runway is used as a stated modelling assumption.
 8. **Limited reference data for the incident scenario.** The ADS-B archive comes from a volunteer network with possible low-altitude gaps, and the public incident timeline is incomplete, so the scenario replay can only show qualitative agreement.
 9. **Open thresholds.** Until the thresholds for tracking, positioning, wireless confirmation and false alarm rate are agreed, these results can be reported but not judged.
 10. **Limited number of trials.** Physical tests can be repeated only a limited number of times; results will be reported with the number of trials, and small differences will not be interpreted as significant.
