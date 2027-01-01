@@ -44,3 +44,21 @@ With Waterfall, every one of these changes would have reopened a stage we had al
 We do not follow full Scrum, because it assumes a team working on the product full time. All five of us work on this project alongside other courses, each with their own exams and projects. Daily stand-ups, separate sprint planning and review meetings, or a dedicated product owner would cost us more time than they would save in a team of our size, so the weekly meeting covers these roles instead.
 
 Two things in the course are not flexible, and we plan around them. The report deadlines and the final presentation are fixed. The hardware also had to be requested as one accepted list and then delivered, so the field tests cannot start until it arrives (Section 1.4).
+## 1.2 Project deliverables
+
+For the ESC 491 term, we focused on getting the core design and planning right before moving on to physical assembly and outdoor tests. We looked at existing UAV detection and tracking methods, compared different hardware and software options to pick the best components for our setup, and drew component diagrams to show how everything connects. Along with writing our design report, researching object detection datasets, and uploading our diagrams to GitHub, we also built a 3D map of Eindhoven using Three.js to visualize and test our mapping approach early on.
+
+### ESC 491 Deliverables
+* **Design Report:** A technical report where we explain the overall system architecture, our component selections, and why we made our initial design choices.
+* **Literature Research:** A look into existing UAV/CUAS detection, tracking, and mapping approaches that helped us decide how to structure our own workflow.
+* **System & Component Diagrams:** Component and data-flow diagrams showing how our software and hardware modules connect, all saved in our GitHub repository.
+* **3D Mapping Prototype:** A working 3D model of the Eindhoven area built with Three.js that lets us test and visualize our coordinate and mapping setup.
+* **Initial Gazebo Map:** A first Gazebo version of the Eindhoven model with terrain and buildings, to be presented with screenshots in the ESC 491 Final Report.
+* **Object Detection Dataset Research:** An evaluation of available datasets to find the best image data for training and testing our detection models.
+
+### ESC 492 Deliverables
+* **Integrated Source Code:** The complete codebase that connects our image processing, Wi-Fi detection module, and the 3D mapping interface into one working system.
+* **Gazebo Simulation Environment:** The initial Gazebo map extended into a full Gazebo Harmonic environment for physics-based simulation with PX4 and ROS 2 (Section 4.3.3).
+* **Dataset & Source Catalogue:** An organized catalogue of the datasets and data sources we use to train, benchmark, and validate our real-time detection models.
+* **Campus Demo / Testbed:** A working physical prototype that we will set up and test outdoors in our designated area on campus.
+* **Final Report & Presentation:** Our final graduation report covering all test results and system evaluations, along with our final defense presentation.
