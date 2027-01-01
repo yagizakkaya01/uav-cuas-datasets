@@ -2,7 +2,7 @@
 
 **Owner:** Yaren Duyan (compiled from the results of all modules)
 
-This section brings together the preliminary results of the project modules and discusses what they mean for the implementation in ESC 492. Section 8.1 summarises the status of each module. Sections 8.2 to 8.5 present the results obtained so far: the pilot-region data, the 3D world model with its restricted zones, the Gazebo environment, and the communication tools. Section 8.6 gives calculated results for modules that have not been measured yet, Section 8.7 states the models and hypotheses to be tested, and Section 8.8 discusses the findings and their limits. The evaluation methods, metrics and acceptance criteria are defined in Section 7.
+This section brings together the preliminary results of the project modules and discusses what they mean for the implementation in ESC 492. Section 8.1 summarises the status of each module. Sections 8.2 to 8.5 present the results obtained so far: the pilot-region data, the 3D world model with its restricted zones, the Gazebo environment, and the communication tools. Section 8.6 covers the sensing and decision modules, with a first test of the motion step in the camera path and calculated results where nothing has been measured yet, Section 8.7 states the models and hypotheses to be tested, and Section 8.8 discusses the findings and their limits. The evaluation methods, metrics and acceptance criteria are defined in Section 7.
 
 Three kinds of result are kept apart throughout. A **measured** result comes from a test that was run. A **calculated** result follows from a model equation and has not been checked by measurement. A **planned** item has no result yet.
 
@@ -16,13 +16,13 @@ Three kinds of result are kept apart throughout. A **measured** result comes fro
 | 3D world model and zones | Yaren Duyan | Terrain RMSE of 0.076 m against AHN; software and zone tests passed (8.3) | Measured | Frame rate on GPU hardware |
 | Gazebo environment | Yaren Duyan | Eindhoven world runs; collision and movement tests passed (8.4) | Measured | Flight dynamics with PX4 |
 | ROS 2 and Rosbridge communication | Yaren Duyan | Messages delivered to a browser at 1.000 Hz (8.5) | Measured | Project topics; end-to-end latency |
-| Visual detection and tracking | Aydan Doğan | Two public training datasets selected; module design completed (8.6.1) | Design | mAP@0.5, frame rate, detection range |
+| Visual detection and tracking | Aydan Doğan | Motion step tested on three public videos; two training datasets selected (8.6.1) | Measured (motion step only) | mAP@0.5, frame rate, detection range |
 | ESP32 receiver and RSSI range | Adil Mert İş | Range error expected from the path-loss model (8.6.2) | Calculated | Calibration and measured range error |
 | Fusion and threat assessment | Mert Gökalp | Warning time expected from the zone distances (8.6.3) | Calculated | Tracking error, threat levels, false alarms |
 | Risk grid and routing | Yaren Duyan | Grid size and input layers defined | Design | Risk field and route tests |
 | Decision support and knowledge base | Yağız Akkaya | Decision rules and doctrine sources defined (8.6.4) | Design | Retrieval quality, citations, response time |
 
-As Table 8.1 shows, the measured results concern the geographic data, the world model, the simulation environment and the communication tools. The sensing and decision modules have been designed but not yet implemented, because the hardware has not been delivered and running the modules on mock data was moved to ESC 492 (Section 6). The complete system has therefore not been tested, and no result in this section should be read as system performance.
+As Table 8.1 shows, the measured results concern the geographic data, the world model, the simulation environment, the communication tools and the first step of the camera path. The other sensing and decision modules have been designed but not yet implemented, because the hardware has not been delivered and running the modules on mock data was moved to ESC 492 (Section 6). The complete system has therefore not been tested, and no result in this section should be read as system performance.
 
 ## 8.2 Pilot-region data
 
@@ -153,25 +153,41 @@ The modules will exchange data through ROS 2 [8], and the operator map will rece
 
 The test ran on a Windows laptop with Ubuntu 24.04 under WSL2, and it confirms that the chosen path from ROS 2 to a browser works. The test is much lighter than the final system: it used one text message per second, whereas the camera component will publish detections for up to 20 frames per second alongside the other topics. End-to-end latency and long-term reliability were not measured, and the 3D map is not yet connected to ROS 2.
 
-## 8.6 Modules without measurements
+## 8.6 Sensing and decision modules
 
 ### 8.6.1 Visual detection and tracking
 
-No detection model has been trained, so there are no accuracy or speed results. The preparatory result is the choice of training data. Two public datasets with both drones and birds were selected: AOD-4, with 22,516 images in four classes [10], and the Drone vs. Bird dataset, with about 20,900 images already in YOLO format [11]. The bird class matters because birds are an obvious source of false alarms near an airfield.
+No detection model has been trained, so there are no accuracy or speed results for the detector. Two preparatory results are available: the choice of training data and a first test of the motion step.
 
-Both datasets mostly show large, clear objects, whereas the mock drone will be small and seen against buildings. Good results on these datasets would therefore not guarantee good results on campus, and recordings of the mock drone will be needed for fine-tuning and testing.
+**Training data.** Two public datasets with both drones and birds were selected: AOD-4, with 22,516 images in four classes [10], and the Drone vs. Bird dataset, with about 20,900 images already in YOLO format [11]. The bird class matters because birds are an obvious source of false alarms near an airfield. Both datasets mostly show large, clear objects, whereas the mock drone will be small and seen against buildings. Good results on these datasets would therefore not guarantee good results on campus, and recordings of the mock drone will be needed for fine-tuning and testing.
 
-> **[INPUT NEEDED – Aydan Doğan]** Any first training or inference result (model version, dataset, mAP@0.5, ms per frame) and one example detection image. If none exists, delete this note; the text above is then complete.
+**Motion step.** The motion step that precedes YOLO (Section 5.3.2) was tested on three visible-light videos from the Halmstad multi-sensor drone dataset [12] (640 × 512 pixels, 30 fps), which has labels for every frame. Two settings were compared. Setting 1 uses a 5 × 5 Gaussian blur, a threshold of 18 and a minimum region area of 20 pixels. Setting 2 uses no blur, a threshold of 10 and a minimum area of 5 pixels. Both settings use a 3 × 3 opening and a 7 × 7 closing. Figure 8.7 shows one frame from each video.
+
+**Table 8.6.** Share of labelled frames in which the motion step found the drone.
+
+| Drone distance | Setting 1 | Setting 2 |
+|---|---|---|
+| Close | 98 % | 100 % |
+| Medium | 81 % | 99 % |
+| Distant | 0 % | 27 % |
+
+Table 8.6 shows that one fixed setting does not suit all distances. Setting 1 works for the close drone but misses the distant one completely. The main cause is the blur: it lowers the largest frame difference of the small drone from 41 to 9 grey levels, which is below the threshold of 18. Setting 2 finds more, but it also produced 80 extra regions in the close video and 6 in the medium one. The threshold, blur and minimum area must therefore be chosen by experiment. These are results of the motion step alone on three videos, not of the complete detector.
+
+![Motion step on three Halmstad videos](./motion-step-halmstad.jpg)
+
+**Figure 8.7.** Motion step on the Halmstad videos: close (top), medium (middle) and distant drone (bottom). From left to right: frame with the label in green and the regions found with Setting 1 in red, enlarged difference image, result of Setting 1, result of Setting 2. Video frames from [12].
+
+The distant drone matters most for the complete system. YOLO examines only the regions that the motion step passes on, so a drone missed here cannot be detected later. Even Setting 2 missed the distant drone in 73 % of the labelled frames. Speed is a second open point. In a published study, a background-difference step before the detector raised mAP@0.5 from 73.3 % to 97.0 % but reduced the speed from 21.0 to 9.2 FPS [13]. That study used different hardware, data and models, so its values do not predict ours, but they show that the 10 FPS requirement must be checked for the two steps together.
 
 ### 8.6.2 Range from the ESP32 signal strength
 
-The range of the drone will be estimated from the received signal strength (RSSI) with a log-distance path-loss model [12]. The receiver has not been calibrated, but the effect of an RSSI error can be calculated. An error of Δ dB multiplies the estimated range by 10^(Δ/(10n)), where n is the path-loss exponent. Figure 8.7 uses n = 2 (open air) and the ±3 to ±5 dB fluctuation assumed in the computational model [13].
+The range of the drone will be estimated from the received signal strength (RSSI) with a log-distance path-loss model [14]. The receiver has not been calibrated, but the effect of an RSSI error can be calculated. An error of Δ dB multiplies the estimated range by 10^(Δ/(10n)), where n is the path-loss exponent. Figure 8.8 uses n = 2 (open air) and the ±3 to ±5 dB fluctuation assumed in the computational model [15].
 
 ![Calculated range error caused by RSSI error](./rssi-range-error.png)
 
-**Figure 8.7.** Calculated effect of RSSI errors of 3 dB (dark band) and 5 dB (light band) on the estimated range, for n = 2. These are calculated values, not measurements.
+**Figure 8.8.** Calculated effect of RSSI errors of 3 dB (dark band) and 5 dB (light band) on the estimated range, for n = 2. These are calculated values, not measurements.
 
-Figure 8.7 shows that the error grows in proportion to the distance and is larger on the far side. At a true range of 10 m, an error of ±3 dB gives an estimate between 7.1 m and 14.1 m, and ±5 dB between 5.6 m and 17.8 m. Single readings are therefore too coarse for the 15 m × 17 m test area, and averaging and Kalman filtering are necessary.
+Figure 8.8 shows that the error grows in proportion to the distance and is larger on the far side. At a true range of 10 m, an error of ±3 dB gives an estimate between 7.1 m and 14.1 m, and ±5 dB between 5.6 m and 17.8 m. Single readings are therefore too coarse for the 15 m × 17 m test area, and averaging and Kalman filtering are necessary.
 
 The scaling to Eindhoven makes this more important. With the planned distance scale of 100, a campus error of 4.1 m becomes about 410 m on the map, which is almost the width of the 500 m inner zone. A range error alone could move the drone into or out of a red zone. The positioning threshold should therefore be derived from the zone distances and not chosen independently.
 
@@ -179,9 +195,9 @@ The scaling to Eindhoven makes this more important. With the planned distance sc
 
 ### 8.6.3 Fusion and threat assessment
 
-The threat score has been specified as a weighted sum of six features, with a minimum of "high" in the red zones [13]. It has not been implemented. However, the zone distances and the assumed drone speeds of 5–20 m/s already determine how much time the system would have.
+The threat score has been specified as a weighted sum of six features, with a minimum of "high" in the red zones [15]. It has not been implemented. However, the zone distances and the assumed drone speeds of 5–20 m/s already determine how much time the system would have.
 
-**Table 8.6.** Calculated time for a drone flying straight towards the runway centreline.
+**Table 8.7.** Calculated time for a drone flying straight towards the runway centreline.
 
 | Drone speed | From the outer zone boundary (3 km) | From the inner zone boundary (500 m) | Left after a 2 s map update | Left after a further 15 s for the explanation |
 |---|---|---|---|---|
@@ -189,34 +205,34 @@ The threat score has been specified as a weighted sum of six features, with a mi
 | 10 m/s | 300 s | 50 s | 48 s | 33 s |
 | 20 m/s | 150 s | 25 s | 23 s | 8 s |
 
-Table 8.6 uses the maximum times allowed by the requirements: 2 s for the map update and 15 s for the explanation. At 20 m/s, an operator who waits for the full explanation would have only 8 s left. Two design conclusions follow. The recommended action must be shown immediately and the explanation added afterwards, which the design allows because fixed rules select the action. In addition, a warning that starts only at the 500 m boundary is late for a fast drone, so tracks approaching through the outer zone should already raise the level through the time-to-reach feature. The calculation assumes detection at the zone boundary and constant speed.
+Table 8.7 uses the maximum times allowed by the requirements: 2 s for the map update and 15 s for the explanation. At 20 m/s, an operator who waits for the full explanation would have only 8 s left. Two design conclusions follow. The recommended action must be shown immediately and the explanation added afterwards, which the design allows because fixed rules select the action. In addition, a warning that starts only at the 500 m boundary is late for a fast drone, so tracks approaching through the outer zone should already raise the level through the time-to-reach feature. The calculation assumes detection at the zone boundary and constant speed.
 
 > **[INPUT NEEDED – Mert Gökalp]** Confirmation of the two-zone rule and the threat weights, and any test output of the Kalman filter or threat score. If there is no output, delete this note.
 
 ### 8.6.4 Decision support and knowledge base
 
-The rule table that maps a threat level to an action and the doctrine sources for the explanations have been defined [13]. The language model only explains the rule that was applied and does not choose the action. Retrieval quality, citation correctness and response time have not been measured.
+The rule table that maps a threat level to an action and the doctrine sources for the explanations have been defined [15]. The language model only explains the rule that was applied and does not choose the action. Retrieval quality, citation correctness and response time have not been measured.
 
 > **[INPUT NEEDED – Yağız Akkaya]** Any retrieval test (number of documents and passages, Recall@k, an example answer with its page citation, response time). If none exists, delete this note.
 
 ## 8.7 Models and hypotheses to be tested
 
-The preliminary results lead to the hypotheses in Table 8.7, which will be tested in ESC 492. Each one names the observation that would lead the team to reject it.
+The preliminary results lead to the hypotheses in Table 8.8, which will be tested in ESC 492. Each one names the observation that would lead the team to reject it.
 
-**Table 8.7.** Models and hypotheses to be tested in ESC 492.
+**Table 8.8.** Models and hypotheses to be tested in ESC 492.
 
 | No. | Model | Hypothesis | Basis so far | Rejected if |
 |---|---|---|---|---|
-| H1 | YOLO detector | The trained detector finds the mock drone with mAP@0.5 ≥ 0.70 at 10 FPS or more on the project laptop | Datasets selected; no measurement | Either value is not reached on the team's own recordings |
-| H2 | RSSI range and camera bearing | The position error lies mainly along the line of sight, and averaging and filtering reduce it to a level that preserves the zone decision | Calculated error (Figure 8.7) | The error across the line of sight is as large, or the scaled error still changes the zone |
+| H1 | Motion step and YOLO detector | The motion step passes on the mock drone in nearly all frames, and the complete detector reaches mAP@0.5 ≥ 0.70 at 10 FPS or more on the project laptop | Motion step tested on three public videos (Table 8.6); YOLO not trained | No setting passes on the drone reliably, or either value is not reached on the team's own recordings |
+| H2 | RSSI range and camera bearing | The position error lies mainly along the line of sight, and averaging and filtering reduce it to a level that preserves the zone decision | Calculated error (Figure 8.8) | The error across the line of sight is as large, or the scaled error still changes the zone |
 | H3 | Wi-Fi confirmation | The receiver confirms the mock drone while other Wi-Fi devices are active, and Wi-Fi evidence without a camera track raises no alert | Design only | A phone hotspot alone produces an alert |
 | H4 | Line of sight on the AHN surface model | Including trees changes the visible area noticeably compared with buildings alone | 32.1 % tree cover; 3DBAG has no trees | The two visibility maps are practically the same |
-| H5 | Threat score with two zones | Drones heading for the runway reach "high" before the inner zone, while drones that stay in the outer zone do not | Zone rule checked on the 3D map; times calculated (Table 8.6) | Simulated tracks reach "high" only at the boundary, or harmless tracks are often rated "high" |
+| H5 | Threat score with two zones | Drones heading for the runway reach "high" before the inner zone, while drones that stay in the outer zone do not | Zone rule checked on the 3D map; times calculated (Table 8.7) | Simulated tracks reach "high" only at the boundary, or harmless tracks are often rated "high" |
 | H6 | Risk field and A* routing | Routes avoid the high-risk cells at an acceptable extra distance | Design only | Routes cross high-risk cells although an alternative exists |
 | H7 | Whole chain | The threat map is updated within 2 s of the camera frame | Rosbridge path works at 1 Hz | The measured latency exceeds 2 s |
 | H8 | Knowledge base | Every recommendation is supported by a correct document and page reference within 15 s | Design only | A citation is wrong or missing, or the time limit is exceeded |
 
-In Table 8.7, H2 and H5 carry the greatest risk. H2 decides whether the low-cost positioning method is usable at all, and H5 depends on H2, because a wrong position leads to a wrong zone. The RSSI calibration should therefore be the first experiment once the hardware arrives. H1, H4, H6 and H8 can be tested without the camera and the ESP32 boards, at least with public or generated data, so work on them does not have to wait for the delivery.
+In Table 8.8, H2 and H5 carry the greatest risk. H2 decides whether the low-cost positioning method is usable at all, and H5 depends on H2, because a wrong position leads to a wrong zone. The RSSI calibration should therefore be the first experiment once the hardware arrives. H1, H4, H6 and H8 can be tested without the camera and the ESP32 boards, at least with public or generated data, so work on them does not have to wait for the delivery.
 
 ## 8.8 Discussion
 
@@ -224,13 +240,13 @@ In Table 8.7, H2 and H5 carry the greatest risk. H2 decides whether the low-cost
 
 **The geographic basis is ready.** The terrain follows its source within 0.25 m, the buildings have measured heights, and the same geometry behaves as a solid surface in Gazebo. Compared with the position errors expected from the sensors, which are in the order of metres on campus and hundreds of metres after scaling, the error of the map is negligible. Further effort on map accuracy would bring little benefit; positioning now limits the system.
 
-**Testing early changed the design.** The official zones turned out to cover the whole map, which led to the two-zone scenario. The rocking drone showed that realistic flight needs a flight controller such as PX4. The time calculation showed that the recommendation must not wait for the explanation. Each of these would have been more expensive to discover during integration.
+**Testing early changed the design.** The official zones turned out to cover the whole map, which led to the two-zone scenario. The rocking drone showed that realistic flight needs a flight controller such as PX4. The motion-step test showed that settings that work for a close drone can miss a distant one completely. The time calculation showed that the recommendation must not wait for the explanation. Each of these would have been more expensive to discover during integration.
 
 **The tools work separately, but not yet together.** Gazebo, ROS 2, Rosbridge and the 3D map each passed their own tests. The connections between them, and between PX4 and ROS 2, are untested. Integration is therefore the largest remaining uncertainty on the software side.
 
 ### 8.8.2 Limitations
 
-- **No sensor data.** All results come from open data, software tests or calculations. Nothing has been measured with the camera or the ESP32 receiver.
+- **No data from our own sensors.** All results come from open data, public videos, software tests or calculations. Nothing has been measured with the project camera or the ESP32 receiver, and the motion step was tested on only three videos.
 - **Assumed values.** The zone distances, the threat weights, the path-loss exponent and the scale of 100 are assumptions, and the conclusions of Sections 8.6.2 and 8.6.3 depend on them.
 - **Reference data.** The terrain was compared with the data it was built from. In addition, 10.13 % of the 1 m cells have no AHN value and were interpolated, mostly under buildings and water; they are excluded from Table 8.3.
 - **Simplified model.** Buildings have flat roofs, and trees are not part of the 3D model or the Gazebo world.
@@ -238,7 +254,7 @@ In Table 8.7, H2 and H5 carry the greatest risk. H2 decides whether the low-cost
 
 ### 8.8.3 Implications for ESC 492
 
-The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) train and compare the detection models in parallel, since this needs no project hardware; (3) implement the threat score and test it with simulated tracks, after adding the zones to the Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. This order addresses the least certain parts of the system first.
+The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) tune the motion step and train and compare the detection models in parallel, since both can start without the project hardware; (3) implement the threat score and test it with simulated tracks, after adding the zones to the Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. This order addresses the least certain parts of the system first.
 
 ## References
 
@@ -266,6 +282,10 @@ The results suggest the following order of work: (1) calibrate the RSSI model an
 
 [11] Shandilya *et al.*, "Drone vs. Bird" (YOLO dataset), Mendeley Data, V5, doi: 10.17632/6ghdz52pd7.5; described in *Data in Brief*, 2023.
 
-[12] T. S. Rappaport, *Wireless Communications: Principles and Practice*, 2nd ed. Upper Saddle River, NJ, USA: Prentice Hall, 2002.
+[12] F. Svanström, F. Alonso-Fernandez, and C. Englund, "A dataset for multi-sensor drone detection," *Data in Brief*, vol. 39, Art. no. 107521, 2021, doi: 10.1016/j.dib.2021.107521.
 
-[13] Y. Akkaya, "Computational model of the UAV Threat Map and Decision Support System," ESC 491 project document, Nov.–Dec. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/computational-model/computational-model.md
+[13] Y. Lv, Z. Ai, M. Chen, X. Gong, Y. Wang, and Z. Lu, "High-resolution drone detection based on background difference and SAG-YOLOv5s," *Sensors*, vol. 22, no. 15, Art. no. 5825, 2022, doi: 10.3390/s22155825.
+
+[14] T. S. Rappaport, *Wireless Communications: Principles and Practice*, 2nd ed. Upper Saddle River, NJ, USA: Prentice Hall, 2002.
+
+[15] Y. Akkaya, "Computational model of the UAV Threat Map and Decision Support System," ESC 491 project document, Nov.–Dec. 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets/blob/main/docs/computational-model/computational-model.md
