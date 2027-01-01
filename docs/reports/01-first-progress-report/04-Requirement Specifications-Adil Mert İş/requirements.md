@@ -1,6 +1,6 @@
 # Requirement Specifications
 
-**Owner:** Adil Mert İş · **Weight:** 20%
+
 
 > Guideline: System requirements specification: functional requirements,
 > non-functional requirements, domain requirements.
