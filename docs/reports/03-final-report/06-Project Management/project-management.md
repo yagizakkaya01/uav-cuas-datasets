@@ -169,19 +169,19 @@ We decided to write the interface definitions (M6) once the decisions they depen
 
 Running every module on its own with mock data (M10) does not need the hardware, so it can start at the beginning of ESC 492. The hardware has been ordered but has not arrived yet; it is needed for the on-site calibration and the campus demo (M13). In line with the deliverables in Section 6.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focused on a solid design, the research behind it and the first prototypes, and we close the term with this report and the presentation (M8, M9).
 
-## 1.6 Activity diagram
+## 6.6 Activity diagram
 
-Figure 1.6 shows how we run the project, from the first proposal to the end of ESC 492, as a UML activity diagram. It describes our way of working rather than the system itself; the components of the system and the data flow between them are shown in Section 3 (Figure 3.1).
+Figure 6.6 shows how we run the project, from the first proposal to the end of ESC 492, as a UML activity diagram. It describes our way of working rather than the system itself; the components of the system and the methods used to build them are described in Section 5.3.
 
-![Figure 1.6 – Project process activity diagram](project-activity.png)
+![](./project-activity.png)
 
-**Figure 1.6 – Project process activity diagram**
+**Figure 6.6.** Project process activity diagram.
 
-We started by revising the proposal and agreeing on a task plan. Next we defined the requirements and the hardware scope, and refined that scope together with our supervisors until the hardware list was accepted and could be ordered. Once we had chosen the pilot region and started the interface definitions, the five modules could be developed in parallel, each by its owner. The bars in the figure mark where the work splits into these parallel branches and where it comes together again.
+We started by revising the proposal and agreeing on a task plan. Next we defined the requirements and the hardware scope, and refined that scope together with our supervisors until the hardware list was accepted and could be ordered. Once we had chosen the pilot region and started the interface definitions, the modules could be developed in parallel by their owners. The figure shows this as five parallel branches, because the fusion, the threat score and the C2 map are one branch owned by the same member. The bars in the figure mark where the work splits into these parallel branches and where it comes together again.
 
-Every week we meet as a team, and every two weeks we also meet our supervisors. When the scope or the design changes, we update the interface definitions and the affected tasks before the next iteration begins. This loop is the core of our Agile approach (Section 1.1), and it continues until the end of the term. ESC 491 then closes with the second progress report, the final report and the presentation.
+Every week we meet as a team, and every two weeks we also meet our supervisors. When the scope or the design changes, we update the interface definitions and the affected tasks before the next iteration begins. This loop is the core of our Agile approach (Section 6.1), and it continues until the end of the term. ESC 491 then closes with the second progress report, the final report and the presentation.
 
-In ESC 492 we keep working in the same weekly cycles until every module runs on mock data. After that, the whole chain is integrated and tested at the desk on recorded data. When the hardware is available, we calibrate the camera and the ESP32 RSSI model in the demo area and run the campus demo with the mock drone, repeating the tests until the acceptance criteria are met (first progress report, Table 5.2, and Section 4.6). The project ends with the ESC 492 final report and presentation.
+In ESC 492 we keep working in the same weekly cycles until every module runs on mock data. After that, the whole chain is integrated and tested at the desk on recorded data. When the hardware is available, we calibrate the camera and the ESP32 RSSI model in the demo area and run the campus demo with the mock drone, repeating the tests until the acceptance criteria in Section 7.6 are met. The project ends with the ESC 492 final report and presentation.
 
 ## 1.7 Gantt chart
 
