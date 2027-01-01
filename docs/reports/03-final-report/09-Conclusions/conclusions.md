@@ -15,15 +15,16 @@ The main results of the semester are:
 - **Pilot region.** Eindhoven Airport was chosen on 3 December 2026 after the data of four candidates had been downloaded and compared. Of 15 open sources tested, 11 returned usable data (Section 8.2).
 - **World model.** The 3D model of the region follows the AHN terrain model with an RMSE of 0.076 m, and the same geometry now opens in Gazebo Harmonic, where 100 dropped test objects came to rest on the terrain and 100 on the roofs without falling through (Sections 8.3 and 8.4).
 - **Communication.** The path from ROS 2 through Rosbridge to a browser was tested and delivered messages at a steady 1 Hz (Section 8.5).
+- **Camera path.** The motion step that precedes the detector was tested on three public Halmstad videos. One setting found a close drone in 98 % of the labelled frames but a distant one in none, and the most sensitive setting still missed the distant drone in 73 % of the frames (Section 8.6.1).
 - **Evaluation plan.** Four evaluation methods, their metrics and acceptance criteria, and eight hypotheses for ESC 492 were defined (Sections 7 and 8.7).
 
-The sensing and decision components have been designed but not implemented, because the hardware has not been delivered and work on mock data was moved to ESC 492 (Section 6). The evaluation of the knowledge base was postponed by choice, as explained in Section 9.2.2. The complete system has therefore not been tested, and the results above describe its data and environment, not its performance.
+Apart from this first test of the motion step, the sensing and decision components have been designed but not implemented, because the hardware has not been delivered and work on mock data was moved to ESC 492 (Section 6). The evaluation of the knowledge base was postponed by choice, as explained in Section 9.2.2. The complete system has therefore not been tested, and the results above describe its data, its environment and one preparatory step, not its performance.
 
 ## 9.2 First-semester retrospective
 
 ### 9.2.1 What went well
 
-**Decisions were based on checked data.** Every pilot-region candidate was backed by an actual data download rather than a description, and the region was chosen on that basis. The same habit caught problems early: the official drone zones turned out to cover the whole Eindhoven map, the runway bearing in a source file was about 4° off, and the 30 m global elevation model was too coarse for line of sight (Section 8.2). Each of these would have been more expensive to find during integration.
+**Decisions were based on checked data and early tests.** Every pilot-region candidate was backed by an actual data download rather than a description, and the region was chosen on that basis. The same habit caught problems early: the official drone zones turned out to cover the whole Eindhoven map, the runway bearing in a source file was about 4° off, and the 30 m global elevation model was too coarse for line of sight (Section 8.2). The motion-step test showed early that one fixed setting cannot serve both close and distant drones (Section 8.6.1). Each of these would have been more expensive to find during integration.
 
 **Reviews improved the design.** The architecture review of 12 November 2026 and the later review of the positioning method removed assumptions that could not be defended, such as the flight height, and added the time scale that the mapping from campus to Eindhoven needs. The Design Science method adopted in Section 5.1 expects exactly this kind of return from evaluation to design.
 
@@ -35,7 +36,7 @@ The sensing and decision components have been designed but not implemented, beca
 
 **Decisions took longer than planned.** The hardware list was accepted in early November instead of week 3, the pilot region was chosen on 3 December instead of in the first three weeks, and the role of the Wi-Fi receiver was revised twice (Section 6). Each decision was better for the delay, but together they pushed the module prototypes and the end-to-end desk test into ESC 492.
 
-**Hardware dependency.** The ordered hardware had not arrived by the end of the semester. No sensor data could be collected, and the hypotheses with the greatest risk, the RSSI range error and the zone decision that depends on it (H2 and H5 in Section 8.7), remain untested.
+**Hardware dependency.** The ordered hardware had not arrived by the end of the semester. Only an informal desk trial of the signal strength was possible, so no systematic data from the project's own sensors could be collected, and the hypotheses with the greatest risk, the RSSI range error and the zone decision that depends on it (H2 and H5 in Section 8.7), remain untested.
 
 **The simulation platform changed.** The 3D view was first planned in Gazebo, then built in Three.js as a proof of concept, and only at the end of the semester transferred to Gazebo. The Three.js work was not wasted, because it tested the terrain and the coordinates, but the Gazebo world was completed only on 27 December 2026.
 
@@ -65,7 +66,7 @@ The preliminary results suggest an order of work that addresses the least certai
 |---|---|---|---|
 | 1 | Complete the interface definitions between the components | – | M6 |
 | 2 | Calibrate the RSSI range model and measure the position error as soon as the hardware arrives (M11) | H2, H3 | – |
-| 3 | Train and compare YOLO models on the selected datasets and on recordings of the mock drone | H1 | M10 |
+| 3 | Tune the motion step (threshold, blur, minimum area) for distant drones, and train and compare YOLO models on the selected datasets and on recordings of the mock drone | H1 | M10 |
 | 4 | Implement the threat score and test it on simulated tracks, after adding the zones to the Gazebo world | H5 | M10 |
 | 5 | Compute line of sight on the AHN surface model and test the risk grid and A* routing | H4, H6 | M10 |
 | 6 | Build the doctrine corpus and the question set, derive the thresholds and actions from the IATA guidance where possible, and evaluate retrieval (Recall@k, MRR), citation correctness and response time | H8 | M10 |

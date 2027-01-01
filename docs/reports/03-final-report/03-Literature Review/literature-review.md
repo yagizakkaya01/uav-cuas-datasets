@@ -62,7 +62,7 @@ Visual detection is the first step of the system, and the main difficulty in the
 
 | Study | Year | Main finding | Use in the project |
 |---|---|---|---|
-| Svanström, Alonso-Fernandez and Englund, *Data in Brief* [11] | 2021 | Open infrared and visible dataset recorded at airports, with drones, birds, aircraft and helicopters | Shows how range limits detection; candidate test data |
+| Svanström, Alonso-Fernandez and Englund, *Data in Brief* [11] | 2021 | Open infrared and visible dataset recorded at airports, with drones, birds, aircraft and helicopters | Test videos for the motion step (Section 8.6.1); shows how range limits detection |
 | Seidaliyeva, Akhmetov, Ilipbayeva and Matson, *Sensors* [19] | 2020 | With a static camera, moving objects are found first and then classified as drone, bird or background | Supports the motion step before the detector |
 | Lv *et al.*, *Sensors* [20] | 2022 | A background-difference step before a YOLOv5s detector raised mAP@0.5 from 73.3 % to 97.0 % on high-resolution images, but lowered the frame rate from 21.0 to 9.2 FPS | Supports cropping moving regions at full resolution; frame rate must be measured |
 | Laroca, dos Santos and Menotti, IJCNN [21] | 2025 | A YOLOv11 detector with multi-scale processing and copy-paste augmentation won the 8th Drone-vs-Bird Detection Grand Challenge | Current candidate model and training techniques |
