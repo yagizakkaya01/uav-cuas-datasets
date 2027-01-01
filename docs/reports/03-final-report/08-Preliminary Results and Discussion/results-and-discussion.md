@@ -17,7 +17,7 @@ Three kinds of result are kept apart throughout. A **measured** result comes fro
 | Gazebo environment | Yaren Duyan | Eindhoven world runs; collision and movement tests passed (8.4) | Measured | Flight dynamics with PX4 |
 | ROS 2 and Rosbridge communication | Yaren Duyan | Messages delivered to a browser at 1.000 Hz (8.5) | Measured | Project topics; end-to-end latency |
 | Visual detection and tracking | Aydan Doğan | Motion step tested on three public videos; two training datasets selected (8.6.1) | Measured (motion step only) | mAP@0.5, frame rate, detection range |
-| ESP32 receiver and RSSI range | Adil Mert İş | Range error expected from the path-loss model (8.6.2) | Calculated | Calibration and measured range error |
+| ESP32 receiver and RSSI range | Adil Mert İş | Range error expected from the path-loss model; informal desk trial only, not reported (8.6.2) | Calculated | Systematic RSSI measurements, calibration and measured range error |
 | Fusion and threat assessment | Mert Gökalp | Warning time expected from the zone distances (8.6.3) | Calculated | Tracking error, threat levels, false alarms |
 | Risk grid and routing | Yaren Duyan | Grid size and input layers defined | Design | Risk field and route tests |
 | Decision support and knowledge base | Yağız Akkaya | Decision rules and doctrine sources defined; RAG system left to ESC 492 (8.6.4) | Design | RAG system; retrieval quality, citations, response time |
@@ -191,7 +191,7 @@ Figure 8.8 shows that the error grows in proportion to the distance and is large
 
 The scaling to Eindhoven makes this more important. With the planned distance scale of 100, a campus error of 4.1 m becomes about 410 m on the map, which is almost the width of the 500 m inner zone. A range error alone could move the drone into or out of a red zone. The positioning threshold should therefore be derived from the zone distances and not chosen independently.
 
-> **[INPUT NEEDED – Adil Mert İş]** Any RSSI readings already taken with an ESP32 (distance, mean RSSI, number of readings) or a receiver test log. If none exists, delete this note.
+In ESC 491 only an informal trial of the signal strength measurement was made at a desk. It was not a systematic test, and a desk set-up is not expected to give accurate results for the demo area, so no values are reported. Systematic RSSI measurements and the calibration are planned for ESC 492 (Section 7.4.4).
 
 ### 8.6.3 Fusion and threat assessment
 
@@ -246,7 +246,7 @@ In Table 8.8, H2 and H5 carry the greatest risk. H2 decides whether the low-cost
 
 ### 8.8.2 Limitations
 
-- **No data from our own sensors.** All results come from open data, public videos, software tests or calculations. Nothing has been measured with the project camera or the ESP32 receiver, and the motion step was tested on only three videos.
+- **No data from our own sensors.** All results come from open data, public videos, software tests or calculations. No systematic measurement has been made with the project camera or the ESP32 receiver, and the motion step was tested on only three videos.
 - **Assumed values.** The zone distances, the threat weights, the path-loss exponent and the scale of 100 are assumptions, and the conclusions of Sections 8.6.2 and 8.6.3 depend on them.
 - **Reference data.** The terrain was compared with the data it was built from. In addition, 10.13 % of the 1 m cells have no AHN value and were interpolated, mostly under buildings and water; they are excluded from Table 8.3.
 - **Simplified model.** Buildings have flat roofs, and trees are not part of the 3D model or the Gazebo world.
