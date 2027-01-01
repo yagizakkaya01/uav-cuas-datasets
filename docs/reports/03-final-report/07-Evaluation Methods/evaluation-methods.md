@@ -225,7 +225,7 @@ The official Dutch drone zones [13] cover the whole map area, so they cannot sep
 
 **Table 7.3.4.** Restricted zones assumed for the evaluation.
 
-With the zones in Table 7.3.4, a drone can start at a low or medium level in the outer zone and reach at least "high" when it enters the inner zone or an approach corridor, which makes the change of the threat level observable in a test. None of the distances is an official limit for Eindhoven. The UK runway protection zone is cited only to show that the corridor size is realistic; it has no legal effect in the Netherlands. The minimum levels are a proposed revision of the rule in the computational model and will be confirmed before the threat assessment is implemented. The Three.js view only shows which zone the mock drone is in and the minimum level of that zone; it does not calculate the threat score.
+With the zones in Table 7.3.4, a drone can start at a low or medium level in the outer zone and reach at least "high" when it enters the inner zone or an approach corridor, which makes the change of the threat level observable in a test. None of the distances is an official limit for Eindhoven. The UK runway protection zone is cited only to show that the corridor size is realistic; it has no legal effect in the Netherlands. The minimum levels revise the rule in the computational model and have been agreed by the team, with 500 m as an assumed value for now. The Three.js view only shows which zone the mock drone is in and the minimum level of that zone; it does not calculate the threat score.
 
 #### Status of PX4, ROS 2 and Rosbridge
 

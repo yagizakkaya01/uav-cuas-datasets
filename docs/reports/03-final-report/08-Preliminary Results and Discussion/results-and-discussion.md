@@ -207,7 +207,7 @@ The threat score has been specified as a weighted sum of six features, with a mi
 
 Table 8.7 uses the maximum times allowed by the requirements: 2 s for the map update and 15 s for the explanation. At 20 m/s, an operator who waits for the full explanation would have only 8 s left. Two design conclusions follow. The recommended action must be shown immediately and the explanation added afterwards, which the design allows because fixed rules select the action. In addition, a warning that starts only at the 500 m boundary is late for a fast drone, so tracks approaching through the outer zone should already raise the level through the time-to-reach feature. The calculation assumes detection at the zone boundary and constant speed.
 
-> **[INPUT NEEDED – Mert Gökalp]** Confirmation of the two-zone rule and the threat weights, and any test output of the Kalman filter or threat score. If there is no output, delete this note.
+No test of the Kalman filter or the threat score has been made yet; both are left to ESC 492. The team has agreed on the two-zone rule, with 500 m as an assumed value for now, while the threat weights are still assumptions. As a possible extension, a Wi-Fi feature (f_wifi) could be added to the six features in ESC 492, so that a Wi-Fi detection supports a camera track [15].
 
 ### 8.6.4 Decision support and knowledge base
 
