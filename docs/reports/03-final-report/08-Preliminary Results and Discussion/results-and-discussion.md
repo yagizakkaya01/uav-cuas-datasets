@@ -20,7 +20,7 @@ Three kinds of result are kept apart throughout. A **measured** result comes fro
 | ESP32 receiver and RSSI range | Adil Mert İş | Range error expected from the path-loss model (8.6.2) | Calculated | Calibration and measured range error |
 | Fusion and threat assessment | Mert Gökalp | Warning time expected from the zone distances (8.6.3) | Calculated | Tracking error, threat levels, false alarms |
 | Risk grid and routing | Yaren Duyan | Grid size and input layers defined | Design | Risk field and route tests |
-| Decision support and knowledge base | Yağız Akkaya | Decision rules and doctrine sources defined (8.6.4) | Design | Retrieval quality, citations, response time |
+| Decision support and knowledge base | Yağız Akkaya | Decision rules and doctrine sources defined; RAG system left to ESC 492 (8.6.4) | Design | RAG system; retrieval quality, citations, response time |
 
 As Table 8.1 shows, the measured results concern the geographic data, the world model, the simulation environment, the communication tools and the first step of the camera path. The other sensing and decision modules have been designed but not yet implemented, because the hardware has not been delivered and running the modules on mock data was moved to ESC 492 (Section 6). The complete system has therefore not been tested, and no result in this section should be read as system performance.
 
@@ -211,9 +211,9 @@ Table 8.7 uses the maximum times allowed by the requirements: 2 s for the map up
 
 ### 8.6.4 Decision support and knowledge base
 
-The rule table that maps a threat level to an action and the doctrine sources for the explanations have been defined [15]. The language model only explains the rule that was applied and does not choose the action. Retrieval quality, citation correctness and response time have not been measured.
+The rule table that maps a threat level to an action and the doctrine sources for the explanations have been defined [15]. The language model only explains the rule that was applied and does not choose the action.
 
-> **[INPUT NEEDED – Yağız Akkaya]** Any retrieval test (number of documents and passages, Recall@k, an example answer with its page citation, response time). If none exists, delete this note.
+The retrieval-augmented generation (RAG) system that will produce the explanations was deliberately left to ESC 492. In ESC 491 the team gave priority to selecting the pilot region, building the simulation demonstration and collecting data, because the other modules depend on these results. There is therefore no retrieval result yet: retrieval quality, citation correctness and response time will be measured in ESC 492 (H8 in Table 8.8).
 
 ## 8.7 Models and hypotheses to be tested
 
@@ -254,7 +254,7 @@ In Table 8.8, H2 and H5 carry the greatest risk. H2 decides whether the low-cost
 
 ### 8.8.3 Implications for ESC 492
 
-The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) tune the motion step and train and compare the detection models in parallel, since both can start without the project hardware; (3) implement the threat score and test it with simulated tracks, after adding the zones to the Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. This order addresses the least certain parts of the system first.
+The results suggest the following order of work: (1) calibrate the RSSI model and measure the position error as soon as the hardware arrives; (2) tune the motion step and train and compare the detection models in parallel, since both can start without the project hardware; (3) implement the threat score and test it with simulated tracks, after adding the zones to the Gazebo world; (4) connect the modules through ROS 2 and measure latency; and (5) add PX4 when realistic flight behaviour is required. The RAG system can be built in parallel, because it needs neither the hardware nor the other modules. This order addresses the least certain parts of the system first.
 
 ## References
 
