@@ -17,7 +17,7 @@ The main results of the semester are:
 - **Communication.** The path from ROS 2 through Rosbridge to a browser was tested and delivered messages at a steady 1 Hz (Section 8.5).
 - **Evaluation plan.** Four evaluation methods, their metrics and acceptance criteria, and eight hypotheses for ESC 492 were defined (Sections 7 and 8.7).
 
-The sensing and decision components have been designed but not implemented, because the hardware has not been delivered and work on mock data was moved to ESC 492 (Section 6). The complete system has therefore not been tested, and the results above describe its data and environment, not its performance.
+The sensing and decision components have been designed but not implemented, because the hardware has not been delivered and work on mock data was moved to ESC 492 (Section 6). The evaluation of the knowledge base was postponed by choice, as explained in Section 9.2.2. The complete system has therefore not been tested, and the results above describe its data and environment, not its performance.
 
 ## 9.2 First-semester retrospective
 
@@ -38,6 +38,8 @@ The sensing and decision components have been designed but not implemented, beca
 **Hardware dependency.** The ordered hardware had not arrived by the end of the semester. No sensor data could be collected, and the hypotheses with the greatest risk, the RSSI range error and the zone decision that depends on it (H2 and H5 in Section 8.7), remain untested.
 
 **The simulation platform changed.** The 3D view was first planned in Gazebo, then built in Three.js as a proof of concept, and only at the end of the semester transferred to Gazebo. The Three.js work was not wasted, because it tested the terrain and the coordinates, but the Gazebo world was completed only on 27 December 2026.
+
+**Retrieval evaluation was postponed by choice.** The team gave priority to the pilot-region selection, the simulation demonstration and data collection in ESC 491. A meaningful retrieval test needs a domain-specific document collection and a set of questions with known source passages (Section 7.6), and these did not yet exist; testing retrieval on a general corpus would not have shown whether the system finds the right doctrine passage. The retrieval infrastructure itself is ready, because Yağız Akkaya has built it in earlier RAG projects, so the work left for ESC 492 is the corpus and its evaluation rather than the software.
 
 **Interfaces were defined late.** The message definitions between the components are only partly written (milestone M6 in Section 6), because they depended on decisions that were settled in December. Until they are complete, the components cannot be connected.
 
@@ -66,12 +68,12 @@ The preliminary results suggest an order of work that addresses the least certai
 | 3 | Train and compare YOLO models on the selected datasets and on recordings of the mock drone | H1 | M10 |
 | 4 | Implement the threat score and test it on simulated tracks, after adding the zones to the Gazebo world | H5 | M10 |
 | 5 | Compute line of sight on the AHN surface model and test the risk grid and A* routing | H4, H6 | M10 |
-| 6 | Build the knowledge base, derive the thresholds and actions from the IATA guidance where possible, and test retrieval and citations | H8 | M10 |
+| 6 | Build the doctrine corpus and the question set, derive the thresholds and actions from the IATA guidance where possible, and evaluate retrieval (Recall@k, MRR), citation correctness and response time | H8 | M10 |
 | 7 | Connect the components through ROS 2, run the whole chain on recorded data and measure latency | H7 | M12 |
 | 8 | Add PX4 flight dynamics to the Gazebo world when realistic flight is needed | – | – |
 | 9 | Run the live campus test with the mock drone and present the results | All | M13, M14 |
 
-Table 9.1 shows that the first two steps are preconditions for most of the others. The RSSI calibration is the first experiment because the positioning method, and through it the zone decision, depends on it. Steps 3 to 6 need no project hardware and can start at the beginning of the semester with public or simulated data, in parallel with the wait for delivery. The live campus test comes last, because it needs every component and the hardware.
+Table 9.1 shows that the first two steps are preconditions for most of the others. The RSSI calibration is the first experiment because the positioning method, and through it the zone decision, depends on it. Steps 3 to 6 need no project hardware and can start at the beginning of the semester with public or simulated data, in parallel with the wait for delivery. Step 6 is the retrieval evaluation postponed from ESC 491 (Section 9.2.2); it can start as soon as the doctrine documents are collected, because the retrieval software already exists. The live campus test comes last, because it needs every component and the hardware.
 
 Two further tasks come from the literature review. The full text of the closest works (Section 3.3) will be read before the research gap is stated in a publication or presentation, and the IATA chapter and page references will be checked before they are cited in the decision rules.
 
