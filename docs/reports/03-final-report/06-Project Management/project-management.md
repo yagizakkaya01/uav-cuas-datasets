@@ -178,3 +178,20 @@ Every week we meet as a team, and every two weeks we also meet our supervisors. 
 In ESC 492 we keep working in the same weekly cycles until every module runs on mock data. After that, the whole chain is integrated and tested at the desk on recorded data. When the hardware is available, we calibrate the camera and the ESP32 RSSI model in the demo area and run the campus demo with the mock drone, repeating the tests until the acceptance criteria are met (first progress report, Table 5.2, and Section 4.6). The project ends with the ESC 492 final report and presentation.
 
 Running every module on its own with mock data (M10) does not need the hardware, so it can start at the beginning of ESC 492. The hardware has been ordered but has not arrived yet; it is needed for the on-site calibration and the campus demo (M13). In line with the deliverables in Section 1.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focus on a solid design, the research behind it and the first prototypes, and we close the term with the final report and presentation (M8, M9).
+
+
+## 1.7 Gantt chart
+
+Figure 1.7 shows how our work in ESC 491 was spread over the term, week by week, from the start of the semester on 28 September 2026 to the final presentation. The upper part shows the tasks we did together as a team, and the lower part shows the work each of us did on their own part of the system. The work planned for ESC 492 is shown in the task allocation chart in Section 1.8.
+
+![Figure 1.7 – Gantt chart for ESC 491](gantt.png)
+
+**Figure 1.7 – Gantt chart for ESC 491**
+
+Solid bars are periods whose dates are recorded in our repository. Much of our research, however, does not leave a dated trace until its result is uploaded, so for these tasks we know when the work was finished but not exactly when it started. We show them as lighter, dashed bars and give their periods as approximate. The diamonds mark milestones and deadlines (Section 1.5), and the dashed red line marks where we stood on 27 December 2026. Each member's rows include the sections they wrote for the first and second progress reports.
+
+The first half of the term was mostly shared work. After revising the proposal and agreeing on a task plan, we prepared and tested proposals for four candidate pilot regions and wrote the first progress report, while Yağız worked out the hardware scope and list together with our supervisors. Comparing the regions turned out to take longer than the proposals themselves, and the discussion continued until we chose Eindhoven on 3 December. Alongside these, everyone carried out literature and data-source research for their own part: the doctrine corpus, the literature review, the system diagrams and the system requirements.
+
+In the second half of the term the focus moved to the individual modules. Each of us researched the methods and tools for our own part: tracking and the C2 link, the camera detection pipeline and the drone detection datasets it will be trained on, the Wi-Fi receiver and ROS 2, and the simulation environment, including a first Gazebo world builder that will be used to prepare the initial Gazebo map for the ESC 491 Final Report and developed further in ESC 492. Once Eindhoven had been chosen, we also prepared the data for the pilot region. This research led to concrete results, such as the selected YOLO training datasets, the first Three.js 3D views of the pilot region and the decision on how the drone's position will be estimated (8 December).
+
+The hardware was ordered after the list had been accepted and is still on its way, so the work that needs it is planned for ESC 492. We close ESC 491 with the second progress report (27 December), the final report (2 January 2027) and the final presentation (7 January 2027).
