@@ -132,11 +132,11 @@ Table 1.4.2 shows that two dependencies set the order of our work: the interface
 
 Table 1.4.3 shows that the budget, the size of the demo area and the structure of the two terms are the main limits on our design, which is why ESC 491 covers the design and first prototypes and the integrated system follows in ESC 492.
 
-## 1.5 Milestones
+## 6.5 Milestones
 
-Table 1.5 lists our milestones for both terms. The "planned" column comes from the first task plan we agreed on 15 October 2026 (`docs/team-plan.md`), where week 1 is the last week of September. Since we work in an Agile way (Section 1.1), we see these planned weeks as targets rather than fixed dates: when a milestone slips, we agree on a new target at the weekly meeting and update the Gantt chart in Section 1.7.
+Table 6.5 lists our milestones for both terms. The "planned" column comes from the first task plan we agreed on 15 October 2026, where week 1 is the last week of September. Since we work in an Agile way (Section 6.1), we see these planned weeks as targets rather than fixed dates: when a milestone slips, we agree on a new target at the weekly meeting and update the Gantt chart in Section 6.7.
 
-**Table 1.5 – Milestones**
+**Table 6.5.** Milestones.
 
 | # | Milestone | Planned (first plan) | Actual date / status |
 |---|---|---|---|
@@ -146,12 +146,12 @@ Table 1.5 lists our milestones for both terms. The "planned" column comes from t
 | M3 | Hardware list accepted by the supervisors (₺10,088) | Week 3 | Done, early November 2026 |
 | M4 | First progress report submitted | Week 8 | Done, 15 November 2026 |
 | M5 | Pilot region chosen: Eindhoven (EHEH) | Weeks 1–3 (data download) | Done, 3 December 2026 |
-| M6 | Interface definitions between the modules | Week 3 | Partly defined – completion target to be agreed |
-| M7 | Second progress report submitted | – | Due 27 December 2026 |
-| M8 | Final report (ESC 491) | Week 14 | Due 2 January 2027 |
+| M6 | Interface definitions between the modules | Week 3 | Partly defined – to be completed at the start of ESC 492 (Section 6.8) |
+| M7 | Second progress report submitted | – | Done, 27 December 2026 |
+| M8 | Final report (ESC 491) | Week 14 | Due 2 January 2027 (this report) |
 | M9 | Final presentation (ESC 491) | Week 14 | Planned for 7 January 2027 |
 | | ***ESC 492*** | | |
-| M10 | Every module runs on its own with mock data | Week 6 | Moved to ESC 492 – a first 3D view prototype exists |
+| M10 | Every module runs on its own with mock data | Week 6 | Moved to ESC 492 – 3D views in Three.js and a first Gazebo map exist |
 | M11 | Hardware delivered | – | Ordered; expected in ESC 492 |
 | M12 | Whole chain runs end-to-end on recorded data (desk) | Week 9 | Moved to ESC 492 |
 | M13 | Campus demo: live single-camera detection shown on the map | Week 12 | Moved to ESC 492, after M11 |
@@ -159,14 +159,15 @@ Table 1.5 lists our milestones for both terms. The "planned" column comes from t
 
 ### Progress against the first plan
 
-As Table 1.5 shows, M1–M5 are done, M6 is partly done, M7–M9 close ESC 491, and M10–M14 are planned for ESC 492.
+As Table 6.5 shows, M1–M5 and M7 are done, M6 is partly done, M8 and M9 close ESC 491, and M10–M14 are planned for ESC 492.
 
-Five milestones are already behind us, and the remaining ones are planned with what we have learned so far. Some of them took longer than the first plan expected. In most cases this was because we took the time to make a decision properly, and those decisions shaped the project for the better (Section 1.1).
+Six milestones are already behind us, and the remaining ones are planned with what we have learned so far. Some of them took longer than the first plan expected. In most cases this was because we took the time to make a decision properly, and those decisions shaped the project for the better (Section 6.1).
 
 The hardware list (M3) was accepted in early November rather than in week 3. Between 28 October and 2 November we refined the scope together with our supervisors, from four Jetson-based nodes to a single fixed PoE IP camera with processing on a laptop. This gave us a setup that is affordable, realistic to build, and fits the demo area. Choosing the pilot region (M5) also took longer than planned: instead of picking a region early, we prepared and tested four candidates and chose Eindhoven on 3 December, based on the data we could actually access and verify.
 
-We decided to write the interface definitions (M6) once the decisions they depend on were settled, such as the role of the Wi-Fi receiver, which was settled in early December. This way the interfaces describe the system we are really building. They are now partly defined, and completing them is one of our next steps before the integrated system is developed.
+We decided to write the interface definitions (M6) once the decisions they depend on were settled, such as the role of the Wi-Fi receiver, which was settled in early December. This way the interfaces describe the system we are really building. They are now partly defined, and completing them is the first step of ESC 492, before the modules are developed and integrated.
 
+Running every module on its own with mock data (M10) does not need the hardware, so it can start at the beginning of ESC 492. The hardware has been ordered but has not arrived yet; it is needed for the on-site calibration and the campus demo (M13). In line with the deliverables in Section 6.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focused on a solid design, the research behind it and the first prototypes, and we close the term with this report and the presentation (M8, M9).
 
 ## 1.6 Activity diagram
 
@@ -181,9 +182,6 @@ We started by revising the proposal and agreeing on a task plan. Next we defined
 Every week we meet as a team, and every two weeks we also meet our supervisors. When the scope or the design changes, we update the interface definitions and the affected tasks before the next iteration begins. This loop is the core of our Agile approach (Section 1.1), and it continues until the end of the term. ESC 491 then closes with the second progress report, the final report and the presentation.
 
 In ESC 492 we keep working in the same weekly cycles until every module runs on mock data. After that, the whole chain is integrated and tested at the desk on recorded data. When the hardware is available, we calibrate the camera and the ESP32 RSSI model in the demo area and run the campus demo with the mock drone, repeating the tests until the acceptance criteria are met (first progress report, Table 5.2, and Section 4.6). The project ends with the ESC 492 final report and presentation.
-
-Running every module on its own with mock data (M10) does not need the hardware, so it can start at the beginning of ESC 492. The hardware has been ordered but has not arrived yet; it is needed for the on-site calibration and the campus demo (M13). In line with the deliverables in Section 1.2, the integrated end-to-end run (M12) and the campus demo (M13) are planned for ESC 492. In ESC 491 we focus on a solid design, the research behind it and the first prototypes, and we close the term with the final report and presentation (M8, M9).
-
 
 ## 1.7 Gantt chart
 
