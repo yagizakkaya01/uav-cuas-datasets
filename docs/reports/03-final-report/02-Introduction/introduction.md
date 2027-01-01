@@ -18,7 +18,7 @@ Detecting these aircraft is hard. Small drones have radar cross-sections well be
 
 The system is divided into six software components that run on one laptop and exchange data only through defined ROS 2 messages (Section 5.3):
 
-- **Visual detection and tracking** finds the drone in the IP camera stream with a YOLO-based detector and keeps the same ID for it from frame to frame.
+- **Visual detection and tracking** finds the drone in the IP camera stream with frame differencing and a YOLO detector, and keeps the same ID for it from frame to frame.
 - **Wi-Fi sensing** uses an ESP32 receiver to confirm that the 2.4 GHz signal of the mock drone is present and to estimate its range from the received signal strength (RSSI).
 - **Fusion and threat assessment** combines the camera bearing and the RSSI range into a 3D position, tracks the drone with a Kalman filter and computes a threat score that shows how it was calculated. No flight height or drone size has to be assumed.
 - **Risk grid and routing** places the track on a terrain and building model of the pilot region, spreads its risk over a grid while taking line of sight into account, and computes safe routes.
@@ -52,7 +52,7 @@ Detections from the demo area will be shown on the terrain model of the pilot re
 5. Fuse camera and Wi-Fi evidence into a single threat score that shows how it was calculated, and present tracks, alerts and recommendations on a web map with MIL-STD-2525D / APP-6D symbols, logging every operator decision.
 6. Test the complete pipeline end to end, first on recorded data and then live in the demo area, against the acceptance criteria in Section 7; the thresholds that are still open will be agreed with the supervisors before the tests.
 
-References
+## References
 
 [1] Flight Safety Foundation, "Gatwick reopens after drone siege," 21 Dec. 2018. [Online]. Available: https://flightsafety.org/gatwick-reopens-after-drone-siege/
 
@@ -66,15 +66,15 @@ References
 
 [6] M. Ezuma, C. K. Anjinappa, M. Funderburk, and I. Guvenc, "Radar cross section based statistical recognition of UAVs at microwave frequencies," arXiv:2102.11954, 2021. [Online]. Available: https://arxiv.org/abs/2102.11954
 
-[7] G. Lykou, D. Moustakas, and D. Gritzalis, "Defending airports from UAS: A survey on cyber-attacks and counter-drone sensing technologies," Sensors, vol. 20, no. 12, Art. no. 3537, 2020, doi: 10.3390/s20123537.
+[7] G. Lykou, D. Moustakas, and D. Gritzalis, "Defending airports from UAS: A survey on cyber-attacks and counter-drone sensing technologies," *Sensors*, vol. 20, no. 12, Art. no. 3537, 2020, doi: 10.3390/s20123537.
 
 [8] TRT Haber, "SHGM'nin 'İnsansız Hava Aracı Sistemleri Talimatı' yayımlandı" [SHGM's Unmanned Aircraft Systems Instruction published], 30 Jul. 2026. [Online]. Available: https://www.trthaber.com/haber/ekonomi/shgmnin-insansiz-hava-araci-sistemleri-talimati-yayimlandi-952622.html
 
-[9] P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," in Proc. Advances in Neural Information Processing Systems (NeurIPS), 2020.
+[9] P. Lewis et al., "Retrieval-augmented generation for knowledge-intensive NLP tasks," in *Proc. Advances in Neural Information Processing Systems (NeurIPS)*, 2020.
 
 [10] Headquarters, Department of the Army, "Counter-unmanned aircraft system (C-UAS)," ATP 3-01.81, Washington, DC, USA, 11 Aug. 2023. [Online]. Available: https://irp.fas.org/doddir/army/atp3-01-81.pdf
 
-[11] U.S. Department of Defense, Department of Defense Interface Standard: Joint Military Symbology, MIL-STD-2525D, Jun. 10, 2014. Distribution A: approved for public release. [Online]. Available: https://everyspec.com/MIL-STD/MIL-STD-2000-2999/MIL-STD-2525D_50933/
+[11] U.S. Department of Defense, *Department of Defense Interface Standard: Joint Military Symbology*, MIL-STD-2525D, Jun. 10, 2014. Distribution A: approved for public release. [Online]. Available: https://everyspec.com/MIL-STD/MIL-STD-2000-2999/MIL-STD-2525D_50933/
 
 [12] Het Waterschapshuis and Rijkswaterstaat, "Actueel Hoogtebestand Nederland (AHN)." [Online]. Available: https://www.ahn.nl/ (data service: https://service.pdok.nl/rws/ahn/wcs/v1_0)
 
@@ -84,8 +84,8 @@ References
 
 [15] adsb.lol, "Open ADS-B data (ODbL)." [Online]. Available: https://www.adsb.lol/
 
-[16] V. Soni, D. Shah, and J. Joshi, "AOD 4: Dataset for air borne object detection," Mendeley Data, V1, 2024, doi: 10.17632/cd5z895tr2.1; described in V. Soni et al., "Introducing AOD 4: A dataset for air borne object detection," Data in Brief, vol. 56, Art. no. 110801, 2024, doi: 10.1016/j.dib.2024.110801. [Online]. Available: https://data.mendeley.com/datasets/cd5z895tr2/1
+[16] V. Soni, D. Shah, and J. Joshi, "AOD 4: Dataset for air borne object detection," Mendeley Data, V1, 2024, doi: 10.17632/cd5z895tr2.1; described in V. Soni *et al.*, "Introducing AOD 4: A dataset for air borne object detection," *Data in Brief*, vol. 56, Art. no. 110801, 2024, doi: 10.1016/j.dib.2024.110801. [Online]. Available: https://data.mendeley.com/datasets/cd5z895tr2/1
 
-[17] A. Srivastav, S. K. Shandilya, A. Datta, K. Yemets, and A. Nagar, "Segmented dataset based on YOLOv7 for drone vs. bird identification for deep and machine learning algorithms," Mendeley Data, V5, 2023, doi: 10.17632/6ghdz52pd7.5; described in S. K. Shandilya et al., "YOLO-based segmented dataset for drone vs. bird detection for deep and machine learning algorithms," Data in Brief, 2023, doi: 10.1016/j.dib.2023.109355. [Online]. Available: https://data.mendeley.com/datasets/6ghdz52pd7/5
+[17] A. Srivastav, S. K. Shandilya, A. Datta, K. Yemets, and A. Nagar, "Segmented dataset based on YOLOv7 for drone vs. bird identification for deep and machine learning algorithms," Mendeley Data, V5, 2023, doi: 10.17632/6ghdz52pd7.5; described in S. K. Shandilya *et al.*, "YOLO-based segmented dataset for drone vs. bird detection for deep and machine learning algorithms," *Data in Brief*, 2023, doi: 10.1016/j.dib.2023.109355. [Online]. Available: https://data.mendeley.com/datasets/6ghdz52pd7/5
 
 [18] Y. Akkaya, Y. Duyan, A. Doğan, M. Gökalp, and A. M. İş, "uav-cuas-datasets: ESC 491 UAV Threat Map and Decision Support System," GitHub repository, 2026. [Online]. Available: https://github.com/yagizakkaya01/uav-cuas-datasets
